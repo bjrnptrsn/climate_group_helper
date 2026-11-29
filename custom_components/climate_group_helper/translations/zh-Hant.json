@@ -2,25 +2,25 @@
   "config": {
     "step": {
       "user": {
-        "title": "空調群組助手",
-        "description": "建立一個虛擬控制器，同步控制多台冷暖設備。這個群組在儀表板與自動化中就像單一的智慧實體，彙整各裝置的狀態與指令。",
+        "title": "Climate Group Helper",
+        "description": "建立一個虛擬控制器，同步控制多台冷暖裝置。這個群組在儀表板與自動化中就像單一的智慧實體，彙整各裝置的狀態與指令。",
         "data": {
           "name": "群組名稱",
-          "entities": "空調裝置"
+          "entities": "溫控裝置"
         },
         "data_description": {
           "name": "為群組取個好記的名稱（例如「客廳」或「全屋」）。",
-          "entities": "選擇要加入此群組的空調裝置（溫控器、冷氣）。"
+          "entities": "選擇要加入此群組的溫控裝置（恆溫器、冷氣）。"
         }
       }
     },
     "error": {
-      "no_entities": "至少需要選擇一台空調裝置。",
+      "no_entities": "至少需要選擇一台溫控裝置。",
       "empty_name": "請輸入群組名稱。"
     },
     "abort": {
       "already_configured": "此群組已經設定過了。",
-      "single_instance_allowed": "只允許一個實例。",
+      "single_instance_allowed": "僅允許單一設定。",
       "no_changes": "未做任何變更。"
     }
   },
@@ -28,26 +28,26 @@
     "flow_title": "設定群組",
     "step": {
       "init": {
-        "title": "設定空調群組",
+        "title": "設定溫控群組",
         "sections": {
           "members_section": {
             "name": "成員與模式",
-            "description": "新增空調裝置，並選擇如何合併各裝置的功能。啟用進階功能後可指定主控實體。",
+            "description": "新增溫控裝置，並選擇如何合併各裝置的功能。啟用進階功能後可指定主控實體。",
             "data": {
-              "entities": "空調裝置",
+              "entities": "溫控裝置",
               "master_entity": "主控實體",
-              "hvac_mode_strategy": "HVAC 模式策略",
+              "hvac_mode_strategy": "冷暖溫控模式策略",
               "feature_strategy": "功能策略",
               "union_out_of_bounds_action": "超出範圍時的動作",
-              "union_unsupported_hvac_action": "不支援 HVAC 模式時的動作"
+              "union_unsupported_hvac_action": "不支援冷暖溫控模式時的動作"
             },
             "data_description": {
               "entities": "新增或移除裝置。移除後，該裝置將不再受群組控制。",
               "master_entity": "指定一個成員作為主控實體（領導者），用於「主控/鎖定」同步及集中顯示目標值。",
               "hvac_mode_strategy": "根據成員狀態計算群組狀態的方式（例如一台為「暖氣」、另一台為「關閉」時）。",
-              "feature_strategy": "當成員的功能不同時，決定群組提供哪些功能（例如預置模式、風速模式）。",
+              "feature_strategy": "當成員的功能不同時，決定群組提供哪些功能（例如預設模式、風扇模式）。",
               "union_out_of_bounds_action": "對無法達到目標溫度的成員要如何處理。僅在功能策略設為「聯集」時適用。",
-              "union_unsupported_hvac_action": "對技術上不支援群組目標 HVAC 模式的成員要如何處理（例如開暖氣時的冷氣機）。僅在功能策略設為「聯集」時適用。"
+              "union_unsupported_hvac_action": "對技術上不支援群組目標冷暖溫控模式的成員要如何處理（例如開暖氣時的冷氣機）。僅在功能策略設為「聯集」時適用。"
             }
           },
           "temperature_section": {
@@ -58,7 +58,7 @@
               "temp_use_master": "使用主控實體的目標溫度",
               "temp_target_round": "目標溫度精度",
               "temp_current_avg": "目前溫度",
-              "min_temp_off": "關閉時使用最低溫度",
+              "min_temp_off": "關閉時的最低溫度",
               "temp_sensors": "外部溫度感測器",
               "temp_update_targets": "將外部溫度寫入實體",
               "temp_calibration_mode": "校正模式",
@@ -74,7 +74,7 @@
               "temp_current_avg": "群組如何彙整各成員的感測器讀數。",
               "min_temp_off": "關閉群組時，傳送裝置的最低溫度（例如 5°C），確保閥門完全關閉並具防凍保護。",
               "temp_sensors": "以外部感測器取代成員的讀數，作為群組溫度的唯一依據。",
-              "temp_update_targets": "將外部感測器的數值寫入數字實體（例如恆溫閥的校正偏移），讓溫控器得知實際室溫。",
+              "temp_update_targets": "將外部感測器的數值寫入數字實體（例如恆溫閥的校正偏移），讓恆溫器得知實際室溫。",
               "temp_calibration_mode": "絕對值：直接傳送數值。偏移：傳送差值（外部 − 恆溫閥內部）。縮放：以整數 ×100 傳送（例如 21.5 → 2150）。",
               "temp_inverted_offset_targets": "運作方向相反的裝置的校正實體：偏移值越高，回報的溫度反而越低。僅用於偏移模式。",
               "calibration_heartbeat": "即使溫度沒有變化，也定期強制將校正值同步到實體。設為 0 可停用。",
@@ -104,7 +104,7 @@
           },
           "sync_section": {
             "name": "同步模式",
-            "description": "定義成員裝置被直接變更時（例如透過它自己的 App 或實體按鍵）的處理方式，不包括您控制群組本身的情況。請選擇要強制同步的屬性。",
+            "description": "定義成員裝置被直接變更時（例如透過其自身的應用程式或實體按鍵）的處理方式，不包括您控制群組本身的情況。請選擇要強制同步的屬性。",
             "data": {
               "sync_mode": "同步模式",
               "sync_attributes": "同步屬性",
@@ -146,7 +146,7 @@
           },
           "presence_section": {
             "name": "在場控制",
-            "description": "依房間是否有人管理空調設定。偵測到無人達設定的時間後，觸發離家動作；回來時還原先前的設定。",
+            "description": "依房間是否有人管理溫控設定。偵測到無人達設定的時間後，觸發離家動作；回來時還原先前的設定。",
             "data": {
               "presence_mode": "在場控制模式",
               "presence_sensor": "在場觸發來源",
@@ -154,7 +154,7 @@
               "presence_action": "離家動作",
               "presence_away_offset": "離家溫度偏移",
               "presence_away_temperature": "離家溫度",
-              "presence_away_preset": "離家預置",
+              "presence_away_preset": "離家預設模式",
               "presence_away_delay": "離家延遲（秒）",
               "presence_return_delay": "回家延遲（秒）",
               "ignore_off_members_presence": "保留成員的關閉狀態（在場）"
@@ -163,10 +163,10 @@
               "presence_mode": "啟用或停用偵測到無人時的自動離家備援。",
               "presence_sensor": "回報房間是否有人的實體。可選擇多個感測器（例如動作感測器與手機）。任何「開啟」或「在家」狀態都視為有人。",
               "presence_zone": "（選填）選擇計入在場的區域。若有設定，人員只在這些區域內時才算「在場」；若留空，人員位於任何區域（「not_home」除外）時都算「在場」。",
-              "presence_action": "偵測到無人時要執行的備援動作。",
+              "presence_action": "偵測到無人時要執行的備援動作。離家溫度（限值）：裝置加熱時，僅在離家溫度低於目前目標時才使用，冷卻時，僅在高於目前目標時才使用。其他情況下照常設定。",
               "presence_away_offset": "離家時相對於目前目標的偏移（例如 -2° 或 +2°）。離家期間的排程變更會自動套用。",
-              "presence_away_temperature": "離家時設定的固定溫度。",
-              "presence_away_preset": "離家時啟用的預置模式。",
+              "presence_away_temperature": "離家時設定的溫度，在「離家溫度（限值）」動作下即為限值。",
+              "presence_away_preset": "離家時啟用的預設模式。",
               "presence_away_delay": "感測器回報無人後，等待多久才啟用離家模式。",
               "presence_return_delay": "感測器回報有人後，等待多久才還原。",
               "ignore_off_members_presence": "不去動已關閉的成員：離家時、回家時，或兩者皆是。離家動作為「關閉」時不適用，因為成員是群組自己關閉的。"
@@ -174,7 +174,7 @@
           },
           "schedule_section": {
             "name": "排程自動化",
-            "description": "連結排程或行事曆實體以自動調整空調設定。時段資料可包含空調屬性（temperature、hvac_mode）及中繼鍵（turn_off、sync_mode、sync_attributes），以便依時段調整群組行為。",
+            "description": "連結排程或行事曆實體以自動調整溫控設定。時段資料可包含溫控屬性（temperature、hvac_mode）及中繼鍵（turn_off、sync_mode、sync_attributes），以便依時段調整群組行為。",
             "data": {
               "schedule_entity": "主排程/行事曆實體",
               "schedule_fallback_payload": "主排程/行事曆未啟用時的備援狀態（YAML）",
@@ -184,7 +184,7 @@
               "schedule_hold_duration": "手動保持時間"
             },
             "data_description": {
-              "schedule_entity": "選擇 schedule.* 或 calendar.* 實體。排程實體的時段資料讀取自時段的屬性；行事曆實體的時段資料則以 YAML 讀取自活動的說明欄位。支援的鍵：空調屬性與中繼鍵。",
+              "schedule_entity": "選擇 schedule.* 或 calendar.* 實體。排程實體的時段資料讀取自時段的屬性；行事曆實體的時段資料則以 YAML 讀取自活動的說明欄位。支援的鍵：溫控屬性與中繼鍵。",
               "schedule_fallback_payload": "在主排程的時段之外代替主排程，因此不需要全天無間斷的排程。例外排程照常運作，啟用時會覆蓋它。YAML 格式同上（例如 temperature: 17, hvac_mode: heat）。",
               "schedule_bypass_entity": "選填的較高優先層（例如休假行事曆）。啟用時，其時段資料會覆蓋主排程。時段資料的讀取方式相同：schedule.* 實體讀取屬性，calendar.* 實體讀取 YAML 說明。",
               "retain_service_changes_schedule": "重新啟動後保留透過服務對主排程、例外排程、備援狀態及手動保持時間所做的變更；否則會重設為設定的預設值。",
@@ -193,15 +193,15 @@
             }
           },
           "presets_section": {
-            "name": "群組預置",
-            "description": "為群組定義自訂名稱的預置（例如節能、訪客、通風）。選擇後會一次將其屬性套用到所有成員。群組預置會覆蓋成員本身同名的預置。透過 set_group_preset 服務設定的執行期預置會加入這裡輸入的預置，同名時以執行期預置為優先。",
+            "name": "群組預設模式",
+            "description": "為群組定義自訂名稱的預設模式（例如節能、訪客、通風）。選擇後會一次將其屬性套用到所有成員。群組預設模式會覆蓋成員本身同名的預設模式。透過 set_group_preset 服務設定的執行期預設模式會加入這裡輸入的預設模式，同名時以執行期預設模式為優先。",
             "data": {
-              "group_presets": "群組預置（YAML）",
-              "retain_service_changes_presets": "保留透過服務所做的變更（預置）"
+              "group_presets": "群組預設模式（YAML）",
+              "retain_service_changes_presets": "保留透過服務所做的變更（預設模式）"
             },
             "data_description": {
-              "group_presets": "以 YAML 撰寫的預置：每個預置可自由命名，並列出要套用的屬性（temperature、hvac_mode、fan_mode、swing_mode）。預置只會套用它所列出的屬性。格式說明及可直接複製的範例請參閱說明文件。",
-              "retain_service_changes_presets": "重新啟動後保留透過 set_group_preset 服務設定的執行期預置。若不保留，群組啟動時只有這裡輸入的預置。"
+              "group_presets": "以 YAML 撰寫的預設模式：每個預設模式可自由命名，並列出要套用的屬性（temperature、hvac_mode、fan_mode、swing_mode）。預設模式只會套用它所列出的屬性。格式說明及可直接複製的範例請參閱說明文件。",
+              "retain_service_changes_presets": "重新啟動後保留透過 set_group_preset 服務設定的執行期預設模式。若不保留，群組啟動時只有這裡輸入的預設模式。"
             }
           },
           "temp_offsets_section": {
@@ -222,102 +222,102 @@
               "isolation_rule_1_entities": "要隔離的實體",
               "isolation_rule_1_trigger": "觸發類型",
               "isolation_rule_1_sensor": "隔離感測器",
-              "isolation_rule_1_hvac_modes": "HVAC 模式觸發",
+              "isolation_rule_1_hvac_modes": "冷暖溫控模式觸發",
               "isolation_rule_1_activate_delay": "啟用延遲（秒）",
               "isolation_rule_1_restore_delay": "還原延遲（秒）",
               "isolation_rule_1_action_type": "隔離動作",
-              "isolation_rule_1_action_hvac_mode": "HVAC 模式",
-              "isolation_rule_1_action_preset_mode": "預置模式"
+              "isolation_rule_1_action_hvac_mode": "冷暖溫控模式",
+              "isolation_rule_1_action_preset_mode": "預設模式"
             },
             "data_description": {
               "isolation_rule_count": "要顯示幾條獨立的隔離規則。變更後請儲存，以顯示或隱藏其他規則欄位。",
               "isolation_rule_1_entities": "觸發條件成立時要隔離的群組成員。",
-              "isolation_rule_1_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定 HVAC 模式，或成員被手動關閉。",
+              "isolation_rule_1_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定冷暖溫控模式，或成員被手動關閉。",
               "isolation_rule_1_sensor": "（感測器觸發）開啟時觸發隔離的二進位感測器。",
-              "isolation_rule_1_hvac_modes": "（HVAC 模式觸發）群組的目標模式為其中之一時啟動隔離。",
-              "isolation_rule_1_activate_delay": "（僅限感測器/HVAC 模式觸發）觸發後等待多久才隔離成員。",
-              "isolation_rule_1_restore_delay": "（僅限感測器/HVAC 模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
-              "isolation_rule_1_action_type": "選擇此成員被隔離時要做什麼：設定 HVAC 模式或預置模式。",
-              "isolation_rule_1_action_hvac_mode": "套用到被隔離成員的 HVAC 模式。",
-              "isolation_rule_1_action_preset_mode": "套用到被隔離成員的預置模式。"
+              "isolation_rule_1_hvac_modes": "（冷暖溫控模式觸發）群組的目標模式為其中之一時啟動隔離。",
+              "isolation_rule_1_activate_delay": "（僅限感測器/冷暖溫控模式觸發）觸發後等待多久才隔離成員。",
+              "isolation_rule_1_restore_delay": "（僅限感測器/冷暖溫控模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
+              "isolation_rule_1_action_type": "選擇此成員被隔離時要做什麼：設定冷暖溫控模式或預設模式。",
+              "isolation_rule_1_action_hvac_mode": "套用到被隔離成員的冷暖溫控模式。",
+              "isolation_rule_1_action_preset_mode": "套用到被隔離成員的預設模式。"
             }
           },
           "isolation_rule_2_section": {
-            "name": "成員隔離 – 規則 2",
+            "name": "成員隔離：規則 2",
             "description": "選填的第二條隔離規則，具有獨立的觸發條件與成員清單。",
             "data": {
               "isolation_rule_2_entities": "要隔離的實體",
               "isolation_rule_2_trigger": "觸發類型",
               "isolation_rule_2_sensor": "隔離感測器",
-              "isolation_rule_2_hvac_modes": "HVAC 模式觸發",
+              "isolation_rule_2_hvac_modes": "冷暖溫控模式觸發",
               "isolation_rule_2_activate_delay": "啟用延遲（秒）",
               "isolation_rule_2_restore_delay": "還原延遲（秒）",
               "isolation_rule_2_action_type": "隔離動作",
-              "isolation_rule_2_action_hvac_mode": "HVAC 模式",
-              "isolation_rule_2_action_preset_mode": "預置模式"
+              "isolation_rule_2_action_hvac_mode": "冷暖溫控模式",
+              "isolation_rule_2_action_preset_mode": "預設模式"
             },
             "data_description": {
               "isolation_rule_2_entities": "觸發條件成立時要隔離的群組成員。",
-              "isolation_rule_2_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定 HVAC 模式，或成員被手動關閉。",
+              "isolation_rule_2_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定冷暖溫控模式，或成員被手動關閉。",
               "isolation_rule_2_sensor": "（感測器觸發）開啟時觸發隔離的二進位感測器。",
-              "isolation_rule_2_hvac_modes": "（HVAC 模式觸發）群組的目標模式為其中之一時啟動隔離。",
-              "isolation_rule_2_activate_delay": "（僅限感測器/HVAC 模式觸發）觸發後等待多久才隔離成員。",
-              "isolation_rule_2_restore_delay": "（僅限感測器/HVAC 模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
-              "isolation_rule_2_action_type": "選擇此成員被隔離時要做什麼：設定 HVAC 模式或預置模式。",
-              "isolation_rule_2_action_hvac_mode": "套用到被隔離成員的 HVAC 模式。",
-              "isolation_rule_2_action_preset_mode": "套用到被隔離成員的預置模式。"
+              "isolation_rule_2_hvac_modes": "（冷暖溫控模式觸發）群組的目標模式為其中之一時啟動隔離。",
+              "isolation_rule_2_activate_delay": "（僅限感測器/冷暖溫控模式觸發）觸發後等待多久才隔離成員。",
+              "isolation_rule_2_restore_delay": "（僅限感測器/冷暖溫控模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
+              "isolation_rule_2_action_type": "選擇此成員被隔離時要做什麼：設定冷暖溫控模式或預設模式。",
+              "isolation_rule_2_action_hvac_mode": "套用到被隔離成員的冷暖溫控模式。",
+              "isolation_rule_2_action_preset_mode": "套用到被隔離成員的預設模式。"
             }
           },
           "isolation_rule_3_section": {
-            "name": "成員隔離 – 規則 3",
+            "name": "成員隔離：規則 3",
             "description": "選填的第三條隔離規則，具有獨立的觸發條件與成員清單。",
             "data": {
               "isolation_rule_3_entities": "要隔離的實體",
               "isolation_rule_3_trigger": "觸發類型",
               "isolation_rule_3_sensor": "隔離感測器",
-              "isolation_rule_3_hvac_modes": "HVAC 模式觸發",
+              "isolation_rule_3_hvac_modes": "冷暖溫控模式觸發",
               "isolation_rule_3_activate_delay": "啟用延遲（秒）",
               "isolation_rule_3_restore_delay": "還原延遲（秒）",
               "isolation_rule_3_action_type": "隔離動作",
-              "isolation_rule_3_action_hvac_mode": "HVAC 模式",
-              "isolation_rule_3_action_preset_mode": "預置模式"
+              "isolation_rule_3_action_hvac_mode": "冷暖溫控模式",
+              "isolation_rule_3_action_preset_mode": "預設模式"
             },
             "data_description": {
               "isolation_rule_3_entities": "觸發條件成立時要隔離的群組成員。",
-              "isolation_rule_3_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定 HVAC 模式，或成員被手動關閉。",
+              "isolation_rule_3_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定冷暖溫控模式，或成員被手動關閉。",
               "isolation_rule_3_sensor": "（感測器觸發）開啟時觸發隔離的二進位感測器。",
-              "isolation_rule_3_hvac_modes": "（HVAC 模式觸發）群組的目標模式為其中之一時啟動隔離。",
-              "isolation_rule_3_activate_delay": "（僅限感測器/HVAC 模式觸發）觸發後等待多久才隔離成員。",
-              "isolation_rule_3_restore_delay": "（僅限感測器/HVAC 模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
-              "isolation_rule_3_action_type": "選擇此成員被隔離時要做什麼：設定 HVAC 模式或預置模式。",
-              "isolation_rule_3_action_hvac_mode": "套用到被隔離成員的 HVAC 模式。",
-              "isolation_rule_3_action_preset_mode": "套用到被隔離成員的預置模式。"
+              "isolation_rule_3_hvac_modes": "（冷暖溫控模式觸發）群組的目標模式為其中之一時啟動隔離。",
+              "isolation_rule_3_activate_delay": "（僅限感測器/冷暖溫控模式觸發）觸發後等待多久才隔離成員。",
+              "isolation_rule_3_restore_delay": "（僅限感測器/冷暖溫控模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
+              "isolation_rule_3_action_type": "選擇此成員被隔離時要做什麼：設定冷暖溫控模式或預設模式。",
+              "isolation_rule_3_action_hvac_mode": "套用到被隔離成員的冷暖溫控模式。",
+              "isolation_rule_3_action_preset_mode": "套用到被隔離成員的預設模式。"
             }
           },
           "isolation_rule_4_section": {
-            "name": "成員隔離 – 規則 4",
+            "name": "成員隔離：規則 4",
             "description": "選填的第四條隔離規則，具有獨立的觸發條件與成員清單。",
             "data": {
               "isolation_rule_4_entities": "要隔離的實體",
               "isolation_rule_4_trigger": "觸發類型",
               "isolation_rule_4_sensor": "隔離感測器",
-              "isolation_rule_4_hvac_modes": "HVAC 模式觸發",
+              "isolation_rule_4_hvac_modes": "冷暖溫控模式觸發",
               "isolation_rule_4_activate_delay": "啟用延遲（秒）",
               "isolation_rule_4_restore_delay": "還原延遲（秒）",
               "isolation_rule_4_action_type": "隔離動作",
-              "isolation_rule_4_action_hvac_mode": "HVAC 模式",
-              "isolation_rule_4_action_preset_mode": "預置模式"
+              "isolation_rule_4_action_hvac_mode": "冷暖溫控模式",
+              "isolation_rule_4_action_preset_mode": "預設模式"
             },
             "data_description": {
               "isolation_rule_4_entities": "觸發條件成立時要隔離的群組成員。",
-              "isolation_rule_4_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定 HVAC 模式，或成員被手動關閉。",
+              "isolation_rule_4_trigger": "選擇啟動隔離的條件：二進位感測器、群組的特定冷暖溫控模式，或成員被手動關閉。",
               "isolation_rule_4_sensor": "（感測器觸發）開啟時觸發隔離的二進位感測器。",
-              "isolation_rule_4_hvac_modes": "（HVAC 模式觸發）群組的目標模式為其中之一時啟動隔離。",
-              "isolation_rule_4_activate_delay": "（僅限感測器/HVAC 模式觸發）觸發後等待多久才隔離成員。",
-              "isolation_rule_4_restore_delay": "（僅限感測器/HVAC 模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
-              "isolation_rule_4_action_type": "選擇此成員被隔離時要做什麼：設定 HVAC 模式或預置模式。",
-              "isolation_rule_4_action_hvac_mode": "套用到被隔離成員的 HVAC 模式。",
-              "isolation_rule_4_action_preset_mode": "套用到被隔離成員的預置模式。"
+              "isolation_rule_4_hvac_modes": "（冷暖溫控模式觸發）群組的目標模式為其中之一時啟動隔離。",
+              "isolation_rule_4_activate_delay": "（僅限感測器/冷暖溫控模式觸發）觸發後等待多久才隔離成員。",
+              "isolation_rule_4_restore_delay": "（僅限感測器/冷暖溫控模式觸發）觸發解除後等待多久，才將成員還原為群組的目標狀態。",
+              "isolation_rule_4_action_type": "選擇此成員被隔離時要做什麼：設定冷暖溫控模式或預設模式。",
+              "isolation_rule_4_action_hvac_mode": "套用到被隔離成員的冷暖溫控模式。",
+              "isolation_rule_4_action_preset_mode": "套用到被隔離成員的預設模式。"
             }
           },
           "member_template_section": {
@@ -367,7 +367,7 @@
             "data_description": {
               "switch_action": "總開關關閉時裝置要怎麼處理：關閉、設定溫度（固定的設定溫度，例如防凍保護，只會變更運轉中裝置的設定溫度），或釋放裝置（群組不再管理裝置，由您直接控制）。",
               "switch_temperature": "選擇「設定溫度」動作時要設定的目標溫度。",
-              "debounce_delay": "傳送指令前的等待時間。數值越高越能避免拖動控制項時連續發送指令，但反應會感覺較慢。",
+              "debounce_delay": "傳送指令前的等待時間。數值越高越能避免拖曳控制項時連續傳送指令，但反應會感覺較慢。",
               "retry_attempts": "裝置沒有回應時重新傳送指令的次數。設為 0 可停用。",
               "retry_delay": "每次重試之間的間隔。給裝置一點時間恢復可提升可靠性。",
               "force_retry": "即使成員已回報目標狀態，仍一律對所有成員重試傳送指令。",
@@ -375,7 +375,7 @@
               "grace_period": "群組顯示指令值多久後才改為顯示成員平均值。可避免反應慢的裝置（雲端橋接器、Zigbee）回傳舊狀態時介面閃爍。設為 0 可停用。",
               "expose_smart_sensors": "為群組的溫度與濕度建立額外的感測器實體（方便製作圖表）。",
               "expose_member_entities": "新增列出所有成員的「entity_id」屬性，讓更多資訊對話框顯示成員清單。",
-              "expose_config": "建立診斷用感測器（sensor.*_configuration），以 JSON 屬性提供可移植的設定，方便透過自動化在群組間複製設定。"
+              "expose_config": "建立診斷用感測器（sensor.*_configuration），以 JSON 屬性提供可攜式設定，方便透過自動化在群組間複製設定。"
             }
           }
         },
@@ -386,22 +386,22 @@
       }
     },
     "error": {
-      "no_entities": "群組中至少要保留一台空調裝置。",
+      "no_entities": "群組中至少要保留一台溫控裝置。",
       "master_not_in_members": "主控實體必須是群組的成員。",
       "master_refresh_notice": "已新增主控實體，可使用新選項。",
       "master_options_notice": "此區段提供主控實體的新選項。",
       "isolation_all_selected": "至少要有一個成員不在隔離中。",
       "isolation_entity_overlap": "每個成員只能出現在一條隔離規則中。",
-      "isolation_action_preset_required": "請為隔離動作選擇預置模式。",
+      "isolation_action_preset_required": "請為隔離動作選擇預設模式。",
       "isolation_sensor_required": "請為隔離規則選擇感測器，或將觸發類型設為「停用」。",
       "isolation_hvac_modes_required": "請為隔離規則至少選擇一個模式，或將觸發類型設為「停用」。",
       "window_temperature_required": "請設定開窗溫度，或變更開窗動作。",
       "switch_temperature_required": "請設定總開關溫度，或變更總開關動作。",
       "presence_action_value_required": "請為所選的離家動作設定數值，或變更動作。",
       "schedule_fallback_payload_invalid": "備援排程資料的 YAML 格式無效，必須是有效的鍵值對應。",
-      "group_presets_invalid": "群組預置的 YAML 格式無效，必須是有效的鍵值對應。",
-      "preset_name_collision_notice": "有群組預置與成員原生的預置同名，將以群組的定義為準。",
-      "sensor_loop_protection": "不能將空調群組助手的實體作為外部感測器或校正目標，否則會形成回饋迴圈。"
+      "group_presets_invalid": "群組預設模式的 YAML 格式無效，必須是有效的鍵值對應。",
+      "preset_name_collision_notice": "有群組預設模式與成員原生的預設模式同名，將以群組的定義為準。",
+      "sensor_loop_protection": "不能將 Climate Group Helper 的實體作為外部感測器或校正目標，否則會形成回饋迴圈。"
     },
     "abort": {
       "no_changes": "沒有偵測到變更。"
@@ -410,15 +410,15 @@
   "selector": {
     "hvac_mode_strategy": {
       "options": {
-        "normal": "一般 – 群組採用成員中最常見的模式",
-        "off_priority": "關閉優先 – 只要有成員關閉，整個群組即為關閉",
-        "auto": "自動 – 在一般與關閉優先之間智慧切換"
+        "normal": "一般：群組採用成員中最常見的模式",
+        "off_priority": "關閉優先：只要有成員關閉，整個群組即為關閉",
+        "auto": "自動：在一般與關閉優先之間智慧切換"
       }
     },
     "feature_strategy": {
       "options": {
-        "intersection": "交集 – 只提供「所有」成員都具備的功能",
-        "union": "聯集 – 提供「任一」成員具備的所有功能"
+        "intersection": "交集：只提供「所有」成員都具備的功能",
+        "union": "聯集：提供「任一」成員具備的所有功能"
       }
     },
     "temp_target_avg": {
@@ -446,9 +446,9 @@
     },
     "temp_calibration_mode": {
       "options": {
-        "absolute": "絕對值 – 直接傳送數值（標準）",
-        "offset": "偏移 – 傳送差值（外部 − 恆溫閥內部）",
-        "scaled": "縮放 – 整數 ×100（Danfoss Ally）"
+        "absolute": "絕對值：直接傳送數值（標準）",
+        "offset": "偏移：傳送差值（外部 − 恆溫閥內部）",
+        "scaled": "縮放：整數 ×100（Danfoss Ally）"
       }
     },
     "humidity_target_avg": {
@@ -476,22 +476,22 @@
     },
     "sync_mode": {
       "options": {
-        "disabled": "停用 – 成員之間不自動同步",
-        "mirror": "鏡像 – 單一裝置的手動變更會更新所有成員",
-        "lock": "鎖定 – 還原手動變更以符合群組狀態",
-        "mirror_lock": "鏡像/鎖定 – 所選屬性會被鏡像，其他屬性嚴格鎖定",
-        "master_lock": "主控/鎖定 – 只有主控實體能變更群組目標",
-        "adopt_only": "僅採納 – 群組採納裝置的手動變更，但不傳給其他成員"
+        "disabled": "停用：成員之間不自動同步",
+        "mirror": "鏡像：單一裝置的手動變更會更新所有成員",
+        "lock": "鎖定：還原手動變更以符合群組狀態",
+        "mirror_lock": "鏡像/鎖定：所選屬性會被鏡像，其他屬性嚴格鎖定",
+        "master_lock": "主控/鎖定：只有主控實體能變更群組目標",
+        "adopt_only": "僅採納：群組採納裝置的手動變更，但不傳給其他成員"
       }
     },
     "sync_attributes": {
       "options": {
-        "hvac_mode": "HVAC 模式",
-        "preset_mode": "預置模式",
+        "hvac_mode": "冷暖溫控模式",
+        "preset_mode": "預設模式",
         "temperature": "溫度（目標）",
         "target_temp_high": "目標溫度上限（範圍）",
         "target_temp_low": "目標溫度下限（範圍）",
-        "fan_mode": "風速模式",
+        "fan_mode": "風扇模式",
         "swing_mode": "垂直擺動",
         "swing_horizontal_mode": "水平擺動",
         "humidity": "濕度（目標）"
@@ -499,15 +499,15 @@
     },
     "window_mode": {
       "options": {
-        "disabled": "停用 – 窗戶控制未啟用",
-        "enabled": "啟用 – 窗戶控制已啟用"
+        "disabled": "停用：窗戶控制未啟用",
+        "enabled": "啟用：窗戶控制已啟用"
       }
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "關閉 – 捨棄變更",
-        "all": "全部 – 保留變更，待關窗時套用",
-        "master_only": "僅主控 – 只保留主控裝置上的變更"
+        "off": "關閉：捨棄變更",
+        "all": "全部：保留變更，待關窗時套用",
+        "master_only": "僅主控：只保留主控裝置上的變更"
       }
     },
     "window_action": {
@@ -551,35 +551,36 @@
     },
     "isolation_trigger": {
       "options": {
-        "disabled": "停用 – 成員隔離已停用",
-        "sensor": "二進位感測器 – 感測器開啟時隔離",
-        "hvac_mode": "HVAC 模式 – 群組模式符合時隔離",
-        "member_off": "成員關閉 – 成員被手動關閉時隔離"
+        "disabled": "停用：成員隔離已停用",
+        "sensor": "二進位感測器：感測器開啟時隔離",
+        "hvac_mode": "冷暖溫控模式：群組模式符合時隔離",
+        "member_off": "成員關閉：成員被手動關閉時隔離"
       }
     },
     "isolation_action_type": {
       "options": {
-        "hvac_mode": "設定 HVAC 模式",
-        "preset_mode": "設定預置模式"
+        "hvac_mode": "設定冷暖溫控模式",
+        "preset_mode": "設定預設模式"
       }
     },
     "presence_mode": {
       "options": {
-        "disabled": "停用 – 在場控制未啟用",
-        "enabled": "啟用 – 離家備援"
+        "disabled": "停用：在場控制未啟用",
+        "enabled": "啟用：離家備援"
       }
     },
     "presence_action": {
       "options": {
         "off": "關閉",
         "away_offset": "離家偏移",
-        "away_temperature": "離家溫度",
-        "away_preset": "離家預置"
+        "away_temperature": "離家溫度（固定）",
+        "away_temperature_limit": "離家溫度（限值）",
+        "away_preset": "離家預設模式"
       }
     },
     "ignore_off_members_presence": {
       "options": {
-        "disabled": "停用 – 已關閉的成員會被開啟",
+        "disabled": "停用：已關閉的成員會被開啟",
         "away": "離家時",
         "home": "回家時",
         "away_home": "離家與回家時"
@@ -602,13 +603,13 @@
   "entity": {
     "climate": {
       "climate_group_helper": {
-        "name": "空調群組",
+        "name": "溫控群組",
         "state_attributes": {
           "last_active_hvac_mode": {
             "name": "上次使用的模式"
           },
           "target_hvac_mode": {
-            "name": "目標 HVAC 模式"
+            "name": "目標冷暖溫控模式"
           },
           "preset_mode": {
             "state": {
@@ -621,7 +622,8 @@
               "standby": "待機",
               "economy": "經濟",
               "building_protection": "建築防凍保護",
-              "boost": "全速"
+              "boost": "強力",
+              "frost": "防凍保護"
             }
           }
         }
@@ -676,7 +678,7 @@
       "fields": {
         "fallback_payload": {
           "name": "備援資料",
-          "description": "以 YAML 或對應格式提供的備援空調資料（例如「temperature: 17.0\\nhvac_mode: heat」）。設為 null 或留空可還原設定的預設值。"
+          "description": "以 YAML 或對應格式提供的備援溫控資料（例如「temperature: 17.0\\nhvac_mode: heat」）。設為 null 或留空可還原設定的預設值。"
         }
       }
     },
@@ -691,12 +693,12 @@
       }
     },
     "set_group_preset": {
-      "name": "設定群組預置",
-      "description": "設定、變更或移除群組的執行期預置。它們會加入群組設定中的預置，同名時以執行期預置為優先。",
+      "name": "設定群組預設模式",
+      "description": "設定、變更或移除群組的執行期預設模式。它們會加入群組設定中的預設模式，同名時以執行期預設模式為優先。",
       "fields": {
         "payload": {
           "name": "資料內容",
-          "description": "要設定的執行期預置，以 YAML 或對應格式提供。設為 null 或留空的預置會被移除；資料內容為空時會移除所有執行期預置。格式說明與範例請參閱說明文件。"
+          "description": "要設定的執行期預設模式，以 YAML 或對應格式提供。設為 null 或留空的預設模式會被移除；資料內容為空時會移除所有執行期預設模式。格式說明與範例請參閱說明文件。"
         }
       }
     },
@@ -705,7 +707,7 @@
       "description": "在固定時間內暫時將群組設為某個目標溫度。計時結束後，群組會自動還原為使用中的排程時段（若有設定）或先前的目標狀態。",
       "fields": {
         "hvac_mode": {
-          "name": "HVAC 模式",
+          "name": "冷暖溫控模式",
           "description": "Boost 執行時使用的模式。預設為群組目前的模式（已關閉的群組會以上次使用的模式啟動）。沒有單一設定溫度的模式會改用暖氣。沒有任何成員能執行的 Boost 會被拒絕。"
         },
         "temperature": {
@@ -724,7 +726,7 @@
     },
     "apply_config": {
       "name": "套用設定",
-      "description": "將可移植的 JSON 設定套用到群組，適合在群組間複製邏輯設定或還原備份。識別鍵（名稱）受到保護。套用後，請開啟群組設定並儲存一次，設定對話框會再檢查套用的組合是否合理。",
+      "description": "將可攜式 JSON 設定套用到群組，適合在群組間複製邏輯設定或還原備份。識別鍵（名稱）受到保護。套用後，請開啟群組設定並儲存一次，設定對話框會再檢查套用的組合是否合理。",
       "fields": {
         "settings": {
           "name": "設定（JSON）",
@@ -742,7 +744,7 @@
     },
     "reset": {
       "name": "重設",
-      "description": "將暫時覆蓋與執行期狀態（Boost、偏移、排程、例外排程、備援、預置）重設為設定的預設值。請至少選擇一個選項，或使用「全部」。",
+      "description": "將暫時覆蓋與執行期狀態（Boost、偏移、排程、例外排程、備援、預設模式）重設為設定的預設值。請至少選擇一個選項，或使用「全部」。",
       "fields": {
         "everything": {
           "name": "全部",
@@ -769,28 +771,28 @@
           "description": "將排程備援資料還原為設定的預設值。"
         },
         "presets": {
-          "name": "群組預置",
-          "description": "移除所有執行期預置，設定中的預置維持不變。"
+          "name": "群組預設模式",
+          "description": "移除所有執行期預設模式，設定中的預設模式維持不變。"
         }
       }
     }
   },
   "device_automation": {
     "trigger_type": {
-      "hvac_mode_changed": "HVAC 模式已變更",
+      "hvac_mode_changed": "冷暖溫控模式已變更",
       "temperature_target_changed": "目標溫度已變更",
       "current_temperature_changed": "目前溫度已變更",
       "group_turned_on": "群組已開啟",
       "group_turned_off": "群組已關閉"
     },
     "condition_type": {
-      "is_hvac_mode": "HVAC 模式為",
+      "is_hvac_mode": "冷暖溫控模式為",
       "is_temperature_above": "溫度高於",
       "is_temperature_below": "溫度低於",
       "is_group_available": "群組可使用"
     },
     "action_type": {
-      "set_hvac_mode": "設定 HVAC 模式",
+      "set_hvac_mode": "設定冷暖溫控模式",
       "set_temperature": "設定溫度",
       "turn_on": "開啟",
       "turn_off": "關閉"

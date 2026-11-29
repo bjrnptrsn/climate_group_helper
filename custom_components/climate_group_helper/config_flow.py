@@ -772,7 +772,7 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=0,
-                        max=120,
+                        max=480,
                         step=1,
                         unit_of_measurement="min",
                         mode=selector.NumberSelectorMode.SLIDER,
@@ -2096,7 +2096,7 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
             if presence_enabled:
                 presence_action = flattened_input.get(CONF_PRESENCE_ACTION)
                 if (
-                    presence_action == PresenceAction.AWAY_TEMPERATURE
+                    presence_action in (PresenceAction.AWAY_TEMPERATURE, PresenceAction.AWAY_TEMPERATURE_LIMIT)
                     and flattened_input.get(CONF_PRESENCE_AWAY_TEMPERATURE) is None
                 ) or (
                     presence_action == PresenceAction.AWAY_PRESET

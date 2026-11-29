@@ -163,9 +163,9 @@
               "presence_mode": "Automatische afwezigheids-fallback in- of uitschakelen wanneer afwezigheid wordt gedetecteerd.",
               "presence_sensor": "De entiteit die aanwezigheid in de kamer rapporteert. U kunt meerdere sensoren selecteren (bijv. bewegingssensor en telefoon). De status 'on' of 'home' van een willekeurige sensor wordt behandeld als aanwezig.",
               "presence_zone": "(Optioneel) Selecteer zones waarin aanwezigheid wordt geteld. Indien gedefinieerd, is een persoon alleen 'aanwezig' wanneer hij/zij zich in een van deze zones bevindt. Indien leeg, is de persoon 'aanwezig' in elke zone (behalve 'not_home').",
-              "presence_action": "De fallback-actie die moet worden uitgevoerd wanneer afwezigheid wordt gedetecteerd.",
+              "presence_action": "De fallback-actie die moet worden uitgevoerd wanneer afwezigheid wordt gedetecteerd. Afwezigheids-temperatuur (grens): zolang de apparaten verwarmen, wordt de afwezigheidstemperatuur alleen gebruikt als die onder het huidige doel ligt, en zolang ze koelen, alleen als die erboven ligt. Anders wordt die zoals gewoonlijk ingesteld.",
               "presence_away_offset": "Verschil ten opzichte van het huidige doel bij afwezigheid (bijv. -2° of +2°). Schemawijzigingen tijdens afwezigheid worden automatisch toegepast.",
-              "presence_away_temperature": "Vaste doeltemperatuur bij afwezigheid.",
+              "presence_away_temperature": "Doeltemperatuur bij afwezigheid, bij de actie Afwezigheids-temperatuur (grens) is dit de grens.",
               "presence_away_preset": "Voorinstelling bij afwezigheid (bijv. 'eco', 'away').",
               "presence_away_delay": "Wachttijd na afwezigheidsmelding voordat afwezigheidsmodus wordt geactiveerd.",
               "presence_return_delay": "Wachttijd na aanwezigheidsmelding voordat de vorige toestand wordt hersteld.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Uitschakelen",
         "away_offset": "Afwezigheids-verschuiving",
-        "away_temperature": "Afwezigheids-temperatuur",
+        "away_temperature": "Afwezigheids-temperatuur (vast)",
+        "away_temperature_limit": "Afwezigheids-temperatuur (grens)",
         "away_preset": "Afwezigheids-voorinstelling"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Zuinig",
               "building_protection": "Gebouwbeveiliging",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Vorstbeveiliging"
             }
           }
         }

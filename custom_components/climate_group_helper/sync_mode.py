@@ -8,8 +8,8 @@ import time
 from dataclasses import fields
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.climate import HVACMode
-from homeassistant.core import Event
+from homeassistant.components.climate import ATTR_PRESET_MODE, HVACMode
+from homeassistant.core import Event, State
 
 from .const import (
     CONF_IGNORE_OFF_MEMBERS_SYNC,
@@ -20,6 +20,7 @@ from .const import (
     SETPOINT_ATTRS,
     STARTUP_BLOCK_DELAY,
     SYNC_TARGET_ATTRS,
+    TEMP_TARGET_ATTRS,
     SyncMode,
 )
 from .state import (
@@ -245,7 +246,17 @@ class SyncModeHandler:
 
         # Deep Origin Analysis: Did we cause this change?
         if own_echo:
-            if origin_event is None:
+            # Master/Lock: the master's preset value is a side effect of our own
+            # preset command, which "Sender Wins" would discard. Taken only when the
+            # master's preset changed in this event — a setpoint echoed without one
+            # is its answer to a value we ordered (clamped, rounded).
+            master_preset_echo = (
+                self.sync_mode == SyncMode.MASTER_LOCK
+                and member_id == self._group._master_entity_id
+                and is_available(old_state)
+                and old_state.attributes.get(ATTR_PRESET_MODE) != new_state.attributes.get(ATTR_PRESET_MODE)
+            )
+            if origin_event is None and not master_preset_echo:
                 return
             # Same rule as the fresh-event adoption (`_adopt_fresh_change`):
             # while a boost runs no member report is adopted. A call sent just
@@ -260,17 +271,21 @@ class SyncModeHandler:
             # stop it — it is open while the target carries no origin entity.
             if self._group.range_template_manager.is_covered_state(new_state):
                 return
-            accepted = self._filter_echo_changes(origin_event, deviations, member_id)
+            if master_preset_echo:
+                accepted = deviations
+            else:
+                accepted = self._filter_echo_changes(origin_event, deviations, member_id)
             # Like the fresh-event adoption: a side effect is adopted only when
             # the event actually changed it, not merely because it deviates.
             accepted = keep_member_changes(self._group, accepted, member_id, old_state, new_state)
+            if not master_preset_echo:
+                accepted = self._drop_preset_setpoints(new_state, accepted)
             # The Mirror/Lock split (`sync_attributes`) applies to adopted side
             # effects too: an attribute the user excluded from mirroring must not
             # slip into target_state through an echo.
-            if accepted and self.sync_mode in (
-                SyncMode.MIRROR,
-                SyncMode.MIRROR_LOCK,
-                SyncMode.ADOPT_ONLY,
+            if accepted and (
+                master_preset_echo
+                or self.sync_mode in (SyncMode.MIRROR, SyncMode.MIRROR_LOCK, SyncMode.ADOPT_ONLY)
             ):
                 accepted = {
                     key: value for key, value in accepted.items() if filter_dict.get(key)
@@ -286,7 +301,10 @@ class SyncModeHandler:
                     if self.sync_mode == SyncMode.ADOPT_ONLY
                     else self.state_manager
                 )
-                manager.update(entity_id=member_id, **accepted)
+                # The master's value must reach the members: the own echo drives no
+                # enforcement of its own.
+                if manager.update(entity_id=member_id, **accepted) and master_preset_echo:
+                    self._enforce_target()
             return
 
         # --- Fresh Event (external change) ---
@@ -339,7 +357,8 @@ class SyncModeHandler:
             and not is_reconnect
             and not is_covered
         ):
-            if filtered := {key: value for key, value in adoptable.items() if filter_dict.get(key)}:
+            filtered = {key: value for key, value in adoptable.items() if filter_dict.get(key)}
+            if filtered := self._drop_preset_setpoints(new_state, filtered):
                 filtered = self._reverse_offset_temperatures(member_id, filtered)
                 if self.sync_mode == SyncMode.ADOPT_ONLY:
                     self.adopt_state_manager.update(entity_id=member_id, **filtered)
@@ -380,7 +399,10 @@ class SyncModeHandler:
         if self.sync_mode == SyncMode.ADOPT_ONLY:
             return
 
-        # Enforce target state on all members (skip during temporary state: blocking mode or boost)
+        self._enforce_target()
+
+    def _enforce_target(self) -> None:
+        """Enforce target state on all members (skip during temporary state: blocking mode or boost)."""
         if not self._group.run_state.temporary_state_active:
             sync_task = self._hass.async_create_background_task(
                 self.call_handler.call_debounced(), name="climate_group_sync_enforcement"
@@ -411,6 +433,24 @@ class SyncModeHandler:
             _LOGGER.debug("[%s] TargetState updated: %s", self._group.entity_id, self.target_state)
             if was_boost:
                 self._group.boost_override_manager.abort(push=True)
+
+    def _drop_preset_setpoints(self, new_state: State | None, data: dict[str, Any]) -> dict[str, Any]:
+        """Drop the setpoints of a member that stands in the target's device preset.
+
+        Its setpoint is the preset's own value, and a late report of it (a cloud
+        device) cannot be told apart from a turn of the dial — adopted, MIRROR
+        would send one device's preset value to all. "The target's" preset is
+        the one it holds after this adoption, so a member switching into a
+        preset in the same event is covered too.
+        """
+        preset = data.get(ATTR_PRESET_MODE, self.target_state.preset_mode)
+        if (
+            new_state is None
+            or not self._group.preset_manager.is_device_preset(preset)
+            or new_state.attributes.get(ATTR_PRESET_MODE) != preset
+        ):
+            return data
+        return {key: value for key, value in data.items() if key not in TEMP_TARGET_ATTRS}
 
     def _reverse_offset_temperatures(self, entity_id: str, data: dict[str, Any]) -> dict[str, Any]:
         """Reverse-transform member temperatures to logical group values.

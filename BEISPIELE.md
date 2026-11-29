@@ -238,7 +238,7 @@ Gleiches Ziel wie Beispiel 8, aber die Preset-Temperaturen liegen in einem separ
 
 Konfiguriere die Away-/Home-Presets des `generic_thermostat` mit den gewünschten Temperaturen (z. B. Eco = 17 °C, Comfort = 21 °C).
 
-**Ergebnis:** Die Auswahl eines Presets an der Gruppe ändert die Zieltemperatur des Masters entsprechend, die dann mit `climate.trv1` und `climate.trv2` synchronisiert wird.
+**Ergebnis:** Die Auswahl eines Presets an der Gruppe ändert die Zieltemperatur des Masters entsprechend, die dann mit `climate.trv1` und `climate.trv2` synchronisiert wird. Ein Mitglied, das das Preset selbst kennt, behält dafür seinen eigenen Wert. „Keine“ holt die eigene manuelle Temperatur des Masters zurück, und die TRVs folgen — hat ein Fenster, die Abwesenheit oder ein Boost den Master während des Presets verstellt, ist das die zuletzt eingestellte Temperatur.
 
 ---
 
@@ -401,6 +401,8 @@ Ein Raum hat ein gut geregeltes Thermostat (guter externer Sensor, saubere Regel
 | Sync-Modus | Master/Lock |
 
 **Ergebnis:** Das geregelte Thermostat regelt sein eigenes Gerät weiterhin über seinen eigenen Algorithmus; seine resultierende Zieltemperatur wird auch an `climate.bedroom_trv` und `climate.hallway_trv` übertragen, die sie direkt übernehmen. Manuelle Änderungen an den einfachen TRVs werden zurückgesetzt. Vermeide hier `Mirror`/`Mirror-Lock` — sie übernehmen *jede* Änderung von `hvac_mode`/Temperatur eines Mitglieds, als wäre sie beabsichtigte Nutzereingabe, und die eigene Fenster-, Sicherheits- oder Leistungslogik einer Regelungs-Integration kann diese Attribute selbstständig ändern, was dann auf jedes andere Mitglied gespiegelt würde.
+
+**In beiden Varianten:** Eine Funktion, die die Regelungs-Integration selbst anbietet — Fenstererkennung, Anwesenheit, ein Timer, der ins vorige Preset zurückkehrt —, gehört entweder dorthin oder in CGH, nicht in beide; sonst steuern zwei dieselbe Sache.
 
 ---
 

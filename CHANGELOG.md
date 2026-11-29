@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.21.0 - 2026-11-29
+
+### ✨ Improvements
+
+*   **Away Temperature as a Limit**: The new away action "Away Temperature (Limit)" lowers the heating to the away temperature but keeps a lower target, such as a night setback, as it is, and the existing one is now called "Away Temperature (Fixed)".
+
+*   **Longer Calibration Heartbeat**: The calibration heartbeat can be set to up to 8 hours instead of 2.
+
+*   **Traditional Chinese Reviewed**: The Traditional Chinese translation now uses Taiwanese wording and Home Assistant's own terms.
+
+*   **Frost Preset**: The "frost" preset gets an icon and a translated name.
+
+### 🐛 Bug Fixes
+
+*   **Device Presets**: The group no longer sends its target temperature back to devices running a device preset, and no longer takes their preset temperature as its own, so they stay in their preset.
+
+*   **Temperature Ends a Device Preset**: Setting a temperature on the group ends a running device preset.
+
+*   **Master Preset Pattern**: The master's preset temperature now reaches the devices that don't know the preset.
+
+*   **Relative Boost with Group Offset**: A relative boost now adds to the temperature the group shows, Group Offset included, instead of lowering it.
+
 ## 1.20.0 - 2026-11-21
 
 ### 🎛️ Dashboard Card

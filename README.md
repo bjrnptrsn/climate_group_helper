@@ -91,6 +91,7 @@ It works with any `climate.*` entity — a single thermostat as well as a whole 
   - [Presence Control](#presence-control)
   - [Schedule Automation](#schedule-automation)
     - [Schedule Meta-Keys](#schedule-configuration--meta-keys)
+  - [Device Presets](#device-presets)
   - [Group Presets](#group-presets)
   - [Member Offsets](#member-offsets)
   - [Member Isolation](#member-isolation)
@@ -208,7 +209,8 @@ Manage climate settings based on room presence. Select one or more triggers (`bi
 
 *   **Turn Off:** Members are turned `off` while absence is detected (default).
 *   **Away Offset:** Target temperature is reduced by a fixed offset (e.g. −2°C). The offset is applied relative to the group's *current target temperature*. If a schedule changes during absence, the offset is automatically reapplied to the new scheduled value.
-*   **Away Temperature:** Members are set to a fixed absolute temperature.
+*   **Away Temperature (Fixed):** Members are set to a fixed absolute temperature.
+*   **Away Temperature (Limit):** The away temperature works as a limit. While the devices heat, it is only used if it is below the current target, and while they cool only if it is above — a lower night target stays as it is. Otherwise it is set as usual.
 *   **Away Preset:** A preset mode is sent to members that support it.
 
 When presence returns, the group restores all members to the current target state. Priority order: the **Main Switch** always wins over **Window Control**, which in turn always wins over **Presence Control**.
@@ -325,6 +327,14 @@ temperature: 17.0
 
 To shut the group down outside the active slots, set `hvac_mode: off` here — not the `turn_off` meta-key. Only an explicit `turn_off: false` releases that block, and the fallback has no slot following it to do so, leaving the next heating slot blocked.
 
+### Device Presets
+
+A preset the devices offer themselves (such as `eco` or `away`) is passed on to the devices that know it, and each runs its own temperature for it — devices set differently run different temperatures. For one temperature on every device, use a [group preset](#group-presets) with the same name.
+
+*   While a device preset runs, the group does not send its target temperature to the devices in it. Devices without the preset keep the group's temperature.
+*   Setting a temperature on the group ends the preset; "None" brings the group's temperature back.
+*   Presets that stand for presence or manual control, such as Tado's "Home" and "Away" or "Manual", are better not chosen through the group.
+
 ### Group Presets
 
 Define your own named presets for the group — e.g. `eco`, `guest`, or `ventilate` — each mapping to a set of climate attributes (target temperature, HVAC mode, fan mode, swing mode) in YAML. Selecting one of these presets applies its attributes to the group and all members at once, the same way changing the temperature or HVAC mode directly would. This is a lightweight alternative to the Master Preset Pattern for groups that don't need a dedicated master entity.
@@ -343,7 +353,7 @@ ventilate:
   hvac_mode: off
 ```
 
-*   **Takes priority over device presets:** If a group preset shares a name with a preset a member device offers natively (e.g. both are called `eco`, as above), the group's own definition is used and the device's version is never sent. The settings page warns you if this happens so you can rename one of them.
+*   **Takes priority over device presets, in both directions:** If a group preset shares a name with a preset a member device offers natively (e.g. both are called `eco`, as above), the group's own definition is used and the device's version is never sent. If a device switches to that preset on its own, the group switches to its group preset. The settings page warns you about a shared name.
 *   **Leaves the group as soon as you deviate:** Changing an attribute the active preset defines — on the group, via schedule, or by adjusting a member directly under Mirror sync — returns the group to its normal, un-presetted state. Adjusting an attribute the preset doesn't touch leaves it active.
 
 **Presets can pause automatic features too.** A preset may carry the same pause keys a schedule slot can (`window_mode`, `presence_mode`, `calibration_mode`, `isolation_bypass`, plus `sync_mode`, `sync_attributes` and `group_offset` — see the schedule meta-key table above). They apply while the preset is selected and are released when you leave it:
@@ -620,9 +630,9 @@ In Offset mode, each entity you write to is matched automatically — through th
 | **Presence Control Mode** | **Disabled** (default) or **Enabled**. |
 | **Presence Trigger** | One or more entities reporting room presence (`binary_sensor`, `input_boolean`, `calendar`, `device_tracker` or `person`). Any `on` or `home` state is treated as present; `not_home` and `away` are treated as absent. The group is occupied if **any** sensor reports presence. |
 | **Presence Zone** | *(Optional)* One or more `zone` entities. If configured, a person/device_tracker sensor only counts as present when located in one of the selected zones. Leave empty to treat any non-away state as present. |
-| **Away Action** | The fallback action to perform when absence is detected: **Turn Off**, **Away Offset**, **Away Temperature**, or **Away Preset**. |
+| **Away Action** | The fallback action to perform when absence is detected: **Turn Off**, **Away Offset**, **Away Temperature (Fixed)**, **Away Temperature (Limit)**, or **Away Preset**. |
 | **Away Temperature Offset** | *(Away Offset action)* Offset from current target when away (e.g. `−2.0°C` or `+2.0°C`). |
-| **Away Temperature** | *(Away Temperature action)* Fixed temperature to set when away. |
+| **Away Temperature** | *(both Away Temperature actions)* Temperature to set when away — with **Away Temperature (Limit)**, the limit. |
 | **Away Preset** | *(Away Preset action)* Preset mode to activate when away. |
 | **Away Delay** | Wait time (seconds) after sensor reports absence before activating away mode. |
 | **Return Delay** | Wait time (seconds) after sensor reports presence before restoring. |
@@ -643,7 +653,7 @@ In Offset mode, each entity you write to is matched automatically — through th
 
 | Option | Description |
 |--------|-------------|
-| **Group Presets (YAML)** | Define the group's config presets as a YAML mapping, each with its own set of climate attributes (e.g. `eco:` with `temperature: 18.0` and `hvac_mode: heat`). Selecting one applies its attributes to the group and all members. If a name matches a preset a member device already offers natively, the settings page warns you and the group's own definition is used. |
+| **Group Presets (YAML)** | Define the group's config presets as a YAML mapping, each with its own set of climate attributes (e.g. `eco:` with `temperature: 18.0` and `hvac_mode: heat`). Selecting one applies its attributes to the group and all members. If a name matches a preset a member device already offers natively, the settings page warns you and the group's own definition is used — also when a device switches to that preset on its own. |
 | **Retain Changes Made via Service (Presets)** | Keep the runtime presets across a restart. Without this, the group starts with its config presets alone. See [Group Presets](#group-presets). |
 
 ### Member Offsets

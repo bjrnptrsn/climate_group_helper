@@ -423,14 +423,18 @@ class Aggregator:
         if self._group._grace_period <= 0:
             return None
 
-        timestamp = self._group.shared_target_state.last_timestamp or 0
+        target = self._group.shared_target_state
+        timestamp = target.last_timestamp or 0
         elapsed = time.time() - timestamp
 
-        if self._group.shared_target_state.last_source == "ui" and elapsed < self._group._grace_period:
+        if target.last_source == "ui" and elapsed < self._group._grace_period:
             if timestamp != self._grace_period_last_ts:
                 self._grace_period_last_ts = timestamp
                 self._start_grace_period_timer(self._group._grace_period - elapsed)
-            return getattr(self._group.shared_target_state, attr, None)
+            # Under a device preset the held setpoint is not what the devices run.
+            if attr in TEMP_TARGET_ATTRS and self._group.preset_manager.is_device_preset(target.preset_mode):
+                return None
+            return getattr(target, attr, None)
 
         self._cancel_grace_period_timer()
         return None

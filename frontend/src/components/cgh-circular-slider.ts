@@ -447,6 +447,14 @@ export class CghCircularSlider extends LitElement {
       display: block;
       outline: none;
     }
+    /* Keyboard focus thickens the arc, as in HA's own circular slider; a
+       rectangular outline would frame the round dial. 28 still fits the view:
+       RADIUS + 14 < VIEW / 2. */
+    .slider:focus-visible .track,
+    .slider:focus-visible .fill,
+    .slider:focus-visible .glass {
+      stroke-width: 28;
+    }
     .interaction {
       stroke: transparent;
       stroke-width: 48;

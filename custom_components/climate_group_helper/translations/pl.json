@@ -163,9 +163,9 @@
               "presence_mode": "Włącz lub wyłącz automatyczne przechodzenie w tryb nieobecności po wykryciu braku osób.",
               "presence_sensor": "Encja raportująca obecność w pomieszczeniu. Można wybrać wiele czujników (np. czujnik ruchu i telefon). Stan 'on' lub 'home' dowolnego czujnika jest traktowany jako obecność.",
               "presence_zone": "(Opcjonalnie) Wybierz strefy, w których liczy się obecność. Jeśli zdefiniowano, osoba jest uznawana za 'obecną' tylko wtedy, gdy znajduje się w jednej z tych stref. Jeśli puste, osoba jest 'obecna' w dowolnej strefie (z wyjątkiem 'not_home').",
-              "presence_action": "Działanie awaryjne wykonywane po wykryciu nieobecności.",
+              "presence_action": "Działanie awaryjne wykonywane po wykryciu nieobecności. Temperatura nieobecności (limit): gdy urządzenia grzeją, temperatura nieobecności jest używana tylko wtedy, gdy jest niższa od bieżącego celu, a gdy chłodzą, tylko gdy jest wyższa. W pozostałych przypadkach jest ustawiana jak zwykle.",
               "presence_away_offset": "Przesunięcie względem bieżącego celu podczas nieobecności (np. -2° lub +2°). Zmiany harmonogramu podczas nieobecności są stosowane automatycznie.",
-              "presence_away_temperature": "Stała temperatura docelowa przy nieobecności.",
+              "presence_away_temperature": "Temperatura docelowa przy nieobecności, przy akcji Temperatura nieobecności (limit) jest to limit.",
               "presence_away_preset": "Preset przy nieobecności (np. 'eco', 'away').",
               "presence_away_delay": "Czas oczekiwania po wykryciu nieobecności przed aktywacją trybu nieobecności.",
               "presence_return_delay": "Czas oczekiwania po wykryciu obecności przed przywróceniem poprzedniego stanu.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Wyłącz",
         "away_offset": "Przesunięcie nieobecności",
-        "away_temperature": "Temperatura nieobecności",
+        "away_temperature": "Temperatura nieobecności (stała)",
+        "away_temperature_limit": "Temperatura nieobecności (limit)",
         "away_preset": "Preset nieobecności"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Ekonomiczny",
               "building_protection": "Ochrona budynku",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Ochrona przed zamarzaniem"
             }
           }
         }

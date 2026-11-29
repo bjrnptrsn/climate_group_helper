@@ -163,9 +163,9 @@
               "presence_mode": "Povoliť alebo zakázať automatický prechod do režimu neprítomnosti pri zistení neprítomnosti.",
               "presence_sensor": "Entita hlásiaca prítomnosť v miestnosti. Môžete vybrať viacero senzorov (napr. detektor pohybu a telefón). Stav 'on' alebo 'home' ľubovoľného senzora sa považuje za prítomnosť.",
               "presence_zone": "(Voliteľné) Vyberte zóny, v ktorých sa prítomnosť počíta. Ak je definované, osoba sa považuje za 'prítomnú' iba vtedy, keď sa nachádza v jednej z týchto zón. Ak je prázdne, osoba je 'prítomná' v akejkoľvek zóne (okrem 'not_home').",
-              "presence_action": "Záložná akcia, ktorá sa vykoná pri zistení neprítomnosti.",
+              "presence_action": "Záložná akcia, ktorá sa vykoná pri zistení neprítomnosti. Teplota pri neprítomnosti (limit): keď zariadenia kúria, teplota pri neprítomnosti sa použije len vtedy, ak je nižšia ako aktuálny cieľ, a keď chladia, len ak je vyššia. Inak sa nastaví ako zvyčajne.",
               "presence_away_offset": "Posun od aktuálneho cieľa pri neprítomnosti (napr. -2° alebo +2°). Zmeny časového plánu počas neprítomnosti sa použijú automaticky.",
-              "presence_away_temperature": "Pevná cieľová teplota pri neprítomnosti.",
+              "presence_away_temperature": "Cieľová teplota pri neprítomnosti, pri akcii Teplota pri neprítomnosti (limit) ide o limit.",
               "presence_away_preset": "Predvoľba pri neprítomnosti (napr. 'eco', 'away').",
               "presence_away_delay": "Čakacia doba po hlásení neprítomnosti pred aktiváciou režimu neprítomnosti.",
               "presence_return_delay": "Čakacia doba po hlásení prítomnosti pred obnovením predchádzajúceho stavu.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Vypnúť",
         "away_offset": "Posun pri neprítomnosti",
-        "away_temperature": "Teplota pri neprítomnosti",
+        "away_temperature": "Teplota pri neprítomnosti (pevná)",
+        "away_temperature_limit": "Teplota pri neprítomnosti (limit)",
         "away_preset": "Predvoľba pri neprítomnosti"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Pohotovosť",
               "economy": "Ekonomický",
               "building_protection": "Ochrana budovy",
-              "boost": "Zosilnenie"
+              "boost": "Zosilnenie",
+              "frost": "Ochrana proti mrazu"
             }
           }
         }

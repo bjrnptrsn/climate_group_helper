@@ -163,9 +163,9 @@
               "presence_mode": "Activați sau dezactivați trecerea automată în modul de absență când este detectată absența.",
               "presence_sensor": "Entitatea care raportează prezența în cameră. Puteți selecta mai mulți senzori (de ex. senzor de mișcare și telefon). Orice stare 'pornit' sau 'acasă' este considerată prezență.",
               "presence_zone": "(Opțional) Selectați zonele în care se ia în calcul prezența. Dacă sunt definite, o persoană este 'prezentă' doar când se află într-una dintre aceste zone. Dacă lista este goală, persoana este 'prezentă' în orice zonă (cu excepția 'not_home').",
-              "presence_action": "Acțiunea de rezervă executată când este detectată absența.",
+              "presence_action": "Acțiunea de rezervă executată când este detectată absența. Temperatură la absență (limită): cât timp dispozitivele încălzesc, temperatura la absență se folosește doar dacă este sub ținta curentă, iar cât timp răcesc, doar dacă este peste. Altfel se setează ca de obicei.",
               "presence_away_offset": "Decalaj față de ținta curentă în timpul absenței (de ex. -2° sau +2°). Schimbările din program din timpul absenței se aplică automat.",
-              "presence_away_temperature": "Temperatură fixă setată în timpul absenței.",
+              "presence_away_temperature": "Temperatura setată în timpul absenței, cu acțiunea Temperatură la absență (limită), este limita.",
               "presence_away_preset": "Presetarea activată în timpul absenței.",
               "presence_away_delay": "Timpul de așteptare după ce senzorul raportează absența, înainte de activarea modului de absență.",
               "presence_return_delay": "Timpul de așteptare după ce senzorul raportează prezența, înainte de restabilire.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Oprire",
         "away_offset": "Decalaj la absență",
-        "away_temperature": "Temperatură la absență",
+        "away_temperature": "Temperatură la absență (fixă)",
+        "away_temperature_limit": "Temperatură la absență (limită)",
         "away_preset": "Presetare la absență"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Așteptare",
               "economy": "Economic",
               "building_protection": "Protecția clădirii",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Protecție la îngheț"
             }
           }
         }

@@ -7,7 +7,12 @@ from datetime import timedelta
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.climate import ATTR_HVAC_MODE, ATTR_HVAC_MODES, HVACMode
+from homeassistant.components.climate import (
+    ATTR_HVAC_MODE,
+    ATTR_HVAC_MODES,
+    ATTR_PRESET_MODE,
+    HVACMode,
+)
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.core import State, callback
 from homeassistant.helpers.event import async_call_later
@@ -462,17 +467,26 @@ class WindowOverrideManager(BaseOverrideManager):
         if self._restore_scope == WindowRestoreScope.FULL or self._full_restore_due:
             return SYNC_TARGET
         target = self._group.shared_target_state
+        # A device in the target's device preset left it for the window value:
+        # the preset brings it back, the call generation keeps the setpoint from it
+        # and sends it to the others. Last, so a switch-on setpoint goes out first.
+        preset = (
+            {ATTR_PRESET_MODE: target.preset_mode}
+            if self._group.preset_manager.is_device_preset(target.preset_mode)
+            and target.hvac_mode not in (None, HVACMode.OFF)
+            else {}
+        )
         if ATTR_HVAC_MODE in self._active_data():
             payload: dict[str, Any] = {ATTR_HVAC_MODE: target.hvac_mode}
             # Only a setpoint brings a parked heater back; `min_temp_off` adds its own.
             if self._group.off_template_manager.enabled and not self._group.min_temp_off:
                 payload[ATTR_TEMPERATURE] = target.temperature
-            return payload
+            return {**payload, **preset}
         # The target keeps a setpoint across a mode change: it must not go out with an
         # OFF target, and without a mode the pipeline's wake-up guards do not hold it back.
         if target.temperature is None or target.hvac_mode in (None, HVACMode.OFF):
-            return {}
-        return {ATTR_TEMPERATURE: target.temperature}
+            return preset
+        return {ATTR_TEMPERATURE: target.temperature, **preset}
 
     async def activate(self) -> None:
         """Add 'window' to blocking_sources and push members.
@@ -580,9 +594,10 @@ class PresenceOverrideManager(BaseOverrideManager):
     def _active_data(self) -> dict[str, Any] | None:
         """Compute the away payload against the current target_state at call time.
 
-        AWAY_OFFSET is intentionally computed here (not at activate time) so that
-        a target temperature written during absence reaches the members —
-        `on_target_temperature_changed()` re-enforces the block after each write.
+        AWAY_OFFSET and AWAY_TEMPERATURE_LIMIT are intentionally computed here (not
+        at activate time) so that a target temperature written during absence
+        reaches the members — `on_target_temperature_changed()` re-enforces the
+        block after each write.
 
         Returns `None` when the configured action cannot produce a payload — an
         offset without a base temperature, or a missing temperature/preset value.
@@ -599,9 +614,34 @@ class PresenceOverrideManager(BaseOverrideManager):
             return {"temperature": round(base + group_offset + self._away_offset, 1)}
         if self._action == PresenceAction.AWAY_TEMPERATURE and self._away_temperature is not None:
             return {"temperature": self._away_temperature}
+        if self._action == PresenceAction.AWAY_TEMPERATURE_LIMIT and self._away_temperature is not None:
+            return {"temperature": self._limited_away_temperature()}
         if self._action == PresenceAction.AWAY_PRESET and self._away_preset:
             return {"preset_mode": self._away_preset}
         return None
+
+    def _limited_away_temperature(self) -> float:
+        """The away temperature, used only where it saves energy against the target.
+
+        Heating takes the lower of target and away temperature, cooling the
+        higher. Any other mode, or a target without a temperature, gets the away
+        temperature as it is. The direction is the members' last active mode,
+        not the target's: no mode change reaches the members under the block,
+        not even a schedule `off`, so they keep running in the mode they had.
+        The target carries the group offset itself — the block suspends it in
+        the call pipeline.
+        """
+        away = self._away_temperature
+        base = self._group.shared_target_state.temperature
+        if base is None:
+            return away
+        target = round(base + self._group.run_state.group_offset, 1)
+        mode = self._group.run_state.last_active_hvac_mode
+        if mode == HVACMode.HEAT:
+            return min(target, away)
+        if mode == HVACMode.COOL:
+            return max(target, away)
+        return away
 
     def _away_payload(self) -> dict[str, Any] | None:
         """The payload for an outgoing away call, or None when nothing can be built.
@@ -627,19 +667,20 @@ class PresenceOverrideManager(BaseOverrideManager):
         return None
 
     def on_target_temperature_changed(self) -> None:
-        """Re-send the away offset after a target temperature write under the block.
+        """Re-send a target-relative away payload after a target temperature write under the block.
 
-        The writer's own push is held back by the block, and an `activate()`
-        started by a slot or preset meta-key runs before that slot's or preset's
-        temperature is written — so it computed the offset on the old target.
+        Applies to the actions computed against the target (offset, limit). The
+        writer's own push is held back by the block, and an `activate()` started
+        by a slot or preset meta-key runs before that slot's or preset's
+        temperature is written — so it computed the payload on the old target.
         Immediate: the writers (slot change, preset) are calm at their source.
         """
-        if self._action != PresenceAction.AWAY_OFFSET:
+        if self._action not in (PresenceAction.AWAY_OFFSET, PresenceAction.AWAY_TEMPERATURE_LIMIT):
             return
         if "presence" not in self._group.run_state.blocking_sources:
             return
         self._group.hass.async_create_background_task(
-            self._push_away_payload(), name="climate_group_presence_away_offset"
+            self._push_away_payload(), name="climate_group_presence_away_push"
         )
 
     async def _push_away_payload(self) -> None:

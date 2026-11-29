@@ -163,9 +163,9 @@
               "presence_mode": "Ota käyttöön tai poista käytöstä automaattinen poissaolo-varatoiminto, kun poissaolo havaitaan.",
               "presence_sensor": "Huoneen läsnäoloa ilmoittava entiteetti. Voit valita useita antureita (esim. liiketunnistin ja puhelin). Mikä tahansa 'on'- tai 'home'-tila tulkitaan läsnäolevaksi.",
               "presence_zone": "(Valinnainen) Valitse vyöhykkeet, joilla läsnäolo lasketaan. Jos määritetty, henkilö on 'läsnä' vain, kun hän on jollain näistä vyöhykkeistä. Jos tyhjä, henkilö on 'läsnä' millä tahansa vyöhykkeellä (paitsi 'not_home').",
-              "presence_action": "Varatoiminto, joka suoritetaan, kun poissaolo havaitaan.",
+              "presence_action": "Varatoiminto, joka suoritetaan, kun poissaolo havaitaan. Poissaololämpötila (raja): kun laitteet lämmittävät, poissaololämpötilaa käytetään vain, jos se on nykyistä tavoitetta alempi, ja kun ne jäähdyttävät, vain jos se on korkeampi. Muuten se asetetaan tavalliseen tapaan.",
               "presence_away_offset": "Siirtymä nykyisestä tavoitteesta poissa ollessa (esim. -2° tai +2°). Aikataulumuutokset poissaolon aikana sovelletaan automaattisesti.",
-              "presence_away_temperature": "Kiinteä lämpötila asetettavaksi poissa ollessa.",
+              "presence_away_temperature": "Poissa ollessa asetettava lämpötila, toiminnolla Poissaololämpötila (raja) se on raja.",
               "presence_away_preset": "Esiasetustila, joka aktivoidaan poissa ollessa.",
               "presence_away_delay": "Odotusaika sen jälkeen, kun anturi ilmoittaa poissaolosta, ennen poissaolotilan aktivointia.",
               "presence_return_delay": "Odotusaika sen jälkeen, kun anturi ilmoittaa läsnäolosta, ennen palautusta.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Sammuta",
         "away_offset": "Poissaolosiirtymä",
-        "away_temperature": "Poissaololämpötila",
+        "away_temperature": "Poissaololämpötila (kiinteä)",
+        "away_temperature_limit": "Poissaololämpötila (raja)",
         "away_preset": "Poissaoloesiasetus"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Säästö",
               "building_protection": "Rakennussuoja",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Jäätymissuojaus"
             }
           }
         }

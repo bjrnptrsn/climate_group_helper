@@ -163,9 +163,9 @@
               "presence_mode": "Ativa ou desativa o modo de ausência automático quando a ausência é detectada.",
               "presence_sensor": "A entidade que informa a presença no cômodo. Você pode selecionar vários sensores (ex.: sensor de movimento e celular). Qualquer estado 'ligado' ou 'em casa' conta como presente.",
               "presence_zone": "(Opcional) Selecione as zonas em que a presença é contada. Se definidas, uma pessoa só está 'presente' quando estiver em uma dessas zonas. Se vazio, a pessoa está 'presente' em qualquer zona (exceto 'not_home').",
-              "presence_action": "A ação alternativa a executar quando a ausência é detectada.",
+              "presence_action": "A ação alternativa a executar quando a ausência é detectada. Temperatura na ausência (limite): enquanto os dispositivos aquecem, a temperatura na ausência só é usada se estiver abaixo da meta atual, e enquanto resfriam, só se estiver acima. Caso contrário, é definida normalmente.",
               "presence_away_offset": "Deslocamento em relação ao alvo atual durante a ausência (ex.: -2° ou +2°). Mudanças da agenda durante a ausência são aplicadas automaticamente.",
-              "presence_away_temperature": "Temperatura fixa a definir durante a ausência.",
+              "presence_away_temperature": "Temperatura a definir durante a ausência, com a ação Temperatura na ausência (limite), é o limite.",
               "presence_away_preset": "Predefinição a ativar durante a ausência.",
               "presence_away_delay": "Tempo de espera após o sensor informar ausência antes de ativar o modo de ausência.",
               "presence_return_delay": "Tempo de espera após o sensor informar presença antes de restaurar.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Desligar",
         "away_offset": "Deslocamento na ausência",
-        "away_temperature": "Temperatura na ausência",
+        "away_temperature": "Temperatura na ausência (fixa)",
+        "away_temperature_limit": "Temperatura na ausência (limite)",
         "away_preset": "Predefinição na ausência"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Em espera",
               "economy": "Econômico",
               "building_protection": "Proteção da edificação",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Proteção anticongelamento"
             }
           }
         }

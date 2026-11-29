@@ -54,7 +54,7 @@ Von oben nach unten entscheidet die erste Regel, die zutrifft, was die Geräte b
 |---|---|---|---|
 | **Hauptschalter aus** | Je nach gewählter Aktion: alle aus (Standard), eine feste Temperatur oder gar nichts — die Geräte sind für den Handbetrieb freigegeben. | Werden nicht übernommen. | Der Zielzustand wird wieder geschickt. |
 | **Fenster offen** | Aus, oder die Zieltemperatur bei offenem Fenster. | Werden nicht übernommen, außer **Manuelle Änderungen übernehmen** merkt sie für später — das gilt nur, solange das Fenster die einzige aktive Regel ist. | Der Zielzustand wird wieder geschickt, oder nur das, was die Aktion bei offenem Fenster geändert hat. |
-| **Niemand zu Hause** | Die Abwesenheits-Aktion: aus, ein Versatz, eine feste Temperatur oder ein Preset. | Werden nicht übernommen. | Der Zielzustand wird wieder geschickt. |
+| **Niemand zu Hause** | Die Abwesenheits-Aktion: aus, ein Versatz, eine feste Temperatur, eine Temperaturgrenze oder ein Preset. | Werden nicht übernommen. | Der Zielzustand wird wieder geschickt. |
 | **Boost** | Die Boost-Temperatur, so lange wie angefordert. | Ein direkter Befehl an die Gruppe beendet den Boost, ebenso ein `aus` am Gerät, wenn der Sync-Modus dieses `aus` ohnehin übernehmen würde. Andere Geräteänderungen werden während eines Boosts ignoriert. | Der Zielzustand wird wieder geschickt, einschließlich des Zeitblocks, der dann gerade aktiv ist. |
 
 Die ersten drei sind **Sperren**. Ein paar Dinge solltest du über sie wissen:
@@ -89,6 +89,7 @@ Welche Geräte einen Befehl bekommen:
 - **Befehle, die du der Gruppe gibst,** gehen an jedes Gerät, das sie unterstützt.
 - **Automatische Befehle** (Zeitplan, Sync-Modus) gehen nur an die Geräte, die vom Zielzustand abweichen. **Wiederholung erzwingen** schickt sie trotzdem an alle, für Geräte, die ihren Zustand nicht zuverlässig melden.
 - **Auto** ist das eigene Programm des Geräts: Steht die Gruppe auf Auto, lassen automatische Befehle die Temperatur von Geräten, die Auto können, in Ruhe. Heizkörper ohne Auto laufen in Heat und folgen der Gruppentemperatur.
+- **Geräte-Presets** (Presets, die die Geräte selbst anbieten, etwa `eco`): Solange eines läuft, bekommen die Geräte darin keine Temperatur von der Gruppe und fahren ihre eigene. Geräte ohne dieses Preset folgen der Gruppentemperatur.
 - **Verzögerung zwischen Mitglieder-Befehlen** verteilt die Befehle zeitlich, statt sie alle auf einmal zu senden.
 
 ---
@@ -113,6 +114,7 @@ Einige Fälle folgen nicht dem Sync-Modus:
 - **Während einer Sperre** entscheidet die Sperre: Das Gerät wird auf das zurückgesetzt, was die Sperre verlangt (siehe oben).
 - **Isolierte Geräte** bleiben in Ruhe.
 - **Von der Bereichsvorlage erfasste Geräte** folgen immer dem Bereich der Gruppe.
+- **Ein Gerät im Geräte-Preset der Gruppe:** Eine Temperaturänderung dort wird nicht übernommen, weil die Gruppe sie nicht von der Temperatur des Presets unterscheiden kann. Verlässt das Gerät das Preset (auf „Keine“), wird das übernommen. Unter **Master/Lock** wird die Temperatur des Masters trotzdem übernommen.
 - **Heizgeräte ohne Aus-Modus** (mit der **Aus-Vorlage**): Eines auf seine Minimaltemperatur herunterzudrehen gilt als Ausschalten, auch für die Fälle davor und danach.
 - **Mit Respektiere Aus-Status der Mitglieder (Sync)** bleibt ein Gerät, das du ausschaltest, aus, und sein „aus“ wird nicht an die anderen weitergegeben. Ist es das letzte Gerät, das noch läuft, schaltet sich die ganze Gruppe aus.
 - **Kurz nachdem die Gruppe diesem Gerät einen Befehl geschickt hat,** übernimmt sie eine Änderung, die du innerhalb von etwa fünf Sekunden direkt am Gerät machst, nicht. Home Assistant wertet die Meldungen des Geräts so lange als Antwort auf diesen Befehl; ein Wert, der vom soeben gesendeten abweicht, wird deshalb ignoriert, und die Gruppe behält ihren eigenen. Brauchst du deinen Wert, warte ein paar Sekunden und stelle ihn erneut ein.

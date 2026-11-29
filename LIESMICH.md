@@ -91,6 +91,7 @@ Er funktioniert mit jeder `climate.*`-Entität — mit einem einzelnen Thermosta
   - [Anwesenheitssteuerung](#anwesenheitssteuerung)
   - [Zeitplan-Automatisierung](#zeitplan-automatisierung)
     - [Zeitplan-Meta-Keys](#zeitplan-konfiguration--meta-keys)
+  - [Geräte-Presets](#geräte-presets)
   - [Gruppen-Presets](#gruppen-presets)
   - [Mitglieder-Offsets](#mitglieder-offsets)
   - [Mitglieder-Isolation](#mitglieder-isolation)
@@ -208,7 +209,8 @@ Verwaltet Klimaeinstellungen basierend auf Raumanwesenheit. Wähle einen oder me
 
 *   **Ausschalten:** Mitglieder werden `aus` geschaltet, während Abwesenheit erkannt wird (Standard).
 *   **Abwesenheits-Offset:** Die Zieltemperatur wird um einen festen Offset reduziert (z. B. −2 °C). Der Offset wird relativ zur *aktuellen Zieltemperatur* der Gruppe angewendet. Ändert sich ein Zeitplan während der Abwesenheit, wird der Offset automatisch auf den neuen geplanten Wert erneut angewendet.
-*   **Abwesenheits-Temperatur:** Mitglieder werden auf eine feste absolute Temperatur gesetzt.
+*   **Abwesenheits-Temperatur (fest):** Mitglieder werden auf eine feste absolute Temperatur gesetzt.
+*   **Abwesenheits-Temperatur (Grenze):** Die Abwesenheits-Temperatur wirkt als Grenze. Solange die Geräte heizen, wird sie nur verwendet, wenn sie unter dem aktuellen Ziel liegt, und solange sie kühlen nur, wenn sie darüber liegt — ein niedrigeres Nachtziel bleibt, wie es ist. Sonst wird sie wie gewohnt gesetzt.
 *   **Abwesenheits-Preset:** Ein Preset-Modus wird an Mitglieder gesendet, die ihn unterstützen.
 
 Kehrt die Anwesenheit zurück, stellt die Gruppe alle Mitglieder auf den aktuellen Zielzustand wieder her. Prioritätsreihenfolge: Der **Hauptschalter** gewinnt immer gegen die **Fenstersteuerung**, die wiederum immer gegen die **Anwesenheitssteuerung** gewinnt.
@@ -325,6 +327,14 @@ temperature: 17.0
 
 Um die Gruppe außerhalb der aktiven Zeitblöcke abzuschalten, setze hier `hvac_mode: off` — nicht den `turn_off`-Meta-Key. Nur ein ausdrückliches `turn_off: false` löst diese Sperre wieder, und auf den Fallback folgt kein Zeitblock, der das tun könnte — der nächste Heiz-Zeitblock bliebe blockiert.
 
+### Geräte-Presets
+
+Ein Preset, das die Geräte selbst anbieten (etwa `eco` oder `away`), wird an die Geräte weitergereicht, die es kennen, und jedes nimmt dafür seine eigene Temperatur — unterschiedlich eingestellte Geräte laufen auf unterschiedlichen Temperaturen. Für eine Temperatur auf allen Geräten nutze ein [Gruppen-Preset](#gruppen-presets) mit demselben Namen.
+
+*   Solange ein Geräte-Preset läuft, schickt die Gruppe den Geräten darin ihre Zieltemperatur nicht. Geräte ohne das Preset behalten die Temperatur der Gruppe.
+*   Eine Temperatur an der Gruppe beendet das Preset; „Keine“ holt die Temperatur der Gruppe zurück.
+*   Presets, die für Anwesenheit oder manuelle Steuerung stehen, etwa Tados „Home“ und „Away“ oder „Manual“, besser nicht über die Gruppe wählen.
+
 ### Gruppen-Presets
 
 Definiere eigene benannte Presets für die Gruppe — z. B. `eco`, `guest` oder `ventilate` — jedes davon einer Reihe von Climate-Attributen (Solltemperatur, HVAC-Modus, Lüfterstufe, Schwenkmodus) in YAML zugeordnet. Wählst du eines dieser Presets aus, werden seine Attribute sofort auf die Gruppe und alle Mitglieder angewendet — genauso, als würdest du die Temperatur oder den HVAC-Modus direkt ändern. Das ist eine schlanke Alternative zum Master-Preset-Muster für Gruppen, die keine eigene Master-Entität benötigen.
@@ -343,7 +353,7 @@ ventilate:
   hvac_mode: off
 ```
 
-*   **Hat Vorrang vor Geräte-Presets:** Teilt sich ein Gruppen-Preset einen Namen mit einem Preset, das ein Mitgliedsgerät nativ anbietet (z. B. beide heißen `eco`, wie oben), wird die eigene Definition der Gruppe verwendet — die Version des Geräts wird nie gesendet. Die Einstellungsseite warnt dich in diesem Fall, damit du eines der beiden umbenennen kannst.
+*   **Hat Vorrang vor Geräte-Presets, in beide Richtungen:** Teilt sich ein Gruppen-Preset einen Namen mit einem Preset, das ein Mitgliedsgerät nativ anbietet (z. B. beide heißen `eco`, wie oben), wird die eigene Definition der Gruppe verwendet — die Version des Geräts wird nie gesendet. Wechselt ein Gerät von sich aus in dieses Preset, wechselt die Gruppe in ihr Gruppen-Preset. Die Einstellungsseite warnt dich bei einem gemeinsamen Namen.
 *   **Verlässt die Gruppe, sobald du abweichst:** Änderst du ein Attribut, das das aktive Preset festlegt — an der Gruppe, per Zeitplan oder direkt an einem Mitglied unter Mirror-Sync — kehrt die Gruppe in ihren normalen, presetlosen Zustand zurück. Änderst du ein Attribut, das das Preset nicht berührt, bleibt es aktiv.
 
 **Presets können auch Automatikfunktionen pausieren.** Ein Preset darf dieselben Pausier-Schlüssel tragen wie ein Zeitblock (`window_mode`, `presence_mode`, `calibration_mode`, `isolation_bypass` sowie `sync_mode`, `sync_attributes` und `group_offset` — siehe die Meta-Schlüssel-Tabelle weiter oben). Sie gelten, solange das Preset ausgewählt ist, und werden beim Verlassen wieder aufgehoben:
@@ -620,9 +630,9 @@ Im Offset-Modus wird jede Entität, in die geschrieben wird, über das Home-Assi
 | **Präsenzmodus** | **Deaktiviert** (Standard) oder **Aktiviert**. |
 | **Präsenz-Trigger** | Eine oder mehrere Entitäten, die Raumanwesenheit melden (`binary_sensor`, `input_boolean`, `calendar`, `device_tracker` oder `person`). Jeder `on`- oder `home`-Zustand gilt als anwesend; `not_home` und `away` gelten als abwesend. Die Gruppe gilt als belegt, wenn **irgendein** Sensor Anwesenheit meldet. |
 | **Anwesenheitszone** | *(Optional)* Eine oder mehrere `zone`-Entitäten. Ist konfiguriert, zählt ein person/device_tracker-Sensor nur als anwesend, wenn er sich in einer der ausgewählten Zonen befindet. Leer lassen, um jeden Nicht-Away-Zustand als anwesend zu behandeln. |
-| **Abwesenheits-Aktion** | Die Fallback-Aktion bei erkannter Abwesenheit: **Ausschalten**, **Abwesenheits-Versatz**, **Abwesenheits-Temperatur** oder **Abwesenheits-Preset**. |
+| **Abwesenheits-Aktion** | Die Fallback-Aktion bei erkannter Abwesenheit: **Ausschalten**, **Abwesenheits-Versatz**, **Abwesenheits-Temperatur (fest)**, **Abwesenheits-Temperatur (Grenze)** oder **Abwesenheits-Preset**. |
 | **Abwesenheits-Temperaturversatz** | *(Aktion Abwesenheits-Versatz)* Offset vom aktuellen Ziel bei Abwesenheit (z. B. `−2,0 °C` oder `+2,0 °C`). |
-| **Abwesenheits-Temperatur** | *(Aktion Abwesenheits-Temperatur)* Feste Temperatur, die bei Abwesenheit gesetzt wird. |
+| **Abwesenheits-Temperatur** | *(beide Aktionen Abwesenheits-Temperatur)* Temperatur, die bei Abwesenheit gesetzt wird — bei **Abwesenheits-Temperatur (Grenze)** die Grenze. |
 | **Abwesenheits-Preset** | *(Aktion Abwesenheits-Preset)* Preset-Modus, der bei Abwesenheit aktiviert wird. |
 | **Abwesenheits-Verzögerung** | Wartezeit (Sekunden) nach Meldung der Abwesenheit durch den Sensor, bevor der Abwesenheitsmodus aktiviert wird. |
 | **Rückkehr-Verzögerung** | Wartezeit (Sekunden) nach Meldung der Anwesenheit durch den Sensor, bevor wiederhergestellt wird. |
@@ -643,7 +653,7 @@ Im Offset-Modus wird jede Entität, in die geschrieben wird, über das Home-Assi
 
 | Option | Beschreibung |
 |--------|-------------|
-| **Gruppen-Presets (YAML)** | Definiert die Konfigurations-Presets der Gruppe als YAML-Mapping, jedes mit einer eigenen Reihe von Climate-Attributen (z. B. `eco:` mit `temperature: 18.0` und `hvac_mode: heat`). Die Auswahl eines Presets wendet seine Attribute auf die Gruppe und alle Mitglieder an. Stimmt ein Name mit einem Preset überein, das ein Mitgliedsgerät bereits nativ anbietet, warnt die Einstellungsseite und die eigene Definition der Gruppe wird verwendet. |
+| **Gruppen-Presets (YAML)** | Definiert die Konfigurations-Presets der Gruppe als YAML-Mapping, jedes mit einer eigenen Reihe von Climate-Attributen (z. B. `eco:` mit `temperature: 18.0` und `hvac_mode: heat`). Die Auswahl eines Presets wendet seine Attribute auf die Gruppe und alle Mitglieder an. Stimmt ein Name mit einem Preset überein, das ein Mitgliedsgerät bereits nativ anbietet, warnt die Einstellungsseite und die eigene Definition der Gruppe wird verwendet — auch wenn ein Gerät von sich aus in dieses Preset wechselt. |
 | **Per Dienst geänderte Werte beibehalten (Presets)** | Behält die Laufzeit-Presets über einen Neustart. Ohne diese Option startet die Gruppe nur mit ihren Konfigurations-Presets. Siehe [Gruppen-Presets](#gruppen-presets). |
 
 ### Mitglieder-Offsets

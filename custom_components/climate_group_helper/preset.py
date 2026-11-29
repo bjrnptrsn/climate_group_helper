@@ -7,13 +7,18 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.climate import (
+    ATTR_HVAC_MODE,
     ATTR_PRESET_MODE,
     ATTR_PRESET_MODES,
+    ATTR_TARGET_TEMP_HIGH,
+    ATTR_TARGET_TEMP_LOW,
     PRESET_NONE,
+    HVACMode,
 )
+from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.exceptions import ServiceValidationError
 
-from .const import PRESET_META_KEYS
+from .const import PRESET_META_KEYS, SINGLE_SETPOINT_MODES, SyncMode
 from .meta_processor import SOURCE_PRESET
 from .payload import (
     parse_fallback_payload,
@@ -434,6 +439,81 @@ class PresetManager:
     def is_virtual(self, name: str | None) -> bool:
         """Return True if name is a configured virtual group preset."""
         return bool(name and name in self.group_presets)
+
+    def is_device_preset(self, name: str | None) -> bool:
+        """Return True for a native preset the devices run themselves.
+
+        Set, not `none` and not a group preset name. `target_state.preset_mode`
+        never holds a group preset name, so there every value but `None` and
+        `none` is one.
+        """
+        return bool(name) and name != PRESET_NONE and not self.is_virtual(name)
+
+    def member_payload(self, data: dict[str, Any]) -> dict[str, Any]:
+        """The payload a group or schedule command sends to the members.
+
+        A payload with a preset carries the target's setpoints for the target
+        mode as well: `none` reaches no device that does not offer it, a group
+        preset without a setpoint would leave a device in its own preset, and a
+        device without the preset would keep a value that drifted. The call
+        generation holds them back from the devices that know a device preset.
+        Under Master/Lock the master supplies the setpoint itself and nothing is
+        added — a sent temperature would overwrite the value it brings back on
+        `none`, or put a `generic_thermostat` back into its preset.
+
+        Order matters, since calls go out in payload order: `none` and a group
+        preset first, so a device leaves its preset before the group setpoint
+        lands; a device preset last, so setpoints the switch-on adds go out
+        before it and the device still ends in the preset.
+
+        A payload with a mode other than `off` but no preset brings the target's
+        device preset along, or switching the group on would leave a device on
+        the switch-on setpoint instead of its preset.
+        """
+        target = self._group.shared_target_state
+        payload = self.resolve_preset(dict(data))
+        preset = payload.get(ATTR_PRESET_MODE)
+        if preset is None:
+            if payload.get(ATTR_HVAC_MODE) not in (None, HVACMode.OFF) and self.is_device_preset(
+                target.preset_mode
+            ):
+                payload[ATTR_PRESET_MODE] = target.preset_mode
+            return payload
+        device_preset = self.is_device_preset(preset)
+        # `none` or a group preset only needs the setpoints to take a device out of
+        # its own preset; with none in one, clearing stays a call-free refresh.
+        if not self._master_supplies_setpoint() and (device_preset or self._member_in_device_preset()):
+            for attr, value in self._target_setpoints().items():
+                payload.setdefault(attr, value)
+        rest = {attr: value for attr, value in payload.items() if attr != ATTR_PRESET_MODE}
+        if device_preset:
+            return {**rest, ATTR_PRESET_MODE: preset}
+        return {ATTR_PRESET_MODE: preset, **rest}
+
+    def _member_in_device_preset(self) -> bool:
+        aggregator = self._group.aggregator
+        for entity_id in self._group.climate_entity_ids:
+            state = available_state(aggregator.read_member_state(entity_id))
+            if state is not None and self.is_device_preset(state.attributes.get(ATTR_PRESET_MODE)):
+                return True
+        return False
+
+    def _target_setpoints(self) -> dict[str, Any]:
+        """The target's setpoints the target mode uses — none for `off`, `auto` or no mode."""
+        target = self._group.shared_target_state
+        if target.hvac_mode == HVACMode.HEAT_COOL:
+            attrs: tuple[str, ...] = (ATTR_TARGET_TEMP_LOW, ATTR_TARGET_TEMP_HIGH)
+        elif target.hvac_mode in SINGLE_SETPOINT_MODES:
+            attrs = (ATTR_TEMPERATURE,)
+        else:
+            return {}
+        return {attr: value for attr in attrs if (value := getattr(target, attr)) is not None}
+
+    def _master_supplies_setpoint(self) -> bool:
+        return (
+            self._group.sync_mode_handler.sync_mode == SyncMode.MASTER_LOCK
+            and not self._group.run_state.master_fallback_active
+        )
 
     def get_payload(self, name: str | None) -> dict[str, Any] | None:
         """Return the payload for a virtual preset, or None if not found."""

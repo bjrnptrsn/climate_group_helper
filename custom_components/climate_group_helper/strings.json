@@ -163,9 +163,9 @@
               "presence_mode": "Enable or disable automatic away-fallback when absence is detected.",
               "presence_sensor": "The entity reporting room presence. You can select multiple sensors (e.g. motion sensor and phone). Any 'on' or 'home' state is treated as present.",
               "presence_zone": "(Optional) Select zones where presence is counted. If defined, a person is only 'present' when in one of these zones. If empty, the person is 'present' when in any zone (except 'not_home').",
-              "presence_action": "The fallback action to perform when absence is detected.",
+              "presence_action": "The fallback action to perform when absence is detected. Away Temperature (Limit): while the devices heat, the away temperature is used only if it is below the current target, and while they cool, only if it is above. Otherwise it is set as usual.",
               "presence_away_offset": "Offset from current target when away (e.g. -2° or +2°). Schedule changes during absence are applied automatically.",
-              "presence_away_temperature": "Fixed temperature to set when away.",
+              "presence_away_temperature": "Temperature to set when away, or the limit with the Away Temperature (Limit) action.",
               "presence_away_preset": "Preset mode to activate when away.",
               "presence_away_delay": "Wait time after sensor reports absence before activating away mode.",
               "presence_return_delay": "Wait time after sensor reports presence before restoring.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Turn Off",
         "away_offset": "Away Offset",
-        "away_temperature": "Away Temperature",
+        "away_temperature": "Away Temperature (Fixed)",
+        "away_temperature_limit": "Away Temperature (Limit)",
         "away_preset": "Away Preset"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Economy",
               "building_protection": "Building Protection",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Frost Protection"
             }
           }
         }

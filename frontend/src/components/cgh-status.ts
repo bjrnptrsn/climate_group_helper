@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, type PropertyValues } from 'lit'
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 import { customElement } from '../lib/define'
 import {
@@ -643,7 +643,7 @@ export class CghStatus extends LocalizeMixin(LitElement) {
    * `on`, the next while `off`), so the line never shows both. Under a bypass
    * the main schedule's next event does not take effect, so it is not shown.
    */
-  private _scheduleInfo(): { text: string; time?: string } | undefined {
+  private _scheduleInfo(): { text: string | TemplateResult; time?: TemplateResult } | undefined {
     const attrs = this.stateObj?.attributes ?? {}
     const entityId = (
       attrs.active_schedule_layer === 'bypass'
@@ -660,20 +660,32 @@ export class CghStatus extends LocalizeMixin(LitElement) {
       if (title) {
         return {
           text: this.t('status.slot', { title }),
-          time: time && this.t('status.until', { time }),
+          time: time ? this._withTime('status.until', time) : undefined,
         }
       }
-      return { text: time ? this.t('status.active_until', { time }) : this.t('status.active') }
+      return { text: time ? this._withTime('status.active_until', time) : this.t('status.active') }
     }
     // A calendar names its next event; a schedule helper has no titles.
     const title = entity.attributes.message as string | undefined
     if (title) {
       return {
         text: this.t('status.next_slot', { title }),
-        time: time && this.t('status.starts_at', { time }),
+        time: time ? this._withTime('status.starts_at', time) : undefined,
       }
     }
-    return time ? { text: this.t('status.next_at', { time }) } : undefined
+    return time ? { text: this._withTime('status.next_at', time) } : undefined
+  }
+
+  /**
+   * A translated sentence with its time set apart (`.when`), wherever the
+   * language puts `{time}`: translated around a marker, split there.
+   */
+  private _withTime(
+    key: 'status.until' | 'status.active_until' | 'status.starts_at' | 'status.next_at',
+    time: string
+  ): TemplateResult {
+    const [before, after = ''] = this.t(key, { time: '\u0000' }).split('\u0000')
+    return html`${before}<span class="when">${time}</span>${after}`
   }
 
   /** The running event's end, or the next event's start. */
@@ -1272,13 +1284,19 @@ export class CghStatus extends LocalizeMixin(LitElement) {
       fill: currentColor;
     }
     /* The size of the label's asides (0.95 × 0.75 of the label): secondary
-       information in the same grey, one level, not a third size. */
+       information, one level, not a third size. Set apart from the asides by
+       a fainter grey instead, with the time in the full grey, so the line
+       reads as a footnote whose time still stands out. Not a heavier weight:
+       at this size it makes the time look larger than the asides above. */
     .panel-info {
       display: flex;
       align-items: baseline;
       gap: 4px;
       min-width: 0;
       font-size: calc(var(--ha-font-size-l, 1.05rem) * 0.95 * 0.75);
+      color: color-mix(in srgb, var(--secondary-text-color) 75%, transparent);
+    }
+    .panel-info .when {
       color: var(--secondary-text-color);
     }
     /* A long title gives way; the time beside it stays whole. */

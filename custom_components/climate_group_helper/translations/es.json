@@ -163,9 +163,9 @@
               "presence_mode": "Activa o desactiva el modo de ausencia automático cuando se detecta la ausencia.",
               "presence_sensor": "La entidad que informa de la presencia en la habitación. Puede seleccionar varios sensores (p. ej. sensor de movimiento y teléfono). El estado 'on' o 'home' de cualquier sensor se trata como presencia.",
               "presence_zone": "(Opcional) Selecciona las zonas donde se cuenta la presencia. Si se define, una persona solo se considera 'presente' cuando está en una de estas zonas. Si está vacío, la persona está 'presente' en cualquier zona (excepto 'not_home').",
-              "presence_action": "La acción de respaldo a realizar cuando se detecta la ausencia.",
+              "presence_action": "La acción de respaldo a realizar cuando se detecta la ausencia. Temperatura en ausencia (límite): mientras los dispositivos calientan, la temperatura en ausencia solo se usa si está por debajo del objetivo actual, y mientras enfrían, solo si está por encima. En otro caso se aplica como siempre.",
               "presence_away_offset": "Desviación del objetivo actual cuando se está fuera (p. ej., -2° o +2°). Los cambios de programación durante la ausencia se aplican automáticamente.",
-              "presence_away_temperature": "Temperatura objetivo fija en ausencia.",
+              "presence_away_temperature": "Temperatura objetivo en ausencia, con la acción Temperatura en ausencia (límite), es el límite.",
               "presence_away_preset": "Preset en ausencia (p. ej. 'eco', 'away').",
               "presence_away_delay": "Tiempo de espera tras detectar ausencia antes de activar el modo de ausencia.",
               "presence_return_delay": "Tiempo de espera tras detectar presencia antes de restaurar el estado anterior.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Apagar",
         "away_offset": "Desplazamiento en ausencia",
-        "away_temperature": "Temperatura en ausencia",
+        "away_temperature": "Temperatura en ausencia (fija)",
+        "away_temperature_limit": "Temperatura en ausencia (límite)",
         "away_preset": "Preset en ausencia"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "En espera",
               "economy": "Económico",
               "building_protection": "Protección del edificio",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Protección antiheladas"
             }
           }
         }

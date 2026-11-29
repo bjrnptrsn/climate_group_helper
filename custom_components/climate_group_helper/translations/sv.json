@@ -163,9 +163,9 @@
               "presence_mode": "Aktivera eller inaktivera automatiskt frånvaroläge när frånvaro detekteras.",
               "presence_sensor": "Entiteten som rapporterar närvaro i rummet. Du kan välja flera sensorer (t.ex. rörelsesensor och telefon). Status 'on' eller 'home' från valfri sensor behandlas som närvaro.",
               "presence_zone": "(Valfritt) Välj zoner där närvaro räknas. Om definierat är en person bara 'närvarande' när de befinner sig i en av dessa zoner. Om tomt är personen 'närvarande' i vilken zon som helst (utom 'not_home').",
-              "presence_action": "Reservåtgärd som ska utföras när frånvaro detekteras.",
+              "presence_action": "Reservåtgärd som ska utföras när frånvaro detekteras. Frånvaro-temperatur (gräns): medan enheterna värmer används frånvarotemperaturen bara om den ligger under det aktuella målet, och medan de kyler, bara om den ligger över. Annars ställs den in som vanligt.",
               "presence_away_offset": "Förskjutning från det aktuella målet vid frånvaro (t.ex. -2° eller +2°). Schemaändringar under frånvaro tillämpas automatiskt.",
-              "presence_away_temperature": "Fast måltemperatur vid frånvaro.",
+              "presence_away_temperature": "Måltemperatur vid frånvaro, med åtgärden Frånvaro-temperatur (gräns) är den gränsen.",
               "presence_away_preset": "Förinställning vid frånvaro (t.ex. 'eco', 'away').",
               "presence_away_delay": "Väntetid efter frånvarorapport innan frånvaroläge aktiveras.",
               "presence_return_delay": "Väntetid efter närvароrapport innan tidigare tillstånd återställs.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Stäng av",
         "away_offset": "Frånvaro-förskjutning",
-        "away_temperature": "Frånvaro-temperatur",
+        "away_temperature": "Frånvaro-temperatur (fast)",
+        "away_temperature_limit": "Frånvaro-temperatur (gräns)",
         "away_preset": "Frånvaro-förinställning"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Ekonomi",
               "building_protection": "Byggnadsskydd",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Frostskydd"
             }
           }
         }

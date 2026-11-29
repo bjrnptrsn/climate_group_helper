@@ -163,9 +163,9 @@
               "presence_mode": "Yokluk algılandığında otomatik uzakta-yedek eylemini etkinleştirin veya devre dışı bırakın.",
               "presence_sensor": "Oda varlığını bildiren varlık. Birden fazla sensör seçebilirsiniz (örn. hareket sensörü ve telefon). Herhangi bir 'on' veya 'home' durumu mevcut olarak kabul edilir.",
               "presence_zone": "(İsteğe bağlı) Varlığın sayıldığı bölgeleri seçin. Tanımlanmışsa, bir kişi yalnızca bu bölgelerden birindeyken 'mevcut'tur. Boşsa, kişi herhangi bir bölgede 'mevcut'tur ('not_home' hariç).",
-              "presence_action": "Yokluk algılandığında gerçekleştirilecek yedek eylem.",
+              "presence_action": "Yokluk algılandığında gerçekleştirilecek yedek eylem. Uzakta Sıcaklığı (Sınır): cihazlar ısıtırken uzakta sıcaklığı yalnızca mevcut hedefin altındaysa kullanılır, soğuturken ise yalnızca üstündeyse. Aksi halde her zamanki gibi ayarlanır.",
               "presence_away_offset": "Uzaktayken mevcut hedeften ofset (örn. -2° veya +2°). Yokluk sırasındaki program değişiklikleri otomatik olarak uygulanır.",
-              "presence_away_temperature": "Uzaktayken ayarlanacak sabit sıcaklık.",
+              "presence_away_temperature": "Uzaktayken ayarlanacak sıcaklık, Uzakta Sıcaklığı (Sınır) eyleminde bu sınırdır.",
               "presence_away_preset": "Uzaktayken etkinleştirilecek ön ayar modu.",
               "presence_away_delay": "Sensör yokluğu bildirdikten sonra uzakta modunu etkinleştirmeden önce beklenecek süre.",
               "presence_return_delay": "Sensör varlığı bildirdikten sonra geri yüklemeden önce beklenecek süre.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Kapat",
         "away_offset": "Uzakta Ofseti",
-        "away_temperature": "Uzakta Sıcaklığı",
+        "away_temperature": "Uzakta Sıcaklığı (Sabit)",
+        "away_temperature_limit": "Uzakta Sıcaklığı (Sınır)",
         "away_preset": "Uzakta Ön Ayarı"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Ekonomi",
               "building_protection": "Bina Koruması",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Donma Koruması"
             }
           }
         }

@@ -163,9 +163,9 @@
               "presence_mode": "Automatikus távolléti mód be- vagy kikapcsolása távollét észlelésekor.",
               "presence_sensor": "A szobai jelenlétet jelző entitás. Több érzékelőt is kiválaszthatsz (pl. mozgásérzékelő és telefon). Bármely 'be' vagy 'otthon' állapot jelenlétnek számít.",
               "presence_zone": "(Opcionális) Válaszd ki azokat a zónákat, ahol a jelenlét számít. Ha meg vannak adva, egy személy csak akkor 'jelen van', ha valamelyik ilyen zónában tartózkodik. Ha üres, a személy bármely zónában 'jelen van' (kivéve 'not_home').",
-              "presence_action": "A tartalék művelet, amely távollét észlelésekor fut le.",
+              "presence_action": "A tartalék művelet, amely távollét észlelésekor fut le. Távolléti hőmérséklet (korlát): amíg az eszközök fűtenek, a távolléti hőmérséklet csak akkor érvényes, ha az aktuális célérték alatt van, és amíg hűtenek, csak ha felette van. Egyébként a szokásos módon állítódik be.",
               "presence_away_offset": "Eltolás az aktuális célhoz képest távollétkor (pl. -2° vagy +2°). A távollét alatti ütemezés-változások automatikusan érvényesülnek.",
-              "presence_away_temperature": "Rögzített hőmérséklet távollétkor.",
+              "presence_away_temperature": "Távolléti célhőmérséklet, a Távolléti hőmérséklet (korlát) műveletnél ez a korlát.",
               "presence_away_preset": "Távollétkor aktiválandó profil.",
               "presence_away_delay": "Várakozási idő, miután az érzékelő távollétet jelez, a távolléti mód aktiválásáig.",
               "presence_return_delay": "Várakozási idő, miután az érzékelő jelenlétet jelez, a visszaállításig.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Kikapcsolás",
         "away_offset": "Távolléti eltolás",
-        "away_temperature": "Távolléti hőmérséklet",
+        "away_temperature": "Távolléti hőmérséklet (fix)",
+        "away_temperature_limit": "Távolléti hőmérséklet (korlát)",
         "away_preset": "Távolléti profil"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Készenlét",
               "economy": "Takarékos",
               "building_protection": "Épületvédelem",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Fagyvédelem"
             }
           }
         }

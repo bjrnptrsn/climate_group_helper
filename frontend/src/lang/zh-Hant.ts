@@ -1,5 +1,4 @@
 // Generated/synced by scripts/sync_frontend_translations.py — do not hand-edit key order.
-// Machine-translated; not proofread by a native speaker.
 import type { TranslationKey } from './en'
 
 const zh_Hant: Record<TranslationKey, string> = {
@@ -7,7 +6,7 @@ const zh_Hant: Record<TranslationKey, string> = {
   'action.drying': '除濕中',
   'action.fan': '送風',
   'action.heating': '暖氣運轉中',
-  'action.idle': '待命',
+  'action.idle': '閒置',
   'action.off': '關閉',
   'block.presence': '離家',
   'block.switch': '總開關',
@@ -41,7 +40,7 @@ const zh_Hant: Record<TranslationKey, string> = {
   'editor.boost': 'Boost 按鈕',
   'editor.boost_absolute': '絕對溫度',
   'editor.boost_duration': '持續時間',
-  'editor.boost_invalid': '設定不完整 — 卡片不會顯示 Boost 按鈕。',
+  'editor.boost_invalid': '設定不完整，卡片不會顯示 Boost 按鈕。',
   'editor.boost_relative': '相對於目標溫度',
   'editor.control.buttons': '−/+ 按鈕',
   'editor.control.slider': '滑桿',
@@ -90,7 +89,7 @@ const zh_Hant: Record<TranslationKey, string> = {
   'reset.fallback': '排程備援',
   'reset.label': '重設',
   'reset.offset': '溫度偏移',
-  'reset.presets': '群組預置',
+  'reset.presets': '群組預設模式',
   'reset.schedule': '主排程',
   'source.manual': '手動',
   'source.mirror': '鏡像',
@@ -99,7 +98,7 @@ const zh_Hant: Record<TranslationKey, string> = {
   'source.window': '窗戶',
   'status.active': '時段進行中',
   'status.active_until': '時段進行中，至 {time}',
-  'status.blocking_for': '已 {duration}',
+  'status.blocking_for': '持續 {duration}',
   'status.device_unavailable': '{count} 個裝置無法使用',
   'status.devices_unavailable': '{count} 個裝置無法使用',
   'status.isolated': '{count} 個已隔離',
@@ -111,7 +110,7 @@ const zh_Hant: Record<TranslationKey, string> = {
   'status.no_deviations': '無差異',
   'status.offset': '偏移 {value}',
   'status.oob': '{count} 個超出範圍',
-  'status.paused': '已被時段或預置暫停',
+  'status.paused': '已被時段或預設模式暫停',
   'status.remaining': '剩餘 {duration}',
   'status.sensor_unavailable': '{count} 個感測器無法使用',
   'status.sensors_unavailable': '{count} 個感測器無法使用',
@@ -121,9 +120,9 @@ const zh_Hant: Record<TranslationKey, string> = {
   'status.starts_at': '{time} 開始',
   'status.until': '至 {time}',
   'status.via_service': '服務',
-  'tile.fan': '風速模式',
+  'tile.fan': '風扇模式',
   'tile.mode': '模式',
-  'tile.preset': '預置',
+  'tile.preset': '預設模式',
   'tile.swing': '擺動模式',
   'tile.swing_horizontal': '水平擺動模式',
 }

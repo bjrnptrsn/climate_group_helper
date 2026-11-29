@@ -335,9 +335,6 @@ export class CghMemberList extends LocalizeMixin(LitElement) {
       .mark.oob {
         fill: var(--warning-color, #ff9800);
       }
-      .action {
-        text-transform: capitalize;
-      }
       .offset,
       .target {
         justify-self: end;

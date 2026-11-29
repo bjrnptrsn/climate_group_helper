@@ -211,7 +211,9 @@ async def async_boost(
         current = group.shared_target_state.temperature
         if current is None:
             raise ServiceValidationError("Cannot use 'temperature_offset': group has no current target temperature.")
-        temperature = current + temperature_offset  # type: ignore[operator]
+        # The base is the setpoint the devices run on: the boost suspends the
+        # group offset in the pipeline, so its own value goes out unshifted.
+        temperature = round(current + group.run_state.group_offset + temperature_offset, 1)  # type: ignore[operator]
 
     started = await manager.activate(temperature=temperature, duration=duration * 60, hvac_mode=boost_mode)
     if not started:

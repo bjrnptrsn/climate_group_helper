@@ -163,9 +163,9 @@
               "presence_mode": "Abilita o disabilita il fallback automatico in assenza quando viene rilevata l'assenza.",
               "presence_sensor": "L'entità che riporta la presenza nella stanza. È possibile selezionare più sensori (es. sensore di movimento e telefono). Lo stato 'on' o 'home' di qualsiasi sensore è trattato come presenza.",
               "presence_zone": "(Opzionale) Seleziona le zone in cui viene rilevata la presenza. Se definito, una persona è considerata 'presente' solo quando si trova in una di queste zone. Se vuoto, la persona è 'presente' in qualsiasi zona (tranne 'not_home').",
-              "presence_action": "L'azione di fallback da eseguire quando viene rilevata l'assenza.",
+              "presence_action": "L'azione di fallback da eseguire quando viene rilevata l'assenza. Temperatura in assenza (limite): mentre i dispositivi riscaldano, la temperatura in assenza viene usata solo se è inferiore all'obiettivo attuale, e mentre raffreddano, solo se è superiore. Altrimenti viene impostata come di consueto.",
               "presence_away_offset": "Scostamento dal target attuale quando si è assenti (es. -2° o +2°). Le variazioni del programma durante l'assenza vengono applicate automaticamente.",
-              "presence_away_temperature": "Temperatura target fissa in assenza.",
+              "presence_away_temperature": "Temperatura target in assenza, con l'azione Temperatura in assenza (limite) è il limite.",
               "presence_away_preset": "Preset in assenza (es. 'eco', 'away').",
               "presence_away_delay": "Tempo di attesa dopo il rilevamento assenza prima di attivare la modalità assenza.",
               "presence_return_delay": "Tempo di attesa dopo il rilevamento presenza prima di ripristinare lo stato precedente.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Spegni",
         "away_offset": "Offset in assenza",
-        "away_temperature": "Temperatura in assenza",
+        "away_temperature": "Temperatura in assenza (fissa)",
+        "away_temperature_limit": "Temperatura in assenza (limite)",
         "away_preset": "Preset in assenza"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Economico",
               "building_protection": "Protezione dell'edificio",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Antigelo"
             }
           }
         }

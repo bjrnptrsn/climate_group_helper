@@ -88,10 +88,11 @@ _HA_SYSTEM_ATTRS: frozenset[str] = frozenset({
 # a second time.
 #
 # presence before window: both re-evaluate their own sensors and may re-activate.
-# WindowOverrideManager.activate() is a no-op while "switch" is in blocking_sources
-# but not while "presence" is, so window must run last to see the final block set —
-# the reverse order lets a re-activating presence block silently take over the
-# members a window restore had just handed back.
+# WindowOverrideManager.activate() adds the "window" block but sends nothing while
+# "switch" is in blocking_sources (the block must stand when the switch is
+# restored), and it does send while "presence" is, so window must run last to see
+# the final block set — the reverse order lets a re-activating presence block
+# silently take over the members a window restore had just handed back.
 #
 # calibration_mode writes to the calibration number entities, not to the members,
 # and reads no block state. Its position is therefore free; last keeps the

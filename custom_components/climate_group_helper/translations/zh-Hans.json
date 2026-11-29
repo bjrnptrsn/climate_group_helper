@@ -163,9 +163,9 @@
               "presence_mode": "启用或禁用检测到无人时自动切换至离开模式的功能。",
               "presence_sensor": "报告室内是否有人存在的实体。可选择多个传感器（如移动探测器和手机）。任意传感器显示'开启'或'在家'状态均视为有人在场。",
               "presence_zone": "（可选）选择计入存在状态的区域。如果已定义，则只有当人员位于其中一个区域时，才视为「在场」。如果为空，则人员在任意区域均视为「在场」（\"not_home\"除外）。",
-              "presence_action": "检测到无人时执行的备用操作。",
+              "presence_action": "检测到无人时执行的备用操作。离开温度（限值）：设备加热时，仅当离开温度低于当前目标时才使用，冷却时，仅当其高于当前目标时才使用。其他情况下照常设置。",
               "presence_away_offset": "离开时的当前目标偏移量（例如 -2° 或 +2°）。离开期间的计划更改将自动应用。",
-              "presence_away_temperature": "离开时的固定目标温度。",
+              "presence_away_temperature": "离开时的目标温度，在“离开温度（限值）”操作下即为限值。",
               "presence_away_preset": "离开时的预设模式（如 'eco'、'away'）。",
               "presence_away_delay": "检测到离开后激活离开模式前的等待时间。",
               "presence_return_delay": "检测到在场后恢复之前状态前的等待时间。",
@@ -573,7 +573,8 @@
       "options": {
         "off": "关闭",
         "away_offset": "离开偏移",
-        "away_temperature": "离开温度",
+        "away_temperature": "离开温度（固定）",
+        "away_temperature_limit": "离开温度（限值）",
         "away_preset": "离开预设"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "待机",
               "economy": "节能",
               "building_protection": "防冻保护",
-              "boost": "强劲"
+              "boost": "强劲",
+              "frost": "防冻保护"
             }
           }
         }

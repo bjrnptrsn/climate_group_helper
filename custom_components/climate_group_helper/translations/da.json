@@ -163,9 +163,9 @@
               "presence_mode": "Aktiver eller deaktiver automatisk fraværs-fallback, når fravær detekteres.",
               "presence_sensor": "Enheden, der rapporterer tilstedeværelse i rummet. Du kan vælge flere sensorer (f.eks. bevægelsessensor og telefon). Status 'on' eller 'home' fra en vilkårlig sensor behandles som tilstedeværelse.",
               "presence_zone": "(Valgfrit) Vælg zoner, hvor tilstedeværelse tælles. Hvis defineret, er en person kun 'til stede', når de befinder sig i en af disse zoner. Hvis tom, er personen 'til stede' i enhver zone (undtagen 'not_home').",
-              "presence_action": "Fallback-handlingen, der skal udføres, når fravær detekteres.",
+              "presence_action": "Fallback-handlingen, der skal udføres, når fravær detekteres. Fraværs-temperatur (grænse): når enhederne varmer, bruges fraværstemperaturen kun, hvis den er under det aktuelle mål, og når de køler, kun hvis den er over. Ellers indstilles den som normalt.",
               "presence_away_offset": "Forskydning fra det aktuelle mål ved fravær (f.eks. -2° eller +2°). Skemaændringer under fravær anvendes automatisk.",
-              "presence_away_temperature": "Fast måltemperatur ved fravær.",
+              "presence_away_temperature": "Måltemperatur ved fravær, med handlingen Fraværs-temperatur (grænse) er den grænsen.",
               "presence_away_preset": "Forudindstilling ved fravær (f.eks. 'eco', 'away').",
               "presence_away_delay": "Ventetid efter fraværsmelding, før fraværstilstand aktiveres.",
               "presence_return_delay": "Ventetid efter tilstedeværelsesmelding, før tidligere tilstand gendannes.",
@@ -573,7 +573,8 @@
       "options": {
         "off": "Sluk",
         "away_offset": "Fraværs-forskydning",
-        "away_temperature": "Fraværs-temperatur",
+        "away_temperature": "Fraværs-temperatur (fast)",
+        "away_temperature_limit": "Fraværs-temperatur (grænse)",
         "away_preset": "Fraværs-forudindstilling"
       }
     },
@@ -621,7 +622,8 @@
               "standby": "Standby",
               "economy": "Økonomi",
               "building_protection": "Beskyttelse af bygningen",
-              "boost": "Boost"
+              "boost": "Boost",
+              "frost": "Frostsikring"
             }
           }
         }

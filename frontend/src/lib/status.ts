@@ -73,8 +73,10 @@ export function settledDivergence(
  * on purpose, a Range Template moves covered members onto a band edge the card
  * cannot tell apart, and an off group may park members on their minimum. A
  * member that does not offer the target mode was switched off by the group
- * itself (`member` carries its attributes). The quiet window is not checked
- * here: it empties the divergence itself (`settledDivergence()`).
+ * itself (`member` carries its attributes), and a member standing in the
+ * target's device preset runs that preset's own value — the group holds its
+ * setpoint back from it. The quiet window is not checked here: it empties the
+ * divergence itself (`settledDivergence()`).
  */
 export function deviatesFromTarget(
   group: Record<string, unknown> | undefined,
@@ -95,6 +97,10 @@ export function deviatesFromTarget(
       return false
     }
     if (target.hvac_mode === 'off') return false
+    // `target_state` never holds a group preset name: any preset but `none` is
+    // one the devices run themselves.
+    const preset = target.preset_mode
+    if (preset != null && preset !== 'none' && member?.preset_mode === preset) return false
     const offsets = (group.member_offsets as Record<string, number> | undefined) ?? {}
     const shifted =
       Number(expected) + ((group.group_offset as number | undefined) ?? 0) + (offsets[id] ?? 0)

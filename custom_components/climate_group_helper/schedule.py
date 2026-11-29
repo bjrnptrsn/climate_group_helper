@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, Callable
 
+from homeassistant.components.climate import ATTR_PRESET_MODE
 from homeassistant.const import STATE_ON
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
@@ -21,6 +22,7 @@ from .const import (
     CONF_SCHEDULE_FALLBACK_PAYLOAD,
     CONF_SCHEDULE_HOLD_DURATION,
     FLOAT_TOLERANCE,
+    TEMP_TARGET_ATTRS,
 )
 from .meta_processor import MetaProcessResult
 from .payload import (
@@ -154,7 +156,18 @@ class SlotResolver:
             entries[attr] = (pre_value, value)
 
         self._store(entries)
-        return {**released, **main_payload, **bypass_payload}
+        record = {**released, **main_payload, **bypass_payload}
+        # A bypass temperature ends a device preset the main slot or a release
+        # brings in: left in the record, the preset would stay in the target, and
+        # the next full push would hold the bypass temperature back from every
+        # device that knows it.
+        if (
+            bypass_payload.get(ATTR_PRESET_MODE) is None
+            and any(bypass_payload.get(attr) is not None for attr in TEMP_TARGET_ATTRS)
+            and self._group.preset_manager.is_device_preset(record.get(ATTR_PRESET_MODE))
+        ):
+            del record[ATTR_PRESET_MODE]
+        return record
 
     def release(self) -> dict[str, Any]:
         """Release every claim and return what each attribute falls back to."""
@@ -346,6 +359,8 @@ class BaseScheduleHandler(ABC):
 
     async def _call_members(self, command: dict[str, Any] | SyncTarget | None) -> None:
         if command is not None and not self._group.run_state.temporary_state_active:
+            if command is not SYNC_TARGET:
+                command = self._group.preset_manager.member_payload(command)
             await self.call_handler.call_immediate(command)
 
 

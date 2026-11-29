@@ -15,6 +15,7 @@ from homeassistant.components.climate import (
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
     ATTR_PRESET_MODE,
+    ATTR_PRESET_MODES,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
     ATTR_TEMPERATURE,
@@ -468,6 +469,7 @@ class BaseServiceCallHandler(ABC):
                     continue
                 range_bundled = True
                 raw = self._build_temperature_range_initial_calls(data, filter_attrs)
+                raw = self._preset_hold_setpoints(raw, data)
             else:
                 raw = self._build_attr_initial_calls(attr, value)
 
@@ -478,10 +480,11 @@ class BaseServiceCallHandler(ABC):
                     if call["service"] == SERVICE_SET_HVAC_MODE
                     for entity_id in call["entity_ids"]
                 )
-                raw = self._append_turn_on_calls(raw, data)
+                raw = self._preset_hold_setpoints(self._append_turn_on_calls(raw, data), data)
             elif attr == ATTR_TEMPERATURE:
                 raw = self._off_template_hold_setpoints(raw, data)
                 raw = self._auto_hold_setpoints(raw, data)
+                raw = self._preset_hold_setpoints(raw, data)
 
             if raw:
                 calls.extend(self._run_pipeline(raw))
@@ -1810,6 +1813,34 @@ class BaseServiceCallHandler(ABC):
         """Whether `_auto_hold_setpoints()` applies. A direct command overrides it."""
         return True
 
+    def _preset_hold_setpoints(self, calls: list[dict[str, Any]], data: dict[str, Any]) -> list[dict[str, Any]]:
+        """Keep the setpoints of a payload carrying a device preset from members that know it.
+
+        Such a member takes its own value for the preset; the group's setpoint
+        would take it out again. It hangs on the payload, not on the target: a
+        payload without a preset (window, presence or boost temperature, a group
+        temperature) still reaches everyone. Every return path sends the whole
+        target, so this one place covers them all.
+        """
+        preset = data.get(ATTR_PRESET_MODE)
+        if preset is None or not self._group.preset_manager.is_device_preset(preset):
+            return calls
+        result = []
+        for call in calls:
+            if call["service"] == SERVICE_SET_TEMPERATURE:
+                entity_ids = [
+                    entity_id for entity_id in call["entity_ids"] if not self._knows_preset(entity_id, preset)
+                ]
+                if not entity_ids:
+                    continue
+                call = {**call, "entity_ids": entity_ids}
+            result.append(call)
+        return result
+
+    def _knows_preset(self, entity_id: str, preset: str) -> bool:
+        state = available_state(self._group.aggregator.read_member_state(entity_id))
+        return state is not None and preset in (state.attributes.get(ATTR_PRESET_MODES) or [])
+
     def _takes_auto_setpoint(self, entity_id: str) -> bool:
         """Whether the member gets the setpoint of an `auto` payload.
 
@@ -2004,13 +2035,16 @@ class ClimateCallHandler(BaseServiceCallHandler):
             # in a combined payload (e.g. set_temperature with hvac_mode: off)
             # must not reach members while a blocking source is active.
             data = {ATTR_HVAC_MODE: HVACMode.OFF}
+        # A group preset is a stored definition, like a slot: its temperature
+        # goes out with the group offset and does not reset it. Decided on the
+        # command as given — the device preset `member_payload()` adds to a mode
+        # command must not change that.
+        self._from_preset = ATTR_PRESET_MODE in data
+        data = self._group.preset_manager.member_payload(data)
         # Record what actually goes out: _after_call_trigger() is handed the
         # original payload by the retry loop and must not act on attributes
         # that were stripped here.
         self._dispatched_data = data
-        # A group preset is a stored definition, like a slot: its temperature
-        # goes out with the group offset and does not reset it.
-        self._from_preset = ATTR_PRESET_MODE in data
         try:
             return super()._generate_calls(data=data, filter_state=filter_state)
         finally:
@@ -2252,7 +2286,8 @@ class PresenceCallHandler(BaseServiceCallHandler):
         # Offset stays suspended while any block stands — this must match the
         # _get_target_value branch above, or the diff compares a shifted target
         # against an unshifted command and the member never counts as synced.
-        # Away payloads (AWAY_OFFSET etc.) already incorporate group_offset via _active_data().
+        # AWAY_OFFSET and the target branch of AWAY_TEMPERATURE_LIMIT already incorporate
+        # group_offset via _active_data(), a fixed away temperature is absolute.
         return not self._group.run_state.blocking_sources
 
     def _block_unsynced_entity(self, attr: str, target_value: Any, state: State) -> bool:  # noqa: ARG002

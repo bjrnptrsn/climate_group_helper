@@ -327,6 +327,7 @@ class PresenceAction(StrEnum):
     OFF = "off"
     AWAY_OFFSET = "away_offset"
     AWAY_TEMPERATURE = "away_temperature"
+    AWAY_TEMPERATURE_LIMIT = "away_temperature_limit"
     AWAY_PRESET = "away_preset"
 
 

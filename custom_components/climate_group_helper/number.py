@@ -89,7 +89,8 @@ async def async_push_group_offset(group: ClimateGroupHelper) -> None:
     """
     sources = group.run_state.blocking_sources
     if "presence" in sources:
-        # Only presence AWAY_OFFSET uses group_offset — window/switch enforcement ignores it.
+        # Only presence AWAY_OFFSET and the target branch of AWAY_TEMPERATURE_LIMIT use
+        # group_offset (a fixed away temperature is absolute) — window/switch enforcement ignores it.
         await group.presence_override_manager.enforce_override()
     elif not group.run_state.temporary_state_active:
         await group.sync_mode_call_handler.call_debounced()

@@ -238,7 +238,7 @@ Same goal as Example 8, but the preset temperatures live in a separate `generic_
 
 Configure the `generic_thermostat`'s away/home presets with the temperatures you want (e.g. Eco = 17 °C, Comfort = 21 °C).
 
-**Result:** Selecting a preset on the group changes the master's target temperature accordingly, which then syncs to `climate.trv1` and `climate.trv2`.
+**Result:** Selecting a preset on the group changes the master's target temperature accordingly, which then syncs to `climate.trv1` and `climate.trv2`. A member that knows the preset itself keeps its own value for it. Selecting "None" brings back the master's own manual temperature, and the TRVs follow — if a window, absence or boost moved the master during the preset, that is the last temperature it had.
 
 ---
 
@@ -401,6 +401,8 @@ A room has one well-regulated thermostat (good external sensor, proper regulatio
 | Sync Mode | Master/Lock |
 
 **Result:** The regulated thermostat keeps regulating its own device via its own algorithm; its resulting target temperature is also pushed to `climate.bedroom_trv` and `climate.hallway_trv`, which just apply it directly. Manual changes on the plain TRVs are reverted. Avoid `Mirror`/`Mirror-Lock` here — they adopt *any* member's `hvac_mode`/temperature change as if it were deliberate user input, and a regulation integration's own window, safety or power handling can change those attributes on its own, which would get mirrored to every other member.
+
+**In both variants:** a feature the regulation integration offers itself — window detection, presence, a timer that returns to the previous preset — belongs either there or in CGH, not in both; otherwise two controls steer the same thing.
 
 ---
 

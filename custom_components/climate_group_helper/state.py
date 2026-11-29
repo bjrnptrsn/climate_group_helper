@@ -13,6 +13,7 @@ from homeassistant.components.climate import (
     ATTR_HVAC_MODES,
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
+    ATTR_PRESET_MODE,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
     ATTR_TEMPERATURE,
@@ -480,6 +481,10 @@ class BaseStateManager:
     """
 
     SOURCE: str = "state_manager"  # Default source, override in derived classes
+    # Whether a setpoint written by this source ends a device preset in the
+    # target. A user or the schedule asks for a temperature; an adoption only
+    # reports one, and a device in its preset reports the preset's value.
+    ENDS_DEVICE_PRESET: bool = False
 
     def __init__(self, group: ClimateGroupHelper) -> None:
         """Initialize the state manager."""
@@ -558,6 +563,7 @@ class BaseStateManager:
             return False
 
         kwargs = self._resolve_group_preset(kwargs)
+        self._apply_preset_rules(kwargs)
 
         # Inject source metadata (source, entity, timestamp)
         context = self._group._context
@@ -595,6 +601,29 @@ class BaseStateManager:
         self._group.schedule_hold_manager.on_target_state_write(kwargs["last_source"])
 
         return True
+
+    def _apply_preset_rules(self, kwargs: dict[str, Any]) -> None:
+        """Rewrite `preset_mode` in `kwargs` for the two rules every write follows.
+
+        `none` reaches the target only where the group offers it — the reported
+        value must never fall outside `preset_modes`, and a device may report
+        `none` it does not offer. A setpoint from a user or the schedule ends a
+        device preset the target holds: preset and own temperature exclude each
+        other on the devices. Runs after `_resolve_group_preset()`, which has
+        already turned a group preset into `none`.
+        """
+        preset_manager = self._group.preset_manager
+        preset = kwargs.get(ATTR_PRESET_MODE)
+        if preset == PRESET_NONE:
+            if not preset_manager.offers_preset_none():
+                kwargs[ATTR_PRESET_MODE] = None
+        elif (
+            preset is None
+            and self.ENDS_DEVICE_PRESET
+            and any(kwargs.get(attr) is not None for attr in TEMP_TARGET_ATTRS)
+            and preset_manager.is_device_preset(self.target_state.preset_mode)
+        ):
+            kwargs[ATTR_PRESET_MODE] = PRESET_NONE if preset_manager.offers_preset_none() else None
 
     def _filter_update(self, entity_id: str | None, kwargs: dict[str, Any]) -> bool:
         """Filter hook — return False to block this update.
@@ -649,6 +678,7 @@ class ClimateStateManager(BaseStateManager):
     """State Manager for ClimateGroupHelper operations."""
 
     SOURCE = "group"
+    ENDS_DEVICE_PRESET = True
 
     def __init__(self, group: ClimateGroupHelper) -> None:
         """Initialize the climate state manager."""
@@ -773,6 +803,7 @@ class ScheduleStateManager(BaseStateManager):
     """
 
     SOURCE = "schedule"
+    ENDS_DEVICE_PRESET = True
 
     def __init__(self, group: ClimateGroupHelper) -> None:
         """Initialize the schedule state manager."""

@@ -17,6 +17,7 @@
               "cancel_overrides": "mdi:close-circle",
               "day": "mdi:weather-sunny",
               "economy": "mdi:leaf",
+              "frost": "mdi:snowflake",
               "frost_guard": "mdi:snowflake-thermometer",
               "holiday": "mdi:bag-suitcase-outline",
               "manual": "mdi:gesture-tap",

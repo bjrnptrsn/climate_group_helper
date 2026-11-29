@@ -355,7 +355,6 @@ export class CghClimateTemperature extends LitElement {
       color: inherit;
       font-size: 1.1rem;
       font-weight: var(--ha-font-weight-medium, 500);
-      text-transform: capitalize;
       min-height: 1.5em;
     }
     .primary {

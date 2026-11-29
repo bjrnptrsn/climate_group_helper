@@ -54,7 +54,7 @@ From top to bottom, the first one that applies decides what the devices get:
 |---|---|---|---|
 | **Main Switch off** | Its action: off for all of them (default), a fixed temperature, or nothing at all — the devices are released for manual control. | Not applied. | The target is sent again. |
 | **Window open** | Off, or the window temperature. | Not applied, unless **Adopt Manual Changes** keeps them for later — that works only while the window is the only active rule. | The target is sent again, or only what the Window Open Action changed. |
-| **Nobody home** | The away action: off, an offset, a fixed temperature or a preset. | Not applied. | The target is sent again. |
+| **Nobody home** | The away action: off, an offset, a fixed temperature, a temperature limit or a preset. | Not applied. | The target is sent again. |
 | **Boost** | The boost temperature, for the time you asked for. | A direct command to the group ends the boost, and so does a device's `off` when the Sync Mode would mirror that `off` anyway. Other device changes are ignored while a boost runs. | The target is sent again, including the schedule slot that is current by then. |
 
 The first three are **blocks**. A few things are worth knowing about them:
@@ -89,6 +89,7 @@ Which devices get a command:
 - **Commands you give the group** go to every device that supports them.
 - **Automatic commands** (schedule, Sync Mode) go only to the devices that differ from the target. **Force Retry** sends them to all devices anyway, for devices that don't reliably report their state.
 - **Auto** is the device's own program: while the group is on Auto, automatic commands leave the temperature of devices that can do Auto alone. Heaters without Auto run in Heat and follow the group's temperature.
+- **Device presets** (presets the devices offer themselves, such as `eco`): while one runs, the devices in it get no temperature from the group and run their own. Devices without that preset follow the group's temperature.
 - **Member Command Delay** paces the commands out instead of sending them all at once.
 
 ---
@@ -113,6 +114,7 @@ Some cases don't follow the Sync Mode:
 - **While a block is active,** the block decides: the device is set back to what the block demands (see above).
 - **Isolated devices** are left alone.
 - **Devices covered by the Range Template** always follow the group's range.
+- **A device running the group's device preset:** a temperature change there is not taken over, since the group cannot tell it apart from the preset's own temperature. Leaving the preset on the device (to "None") is taken over. Under **Master/Lock**, the master's temperature is taken over anyway.
 - **Heaters without an off mode** (with the **Off Template**): turning one down to its minimum temperature counts as switching it off, also for the cases above and below.
 - **With Respect Member Off State (Sync),** a device you turn off is left off, and its off is not passed on to the others. If it is the last device still running, the whole group turns off.
 - **Right after the group sent a command to that device,** a change you make directly at the device within about five seconds is not taken over. Home Assistant counts the device's reports as the answer to that command for this long, so a value that differs from the one the group just sent is ignored and the group keeps its own value. If you need your value, wait a few seconds and set it again.

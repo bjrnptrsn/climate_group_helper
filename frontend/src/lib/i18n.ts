@@ -32,7 +32,12 @@ export const translate = (
   )
 }
 
-/** Look up a translation for a state value, falling back to the raw value. */
+/**
+ * Look up a translation for a state value, falling back to the raw value with
+ * its first letter capitalized. Only the fallback is touched: a translated
+ * label is written as its language writes it ("Nicht verfügbar"), which a
+ * per-word capitalization would break.
+ */
 export const translateState = (
   hass: HomeAssistant | undefined,
   prefix: string,
@@ -43,7 +48,7 @@ export const translateState = (
   const locale = hass?.locale?.language ?? hass?.language
   return key in translations.en
     ? translate(locale, key as TranslationKey)
-    : value
+    : value.charAt(0).toUpperCase() + value.slice(1)
 }
 
 /**
