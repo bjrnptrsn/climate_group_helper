@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.21.1 - 2026-12-15
+
+### 🐛 Bug Fixes
+
+*   **Smart Sensors after a Restart**: The temperature and humidity sensors now also appear after a restart in which the group's devices load later than the group, or are all switched off.
+
 ## 1.21.0 - 2026-11-29
 
 ### ✨ Improvements

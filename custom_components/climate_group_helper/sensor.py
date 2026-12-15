@@ -68,16 +68,25 @@ async def async_setup_entry(
                 entity_registry.async_remove(entity_id)
                 _LOGGER.debug("[%s] Removed disabled sensor %s", config_entry.title, entity_id)
     else:
-        # Create each sensor only if the group exposes that value, external sensors are configured,
-        # or we cannot yet determine (the group has no state to judge by).
+        # Create each sensor if external sensors are configured, it exists from a previous
+        # run, or the group exposes that value. A previous sensor is kept because the group
+        # shows no value while its members are still loading after a restart, or while all
+        # of them are off with off members ignored.
+        def registered(sensor_type: str) -> bool:
+            return entity_registry.async_get_entity_id(
+                "sensor", DOMAIN, f"{config_entry.unique_id}_{sensor_type}"
+            ) is not None
+
         group_state = hass.states.get(climate_group_entity_id)
         has_temp = (
             bool(config_entry.options.get(CONF_TEMP_SENSORS))
+            or registered("temperature")
             or group_state is None
             or group_state.attributes.get(ATTR_CURRENT_TEMPERATURE) is not None
         )
         has_humidity = (
             bool(config_entry.options.get(CONF_HUMIDITY_SENSORS))
+            or registered("humidity")
             or group_state is None
             or group_state.attributes.get(ATTR_CURRENT_HUMIDITY) is not None
         )
