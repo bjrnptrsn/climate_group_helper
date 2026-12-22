@@ -7,6 +7,19 @@ from dataclasses import fields, replace
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.climate import (
+    DEFAULT_MAX_HUMIDITY,
+    DEFAULT_MAX_TEMP,
+    DEFAULT_MIN_HUMIDITY,
+    DEFAULT_MIN_TEMP,
+    PRESET_NONE,
+    HVACMode,
+)
+from homeassistant.const import ATTR_SUPPORTED_FEATURES, ATTR_TEMPERATURE
+from homeassistant.core import HomeAssistant, State
+from homeassistant.helpers import entity_registry as er
+
+from . import temperature_attrs as temp_attrs
+from .climate_keys import (
     ATTR_CURRENT_HUMIDITY,
     ATTR_CURRENT_TEMPERATURE,
     ATTR_FAN_MODES,
@@ -24,19 +37,7 @@ from homeassistant.components.climate import (
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
     ATTR_TARGET_TEMP_STEP,
-    ATTR_TEMPERATURE,
-    DEFAULT_MAX_HUMIDITY,
-    DEFAULT_MAX_TEMP,
-    DEFAULT_MIN_HUMIDITY,
-    DEFAULT_MIN_TEMP,
-    PRESET_NONE,
-    HVACMode,
 )
-from homeassistant.const import ATTR_SUPPORTED_FEATURES
-from homeassistant.core import HomeAssistant, State
-from homeassistant.helpers import entity_registry as er
-
-from . import temperature_attrs as temp_attrs
 from .const import (
     ATTR_ACTIVE_SCHEDULE_BYPASS_ENTITY,
     ATTR_ACTIVE_SCHEDULE_ENTITY,
@@ -48,6 +49,8 @@ from .const import (
     ATTR_OOB_OFF_MEMBERS,
     ATTR_RUNTIME_GROUP_PRESETS,
     ATTR_SCHEDULE_BYPASS_CLAIMS,
+    ATTR_SCHEDULE_BYPASS_ENTITY_OVERRIDDEN,
+    ATTR_SCHEDULE_ENTITY_OVERRIDDEN,
     ATTR_SCHEDULE_FALLBACK_PAYLOAD,
     ATTR_SCHEDULE_HOLD_DURATION,
     ATTR_SCHEDULE_HOLD_UNTIL,
@@ -271,7 +274,7 @@ def restore_state(group: ClimateGroupHelper, last_state: State) -> None:
     # offset only when no number entity exists — the number platform sets up after
     # climate and its own restore overwrites this one — so the single case where
     # this value survives is the one where nothing else would bound it.
-    if (last_offset := last_attrs.get(ATTR_GROUP_OFFSET)) is not None:
+    if group.advanced_mode and (last_offset := last_attrs.get(ATTR_GROUP_OFFSET)) is not None:
         if (restored_offset := clean_offset(last_offset, group.entity_id)) is not None:
             group.run_state = replace(group.run_state, group_offset=restored_offset)
 
@@ -342,8 +345,12 @@ def restore_state(group: ClimateGroupHelper, last_state: State) -> None:
     # Restore schedule changes made via service (main entity, bypass entity,
     # fallback payload, hold duration). All four are governed by the same flag —
     # without it the group falls back to its configured defaults after a restart.
-    if group.config.get(CONF_RETAIN_SERVICE_CHANGES_SCHEDULE):
-        if restored_schedule := last_attrs.get(ATTR_ACTIVE_SCHEDULE_ENTITY):
+    # Only a value set via service is restored: the active entities are published
+    # whatever their origin, so their `*_overridden` flag decides.
+    if group.advanced_mode and group.config.get(CONF_RETAIN_SERVICE_CHANGES_SCHEDULE):
+        if last_attrs.get(ATTR_SCHEDULE_ENTITY_OVERRIDDEN) is True and (
+            restored_schedule := last_attrs.get(ATTR_ACTIVE_SCHEDULE_ENTITY)
+        ):
             group.schedule_handler.restore_schedule_entity(restored_schedule)
             _LOGGER.debug(
                 "[%s] Restored active schedule entity: %s",
@@ -351,7 +358,9 @@ def restore_state(group: ClimateGroupHelper, last_state: State) -> None:
                 restored_schedule,
             )
 
-        if restored_bypass := last_attrs.get(ATTR_ACTIVE_SCHEDULE_BYPASS_ENTITY):
+        if last_attrs.get(ATTR_SCHEDULE_BYPASS_ENTITY_OVERRIDDEN) is True and (
+            restored_bypass := last_attrs.get(ATTR_ACTIVE_SCHEDULE_BYPASS_ENTITY)
+        ):
             group.schedule_bypass_handler.restore_bypass_entity(restored_bypass)
             _LOGGER.debug(
                 "[%s] Restored active bypass entity: %s",
@@ -413,7 +422,8 @@ def restore_state(group: ClimateGroupHelper, last_state: State) -> None:
 
     # Restore runtime group presets before checking active virtual preset
     if (
-        group.config.get(CONF_RETAIN_SERVICE_CHANGES_PRESETS)
+        group.advanced_mode
+        and group.config.get(CONF_RETAIN_SERVICE_CHANGES_PRESETS)
         and (restored_runtime_presets := last_attrs.get(ATTR_RUNTIME_GROUP_PRESETS))
         is not None
         and isinstance(restored_runtime_presets, dict)

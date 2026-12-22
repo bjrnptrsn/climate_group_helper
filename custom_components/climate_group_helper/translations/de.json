@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Schaltet die Fenstersteuerung ein oder aus: Pausiert das Heizen oder senkt die Temperatur ab, sobald ein überwachtes Fenster geöffnet wird.",
-              "window_adopt_manual_changes": "Änderungen, die bei offenem Fenster gemacht werden, merken. Beim Schließen werden sie nur mit „Gesamter Zielzustand“ angewendet. Bis dahin gilt die Aktion bei offenem Fenster.",
+              "window_adopt_manual_changes": "Änderungen direkt an einem Gerät bei offenem Fenster merken (Befehle an die Gruppe aktualisieren den Zielzustand immer). Beim Schließen werden übernommene Geräteänderungen nur mit „Gesamter Zielzustand“ angewendet. Bis dahin gilt die Aktion bei offenem Fenster.",
               "window_action": "Was passieren soll, wenn ein Fenster geöffnet wird: Komplett ausschalten oder eine feste Temperatur setzen (z. B. Frostschutz).",
               "window_temperature": "Zieltemperatur, die gesetzt wird, wenn die Aktion 'Temperatur setzen' gewählt ist.",
               "window_restore_scope": "Was beim Schließen des Fensters wiederhergestellt wird: der gesamte Zielzustand oder nur die Einstellung, die die Aktion bei offenem Fenster geändert hat.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Aus – Änderungen verwerfen",
-        "all": "Alle – Änderungen bis zum Schließen der Fenster merken",
+        "off": "Aus – Geräteänderungen verwerfen",
+        "all": "Alle – Geräteänderungen bis zum Schließen der Fenster merken",
         "master_only": "Nur Master – Nur Änderungen am Master-Gerät merken"
       }
     },

@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Az ablakvezérlés be- vagy kikapcsolása: a fűtés szüneteltetése vagy a hőmérséklet csökkentése, ha egy figyelt ablak kinyílik.",
-              "window_adopt_manual_changes": "A nyitott ablak alatt végzett változtatások megtartása. Ablakzáráskor csak Teljes cél esetén alkalmazza őket. Addig a Művelet ablaknyitáskor érvényes.",
+              "window_adopt_manual_changes": "A nyitott ablak alatt közvetlenül egy eszközön végzett változtatások megtartása (a csoportnak küldött parancsok mindig frissítik a célállapotot). Ablakzáráskor az átvett eszközváltoztatások csak Teljes cél esetén kerülnek alkalmazásra. Addig a Művelet ablaknyitáskor érvényes.",
               "window_action": "Mi történjen ablaknyitáskor: teljes kikapcsolás vagy egy adott hőmérséklet beállítása (pl. fagyvédelem).",
               "window_temperature": "A beállítandó célhőmérséklet, ha a 'Hőmérséklet' művelet van kiválasztva.",
               "window_restore_scope": "Mit állít vissza az ablak bezárása: a teljes célt, vagy csak azt a beállítást, amelyet a Művelet ablaknyitáskor megváltoztatott.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Ki – Változtatások elvetése",
-        "all": "Mind – Változtatások megtartása az ablakok bezárásáig",
+        "off": "Ki – Eszközváltoztatások elvetése",
+        "all": "Mind – Eszközváltoztatások megtartása az ablakok bezárásáig",
         "master_only": "Csak fő – Csak a fő eszközön végzett változtatások megtartása"
       }
     },

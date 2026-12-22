@@ -30,14 +30,14 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any
 
-from homeassistant.components.climate import (
+from homeassistant.components.climate import HVACMode
+from homeassistant.core import State
+
+from .climate_keys import (
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
     ATTR_TARGET_TEMP_STEP,
-    HVACMode,
 )
-from homeassistant.core import State
-
 from .const import FLOAT_TOLERANCE
 from .state import is_available
 

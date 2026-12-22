@@ -10,12 +10,13 @@ from dataclasses import dataclass, replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, Callable
 
-from homeassistant.components.climate import ATTR_PRESET_MODE
+from homeassistant.components.climate import PRESET_NONE
 from homeassistant.const import STATE_ON
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
+from .climate_keys import ATTR_PRESET_MODE
 from .const import (
     CONF_SCHEDULE_BYPASS_ENTITY,
     CONF_SCHEDULE_ENTITY,
@@ -116,7 +117,7 @@ class SlotResolver:
         """
         if ctx.bypass_active:
             return self._record_active(ctx.main_payload, ctx.bypass_payload)
-        return {**self.release(), **ctx.main_payload}
+        return self._merge_layer(self.release(), ctx.main_payload)
 
     def _record_active(
         self,
@@ -132,42 +133,59 @@ class SlotResolver:
         """
         entries: dict[str, tuple[Any, Any]] = self._entries
         released: dict[str, Any] = {}
+        preset_manager = self._group.preset_manager
+        # Both layers resolve any group preset up front: the main slot's
+        # attributes must refresh the anchors underneath the bypass, and the
+        # bypass must claim every attribute its preset writes.
+        main: dict[str, Any] = preset_manager.resolve_preset(main_payload)  # type: ignore[assignment]
+        bypass: dict[str, Any] = preset_manager.resolve_preset(bypass_payload)  # type: ignore[assignment]
 
         # Anchor upkeep: the main moving underneath a held attribute is what
         # that attribute has to return to, not whatever it held days ago.
         for attr, (pre_value, written) in entries.items():
-            if attr in main_payload:
-                entries[attr] = (main_payload[attr], written)
+            if attr in main:
+                entries[attr] = (main[attr], written)
 
         # Keys that left the bypass payload end there and then.
         for attr in list(entries):
-            if attr in bypass_payload:
+            if attr in bypass:
                 continue
             pre_value, written = entries.pop(attr)
-            if attr not in main_payload:
+            if attr not in main:
                 released[attr] = self._release_value(attr, pre_value, written)
 
-        for attr, value in bypass_payload.items():
+        for attr, value in bypass.items():
             pre_value = (
                 entries[attr][0]
                 if attr in entries
-                else main_payload.get(attr, getattr(self._target_state, attr, None))
+                else main.get(attr, self._live_value(attr))
             )
             entries[attr] = (pre_value, value)
 
         self._store(entries)
-        record = {**released, **main_payload, **bypass_payload}
-        # A bypass temperature ends a device preset the main slot or a release
-        # brings in: left in the record, the preset would stay in the target, and
-        # the next full push would hold the bypass temperature back from every
-        # device that knows it.
-        if (
-            bypass_payload.get(ATTR_PRESET_MODE) is None
-            and any(bypass_payload.get(attr) is not None for attr in TEMP_TARGET_ATTRS)
-            and self._group.preset_manager.is_device_preset(record.get(ATTR_PRESET_MODE))
+        return self._merge_layer(self._merge_layer(released, main), bypass)
+
+    def _merge_layer(self, lower: dict[str, Any], upper: dict[str, Any]) -> dict[str, Any]:
+        """Lay `upper` over `lower`, ending a lower preset that `upper` conflicts with.
+
+        A group preset from a lower layer would re-expand downstream and take
+        back any attribute `upper` overrides; a device preset would keep
+        `upper`'s setpoint from every device that knows it.
+        """
+        merged = {**lower, **upper}
+        if ATTR_PRESET_MODE in upper:
+            return merged
+        preset_manager = self._group.preset_manager
+        preset = merged.get(ATTR_PRESET_MODE)
+        if (group_preset := preset_manager.get_payload(preset)) and (
+            group_preset.keys() & upper.keys()
         ):
-            del record[ATTR_PRESET_MODE]
-        return record
+            merged[ATTR_PRESET_MODE] = PRESET_NONE
+        elif any(upper.get(attr) is not None for attr in TEMP_TARGET_ATTRS) and (
+            preset_manager.is_device_preset(preset)
+        ):
+            del merged[ATTR_PRESET_MODE]
+        return merged
 
     def release(self) -> dict[str, Any]:
         """Release every claim and return what each attribute falls back to."""
@@ -186,8 +204,18 @@ class SlotResolver:
         than the bypass instruction — it stays. A user who happened to pick the
         bypass value exactly is indistinguishable here and gets reset.
         """
-        live = getattr(self._target_state, attr, None)
+        live = self._live_value(attr)
         return pre_value if _attr_values_match(live, written) else live
+
+    def _live_value(self, attr: str) -> Any:
+        """The attribute as the group holds it, a group preset by its name.
+
+        `target_state.preset_mode` never holds a group preset name, so a claim on
+        `preset_mode` anchors and compares against the active group preset.
+        """
+        if attr == ATTR_PRESET_MODE and (active := self._group.run_state.active_virtual_preset):
+            return active
+        return getattr(self._target_state, attr, None)
 
 
 class BaseScheduleHandler(ABC):
@@ -371,7 +399,7 @@ class MainScheduleHandler(BaseScheduleHandler):
         self._schedule_entity = group.config.get(CONF_SCHEDULE_ENTITY) if group.advanced_mode else None
         raw_fallback = group.config.get(CONF_SCHEDULE_FALLBACK_PAYLOAD, "") if group.advanced_mode else ""
         self._config_fallback_payload: dict[str, Any] = parse_fallback_payload(
-            raw_fallback, group.entity_id, raise_on_error=False, context="Fallback schedule payload"
+            raw_fallback, group.log_id, raise_on_error=False, context="Fallback schedule payload"
         )
         self._fallback_payload_override: dict[str, Any] | None = None
         super().__init__(group)
@@ -405,12 +433,14 @@ class MainScheduleHandler(BaseScheduleHandler):
         return self._group.schedule_bypass_handler.bypass_entity_id
 
     async def on_slot_change(self) -> None:
-        """Read both layers, merge into target_state, send if no bypass is active.
+        """Read both layers, merge into target_state, send the active layer's slot.
 
         The main handler never sees a bypass end — that is only ever observed
         by the bypass handler's own event (see `BypassScheduleHandler`). A run here
         during an active bypass records the main in the background and sends
-        nothing; the bypass layer owns the members until it lets go.
+        only the bypass's own attributes: the record has just put them back into
+        target_state over any manual change, so the devices follow, while the
+        main's values wait for the bypass end.
 
         A bypass that is unavailable leaves claims behind that `record()`
         releases here; its own end event never arrives, so this run is the only
@@ -439,7 +469,9 @@ class MainScheduleHandler(BaseScheduleHandler):
                     await self._call_members(released or None)
                 return
             self._update_state(record)
-            if not ctx.bypass_active:
+            if ctx.bypass_active:
+                await self._call_members(ctx.bypass_payload or None)
+            else:
                 await self._call_members(
                     SYNC_TARGET
                     if had_claims and ctx.bypass_unavailable
@@ -610,7 +642,7 @@ class BypassScheduleHandler(BaseScheduleHandler):
             if ctx.bypass_active:
                 record = self.slot_resolver.record(ctx)
                 self._update_state(record)
-                await self._call_members(record)
+                await self._call_members(ctx.bypass_payload or None)
             elif was_active:
                 await self._release_bypass(ctx)
             else:
@@ -632,7 +664,7 @@ class BypassScheduleHandler(BaseScheduleHandler):
         both the restores and whatever the main accrued in one pass, rather
         than assuming either is still this run's payload.
         """
-        self._update_state({**self.slot_resolver.release(), **ctx.main_payload})
+        self._update_state(self.slot_resolver.record(ctx))
         await self._call_members(SYNC_TARGET)
 
     def restore_bypass_entity(self, entity_id: str) -> None:

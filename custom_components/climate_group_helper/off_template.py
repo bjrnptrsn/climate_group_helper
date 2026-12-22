@@ -15,14 +15,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from homeassistant.components.climate import (
-    ATTR_HVAC_MODES,
-    ATTR_MIN_TEMP,
-    HVACMode,
-)
+from homeassistant.components.climate import HVACMode
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.core import State
 
+from .climate_keys import (
+    ATTR_HVAC_MODES,
+    ATTR_MIN_TEMP,
+)
 from .member_template import (
     MemberTemplateManager,
     TemplatedState,

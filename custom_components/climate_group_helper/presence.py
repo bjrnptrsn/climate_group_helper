@@ -215,7 +215,12 @@ class PresenceHandler:
                 self._timer_cancel = async_call_later(self._hass, self._away_delay, self._on_away)
             else:
                 self._hass.async_create_background_task(self._go_away(), name="climate_group_presence_away")
-        elif present and (self._away_active or presence_block_active):
+        elif present and (
+            self._away_active
+            or (presence_block_active and self._timer_cancel is None)
+        ):
+            # Do not re-arm a running return timer when another sensor changes
+            # while someone is already home; an active away timer still cancels here.
             self._cancel_timer()
             self._away_active = False
             if self._return_delay > 0:

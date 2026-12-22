@@ -8,9 +8,10 @@ import time
 from dataclasses import fields
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.climate import ATTR_PRESET_MODE, HVACMode
+from homeassistant.components.climate import HVACMode
 from homeassistant.core import Event, State
 
+from .climate_keys import ATTR_PRESET_MODE
 from .const import (
     CONF_IGNORE_OFF_MEMBERS_SYNC,
     CONF_SYNC_ATTRS,
@@ -285,7 +286,8 @@ class SyncModeHandler:
             # slip into target_state through an echo.
             if accepted and (
                 master_preset_echo
-                or self.sync_mode in (SyncMode.MIRROR, SyncMode.MIRROR_LOCK, SyncMode.ADOPT_ONLY)
+                or self.sync_mode
+                in (SyncMode.MIRROR, SyncMode.MIRROR_LOCK, SyncMode.MASTER_LOCK, SyncMode.ADOPT_ONLY)
             ):
                 accepted = {
                     key: value for key, value in accepted.items() if filter_dict.get(key)

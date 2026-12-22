@@ -141,7 +141,7 @@ Designate a single climate member as the **Reference Point** or **Leader** for t
 
 *   **Centralized Target Display:** Show the Master's target settings (temperature, humidity) as the group's displayed target, rather than calculated averages across all members. This affects only how the group state is displayed — it does not control or synchronize members (use **Sync Mode: Master/Lock** for that).
 *   **Hierarchical Sync (Master/Lock):** Enables a "Follow the Leader" sync mode. Changes on the Master are mirrored to all members; changes on other devices are reverted for the selected **Sync Attributes**, unselected ones are ignored.
-*   **Intelligent Window Control:** If enabled, only manual adjustments on the Master update the target state while windows are open — provided a Sync Mode that adopts device changes is enabled, such as Master/Lock. Changes on other devices remain ignored.
+*   **Intelligent Window Control:** If enabled, only device changes on the Master are adopted into the target while windows are open — provided a Sync Mode that adopts device changes is enabled, such as Master/Lock. Changes on other devices remain ignored.
 
 ### External Sensors
 
@@ -192,16 +192,16 @@ Controls what happens when a member device is changed directly (e.g. via its own
 
 ### Window Control
 
-Automatically turn off heating or set a frost-protection temperature when windows or doors are opened, and restore the previous state when they close. While windows are open, manual changes are blocked. Supports binary sensors, `input_boolean` helpers and cover entities.
+Automatically turn off heating or set a frost-protection temperature when windows or doors are opened, and restore the previous state when they close. Commands sent to the group while windows are open update the target for when they close without reaching the devices right away — except turning the group off, which takes effect immediately. Supports binary sensors, `input_boolean` helpers and cover entities.
 
 *   **Room + Zone Sensors:** Combines a fast-reacting room sensor with a slow-reacting zone sensor (e.g. for a whole floor). The room is part of the zone: when you use both, the zone sensor **must include the room sensor** (add the room sensor to your zone group). Otherwise the configured delays no longer apply.
 *   **Configurable Delays:** Set custom reaction times for opening and closing.
 *   **Window Open Action:** Choose between full `off` or a configurable temperature setpoint.
-*   **Restore When Window Closes:** What closing the window sends. **Full Target** (default) restores the group's whole target. **Only the Changed Setting** sends just the mode (Turn Off) or the temperature (Set Temperature) — anything else that changed while the window was open, by you or by the schedule, stays in the group's target until it is sent again.
-*   **Adopt Manual Changes:** What happens to changes made while windows are open. They are never applied right away — the Window Open Action stays in effect until the windows close.
-    *   **Off:** Changes are discarded.
-    *   **All:** Changes are kept in the group's target; closing the windows applies them with **Full Target**. Changes made directly on a device are only kept if a Sync Mode that adopts them is enabled.
-    *   **Master Only:** *(Requires Master Entity)* Only changes on the master device are kept — and only if a Sync Mode that adopts them is enabled, such as Master/Lock. Changes made on the group itself are discarded.
+*   **Restore When Window Closes:** What closing the window sends. **Full Target** (default) restores the group's whole target. **Only the Changed Setting** sends just the mode (Turn Off) or the temperature (Set Temperature) — schedule changes and adopted device changes made while the window was open stay in the group's target until it is sent again, while a direct command to the group always restores the full target when the window closes.
+*   **Adopt Manual Changes:** What happens to changes made **directly on a device** while windows are open (commands sent to the group always update the target). Adopted device changes are never applied right away — the Window Open Action stays in effect until the windows close.
+    *   **Off:** Direct device changes are discarded.
+    *   **All:** Direct device changes are kept in the group's target (when a Sync Mode that adopts them is enabled); closing the windows applies them with **Full Target**.
+    *   **Master Only:** *(Requires Master Entity)* Only direct changes on the master device are kept — when a Sync Mode that adopts them is enabled, such as Master/Lock.
 
 ### Presence Control
 
@@ -213,7 +213,7 @@ Manage climate settings based on room presence. Select one or more triggers (`bi
 *   **Away Temperature (Limit):** The away temperature works as a limit. While the devices heat, it is only used if it is below the current target, and while they cool only if it is above — a lower night target stays as it is. Otherwise it is set as usual.
 *   **Away Preset:** A preset mode is sent to members that support it.
 
-When presence returns, the group restores all members to the current target state. Priority order: the **Main Switch** always wins over **Window Control**, which in turn always wins over **Presence Control**.
+When presence returns, the group restores all members to the current target state. Commands sent to the group during absence update the target for when you return; turning the group off takes effect right away, and turning a switched-off group back on switches the devices on to the away setting right away (unless the away action is **Turn Off**). Priority order: the **Main Switch** always wins over **Window Control**, which in turn always wins over **Presence Control**.
 
 *   **Respect Member Off State (Presence):** Devices you switched off yourself are left alone — when everyone leaves, when you return, or both, whichever you pick. This does not apply when the away action is **Turn Off**: there the group switched the devices off itself, so it turns them all back on when you return.
 
@@ -432,7 +432,7 @@ Alongside the main climate entity, the integration creates additional helper ent
 
 ### Main Switch
 
-A dedicated `switch` entity acts as a **master toggle** for the entire group. Use it for summer months, extended absences, frost protection, or whenever you want to hand a room over to manual control at the thermostats without touching your schedules or target settings. While the switch is `off`, all group automation stands still — schedule, window and presence control, sync, boost and isolation rules are all paused, and commands to the group itself are not applied (turning it off still gets through).
+A dedicated `switch` entity acts as a **master toggle** for the entire group. Use it for summer months, extended absences, frost protection, or whenever you want to hand a room over to manual control at the thermostats without touching your schedules or target settings. While the switch is `off`, all group automation holds back — window and presence control, sync, boost and isolation rules are paused, while the schedule and commands sent to the group keep updating the target for when the switch is turned back on (turning the group off still takes effect right away).
 
 What the devices get while the switch is off is set by **Main Switch Action** (Advanced Settings):
 
@@ -616,7 +616,7 @@ In Offset mode, each entity you write to is matched automatically — through th
 | **Window Control Mode** | **Disabled** (default) or **Enabled**. |
 | **Window Open Action** | **Turn Off** (Default) or **Set Temperature**. Useful for frost protection. |
 | **Restore When Window Closes** | What closing the window sends: **Full Target** (default) or **Only the Changed Setting** (just the mode or the temperature the Window Open Action changed). |
-| **Adopt Manual Changes** | What happens to changes made while windows are open: **Off** (discard), **All** (keep; applied at close with **Full Target**), or **Master Only** *(requires Master Entity)*. |
+| **Adopt Manual Changes** | What happens to changes made directly on a device while windows are open (group commands always update the target and send the full target at close): **Off** (discard), **All** (keep; applied at close with **Full Target**), or **Master Only** *(requires Master Entity)*. |
 | **Window Open Temperature** | Target temperature to set when 'Set Temperature' action is selected. |
 | **Room Window Sensor** | (Optional) Binary sensor (window/door), `input_boolean` or cover entity for fast reaction. Covers count as open in `open`/`opening`/`closing`. For every sensor type, `unknown`/`unavailable` keep the last known state. |
 | **Zone Window Sensor** | (Optional) Binary sensor, `input_boolean` or cover entity for slow reaction (e.g. apartment or floor). Must include the Room Window Sensor when both are used. |
@@ -718,7 +718,7 @@ pace the commands out instead of sending them all together.
 
 ## Services
 
-In addition to standard Home Assistant climate services, the integration provides:
+In addition to standard Home Assistant climate services, the integration provides the following services. All of them except `climate_group_helper.apply_config` require **Advanced Features** to be enabled on the target group.
 
 ### `climate_group_helper.boost`
 
@@ -931,7 +931,7 @@ Apply a portable JSON configuration to a group. This is useful for copying logic
 |-------|----------|-------------|
 | `settings` | **Yes** | A JSON object containing the configuration. Source: `settings_json` attribute from a Configuration Sensor. |
 | `include_member_list` | No | If `true`, overwrites the member list, the master entity, the per-device heat/cool role assignment, and the member lists of the isolation rules. Defaults to `false`. |
-| `include_entity_selectors` | No | If `true`, overwrites linked sensors, per-member offsets, and isolation sensors. Defaults to `false`. |
+| `include_entity_selectors` | No | If `true`, overwrites linked sensors, the calibration target entities, per-member offsets, and isolation sensors. Defaults to `false`. |
 
 By default, only logic settings (Sync Modes, Window Control, Schedules, etc.) are transferred. Set the two inclusion flags to `true` if you also want to copy the member list, the linked sensors, and the isolation rules with their member lists and sensors. The group name is always preserved.
 

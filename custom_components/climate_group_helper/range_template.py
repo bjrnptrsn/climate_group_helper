@@ -18,10 +18,6 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.climate import (
-    ATTR_CURRENT_TEMPERATURE,
-    ATTR_HVAC_MODES,
-    ATTR_TARGET_TEMP_HIGH,
-    ATTR_TARGET_TEMP_LOW,
     ClimateEntityFeature,
     HVACMode,
 )
@@ -32,6 +28,12 @@ from homeassistant.const import (
 from homeassistant.core import CALLBACK_TYPE, State, callback
 from homeassistant.helpers.event import async_call_later
 
+from .climate_keys import (
+    ATTR_CURRENT_TEMPERATURE,
+    ATTR_HVAC_MODES,
+    ATTR_TARGET_TEMP_HIGH,
+    ATTR_TARGET_TEMP_LOW,
+)
 from .const import (
     DEFAULT_RANGE_TEMPLATE_HUMIDITY_ACTION,
     DEFAULT_RANGE_TEMPLATE_HUMIDITY_DEACTIVATION_DELAY,

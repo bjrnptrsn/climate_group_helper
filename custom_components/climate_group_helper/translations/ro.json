@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Activați sau dezactivați controlul ferestrelor: încălzirea se întrerupe sau temperatura scade când se deschide o fereastră monitorizată.",
-              "window_adopt_manual_changes": "Păstrează modificările făcute cât timp ferestrele sunt deschise. La închiderea ferestrelor se aplică doar cu Ținta completă. Până atunci se aplică Acțiunea la deschiderea ferestrei.",
+              "window_adopt_manual_changes": "Păstrează modificările făcute direct pe un dispozitiv cât timp ferestrele sunt deschise (comenzile trimise grupului actualizează întotdeauna ținta). La închiderea ferestrelor, modificările preluate de pe dispozitive se aplică doar cu Ținta completă. Până atunci se aplică Acțiunea la deschiderea ferestrei.",
               "window_action": "Ce se face când fereastra se deschide: oprire completă sau setarea unei temperaturi anume (de ex. protecție împotriva înghețului).",
               "window_temperature": "Temperatura țintă setată când este selectată acțiunea 'Temperatură'.",
               "window_restore_scope": "Ce restabilește închiderea ferestrei: întreaga țintă sau doar setarea modificată de Acțiunea la deschiderea ferestrei.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Oprit – Se renunță la modificări",
-        "all": "Toate – Modificările se păstrează până la închiderea ferestrelor",
+        "off": "Oprit – Se renunță la modificările de pe dispozitive",
+        "all": "Toate – Modificările de pe dispozitive se păstrează până la închiderea ferestrelor",
         "master_only": "Doar principal – Se păstrează doar modificările de pe dispozitivul principal"
       }
     },

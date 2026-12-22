@@ -8,10 +8,6 @@ import voluptuous as vol
 import yaml  # type: ignore[import-untyped]
 from homeassistant import config_entries
 from homeassistant.components.climate import (
-    ATTR_HVAC_MODES,
-    ATTR_MAX_TEMP,
-    ATTR_MIN_TEMP,
-    ATTR_PRESET_MODES,
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
     HVACMode,
@@ -32,6 +28,12 @@ from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 from homeassistant.util.unit_conversion import TemperatureConverter
 
+from .climate_keys import (
+    ATTR_HVAC_MODES,
+    ATTR_MAX_TEMP,
+    ATTR_MIN_TEMP,
+    ATTR_PRESET_MODES,
+)
 from .const import (
     CONF_ADVANCED_MODE,
     CONF_CALIBRATION_HEARTBEAT,

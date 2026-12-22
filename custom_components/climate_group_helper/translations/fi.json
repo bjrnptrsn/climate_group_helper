@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Ottaa ikkunaohjauksen käyttöön tai pois käytöstä: keskeyttää lämmityksen tai laskee lämpötilaa, kun valvottu ikkuna avataan.",
-              "window_adopt_manual_changes": "Säilytä muutokset, jotka tehdään ikkunoiden ollessa auki. Ikkunoiden sulkeutuessa ne otetaan käyttöön vain asetuksella ”Koko tavoitetila”. Siihen asti käytetään ikkuna auki -toimintoa.",
+              "window_adopt_manual_changes": "Säilytä suoraan laitteessa tehdyt muutokset ikkunoiden ollessa auki (ryhmälle annetut komennot päivittävät aina tavoitetilan). Ikkunoiden sulkeutuessa omaksutut laitemuutokset otetaan käyttöön vain asetuksella ”Koko tavoitetila”. Siihen asti käytetään ikkuna auki -toimintoa.",
               "window_action": "Mitä tehdä, kun ikkuna avataan: sammuta kokonaan tai aseta tietty lämpötila (esim. jäätymissuoja).",
               "window_temperature": "Tavoitelämpötila, kun 'Lämpötila'-toiminto on valittu.",
               "window_restore_scope": "Mitä palautetaan, kun ikkuna suljetaan: koko tavoitetila tai vain asetus, jonka Ikkuna auki -toiminto muutti.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Pois – Hylkää muutokset",
-        "all": "Kaikki – Säilytä muutokset ikkunoiden sulkemiseen asti",
+        "off": "Pois – Hylkää laitemuutokset",
+        "all": "Kaikki – Säilytä laitemuutokset ikkunoiden sulkemiseen asti",
         "master_only": "Vain pääyksikkö – Säilytä vain pääyksikön muutokset"
       }
     },

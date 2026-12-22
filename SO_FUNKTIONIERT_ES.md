@@ -52,16 +52,16 @@ Von oben nach unten entscheidet die erste Regel, die zutrifft, was die Geräte b
 
 | Regel | Was die Geräte bekommen | Änderungen am Zielzustand währenddessen | Wenn sie endet |
 |---|---|---|---|
-| **Hauptschalter aus** | Je nach gewählter Aktion: alle aus (Standard), eine feste Temperatur oder gar nichts — die Geräte sind für den Handbetrieb freigegeben. | Werden nicht übernommen. | Der Zielzustand wird wieder geschickt. |
-| **Fenster offen** | Aus, oder die Zieltemperatur bei offenem Fenster. | Werden nicht übernommen, außer **Manuelle Änderungen übernehmen** merkt sie für später — das gilt nur, solange das Fenster die einzige aktive Regel ist. | Der Zielzustand wird wieder geschickt, oder nur das, was die Aktion bei offenem Fenster geändert hat. |
-| **Niemand zu Hause** | Die Abwesenheits-Aktion: aus, ein Versatz, eine feste Temperatur, eine Temperaturgrenze oder ein Preset. | Werden nicht übernommen. | Der Zielzustand wird wieder geschickt. |
+| **Hauptschalter aus** | Je nach gewählter Aktion: alle aus (Standard), eine feste Temperatur oder gar nichts — die Geräte sind für den Handbetrieb freigegeben. | Befehle an die Gruppe aktualisieren den Zielzustand; die Geräte bekommen ihn, sobald der Schalter wieder eingeschaltet wird. Änderungen direkt am Gerät werden nicht übernommen. | Der Zielzustand wird wieder geschickt. |
+| **Fenster offen** | Aus, oder die Zieltemperatur bei offenem Fenster. | Befehle an die Gruppe aktualisieren den Zielzustand; die Geräte bekommen ihn beim Schließen. Änderungen direkt am Gerät werden nur mit **Manuelle Änderungen übernehmen** gemerkt, und nur solange das Fenster die einzige aktive Regel ist. | Der Zielzustand wird wieder geschickt, oder nur das, was die Aktion bei offenem Fenster geändert hat (nach einem Gruppenbefehl bei offenem Fenster immer der gesamte Zielzustand). |
+| **Niemand zu Hause** | Die Abwesenheits-Aktion: aus, ein Versatz, eine feste Temperatur, eine Temperaturgrenze oder ein Preset. | Befehle an die Gruppe aktualisieren den Zielzustand; die Geräte bekommen ihn bei Rückkehr (bei relativer Abwesenheits-Aktion passt eine neue Temperatur den Abwesenheitswert sofort an). Ein Wiedereinschalten aus „aus“ schaltet die Geräte sofort auf den Abwesenheitswert ein, sofern die Abwesenheits-Aktion sie nicht ausschaltet. Änderungen direkt am Gerät werden nicht übernommen. | Der Zielzustand wird wieder geschickt. |
 | **Boost** | Die Boost-Temperatur, so lange wie angefordert. | Ein direkter Befehl an die Gruppe beendet den Boost, ebenso ein `aus` am Gerät, wenn der Sync-Modus dieses `aus` ohnehin übernehmen würde. Andere Geräteänderungen werden während eines Boosts ignoriert. | Der Zielzustand wird wieder geschickt, einschließlich des Zeitblocks, der dann gerade aktiv ist. |
 
 Die ersten drei sind **Sperren**. Ein paar Dinge solltest du über sie wissen:
 
 - **Sie werden durchgesetzt, nicht nur ausgelöst.** Ein Gerät, das abweicht, wird auf das zurückgesetzt, was die Sperre verlangt — bei **Ausschalten** ist das „aus“, bei **Temperatur setzen** die Fenster- bzw. Hauptschalter-Temperatur. Die einzige Ausnahme ist ein Hauptschalter mit **Geräte freigeben** (Handbetrieb): Er sendet nichts und korrigiert nichts.
-- **Der Zeitplan läuft im Hintergrund weiter.** Ein Wechsel des Zeitblocks während einer Sperre aktualisiert den Zielzustand. Die Geräte bekommen ihn, sobald die Sperre endet.
-- **Die Gruppe auszuschalten kommt immer durch.**
+- **Befehle an die Gruppe und der Zeitplan aktualisieren den Zielzustand weiter.** Die Geräte bekommen das neue Ziel, sobald die Sperre endet.
+- **Die Gruppe auszuschalten kommt immer durch.** Sie aus „aus“ wieder einzuschalten, während niemand zu Hause ist, schaltet die Geräte ebenfalls sofort auf den Abwesenheitswert ein — außer die Abwesenheits-Aktion schaltet sie aus oder eine andere Sperre hat Vorrang.
 - **Endet eine Sperre, während eine andere noch aktiv ist,** übernimmt die andere, und der Zielzustand wartet, bis alle vorbei sind.
 - **Ein Boost startet nicht während einer Sperre**, und eine beginnende Sperre beendet einen laufenden Boost.
 

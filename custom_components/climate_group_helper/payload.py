@@ -7,7 +7,11 @@ import math
 from typing import Any
 
 import yaml  # type: ignore[import-untyped]
-from homeassistant.components.climate import (
+from homeassistant.components.climate import HVACMode
+from homeassistant.const import ATTR_TEMPERATURE
+from homeassistant.exceptions import ServiceValidationError
+
+from .climate_keys import (
     ATTR_FAN_MODE,
     ATTR_HUMIDITY,
     ATTR_HVAC_MODE,
@@ -16,11 +20,7 @@ from homeassistant.components.climate import (
     ATTR_SWING_MODE,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
-    HVACMode,
 )
-from homeassistant.const import ATTR_TEMPERATURE
-from homeassistant.exceptions import ServiceValidationError
-
 from .const import ATTR_SERVICE_MAP
 
 _LOGGER = logging.getLogger(__name__)

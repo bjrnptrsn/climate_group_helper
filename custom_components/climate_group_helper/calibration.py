@@ -6,7 +6,6 @@ import logging
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, Callable
 
-from homeassistant.components.climate import ATTR_CURRENT_TEMPERATURE
 from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID, STATE_UNAVAILABLE
 from homeassistant.core import callback
@@ -15,6 +14,7 @@ from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.event import async_track_time_interval
 
 from . import temperature_attrs as temp_attrs
+from .climate_keys import ATTR_CURRENT_TEMPERATURE
 from .const import (
     CONF_CALIBRATION_HEARTBEAT,
     CONF_CALIBRATION_IGNORE_OFF,

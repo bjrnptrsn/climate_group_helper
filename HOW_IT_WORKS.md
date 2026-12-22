@@ -52,16 +52,16 @@ From top to bottom, the first one that applies decides what the devices get:
 
 | Rule | What the devices get | Changes to the target meanwhile | When it ends |
 |---|---|---|---|
-| **Main Switch off** | Its action: off for all of them (default), a fixed temperature, or nothing at all — the devices are released for manual control. | Not applied. | The target is sent again. |
-| **Window open** | Off, or the window temperature. | Not applied, unless **Adopt Manual Changes** keeps them for later — that works only while the window is the only active rule. | The target is sent again, or only what the Window Open Action changed. |
-| **Nobody home** | The away action: off, an offset, a fixed temperature, a temperature limit or a preset. | Not applied. | The target is sent again. |
+| **Main Switch off** | Its action: off for all of them (default), a fixed temperature, or nothing at all — the devices are released for manual control. | Commands sent to the group update the target; devices get it once the switch is turned back on. Direct device changes are not adopted. | The target is sent again. |
+| **Window open** | Off, or the window temperature. | Commands sent to the group update the target; devices get it when the windows close. Direct device changes are only kept with **Adopt Manual Changes**, and only while the window is the only active rule. | The target is sent again, or only what the Window Open Action changed (a group command while open still sends the full target). |
+| **Nobody home** | The away action: off, an offset, a fixed temperature, a temperature limit or a preset. | Commands sent to the group update the target; devices get it on return (with a relative away action, a new temperature updates the away value right away). Turning the group back on from off switches the devices on to the away value immediately, unless the away action turns them off. Direct device changes are not adopted. | The target is sent again. |
 | **Boost** | The boost temperature, for the time you asked for. | A direct command to the group ends the boost, and so does a device's `off` when the Sync Mode would mirror that `off` anyway. Other device changes are ignored while a boost runs. | The target is sent again, including the schedule slot that is current by then. |
 
 The first three are **blocks**. A few things are worth knowing about them:
 
 - **They are enforced, not only started.** A device that deviates is set back to what the block demands — with **Turn Off** that is off, with **Set Temperature** the window or Main Switch temperature. The one exception is a Main Switch set to **Release Devices** (manual control): it sends nothing and corrects nothing.
-- **The schedule keeps running in the background.** A slot change during a block updates the target. The devices get it once the block ends.
-- **Turning the group off always gets through.**
+- **Commands to the group and the schedule keep updating the target.** The devices get the new target once the block ends.
+- **Turning the group off always gets through.** Turning it back on from off while nobody is home also switches the devices on right away — at the away value, unless the away action turns them off or another block takes priority.
 - **When one block ends while another is still active,** the other one takes over, and the target waits until all of them are gone.
 - **A boost does not start during a block**, and a block starting ends a running boost.
 

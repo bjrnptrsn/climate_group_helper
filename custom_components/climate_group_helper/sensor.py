@@ -6,10 +6,6 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from homeassistant.components.climate import (
-    ATTR_CURRENT_HUMIDITY,
-    ATTR_CURRENT_TEMPERATURE,
-)
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -26,8 +22,13 @@ from homeassistant.helpers.event import (
     async_track_state_change_event,
 )
 
+from .climate_keys import (
+    ATTR_CURRENT_HUMIDITY,
+    ATTR_CURRENT_TEMPERATURE,
+)
 from .const import (
     ATTR_SETTINGS_JSON,
+    CONF_ADVANCED_MODE,
     CONF_EXPOSE_CONFIG,
     CONF_EXPOSE_SMART_SENSORS,
     CONF_HUMIDITY_SENSORS,
@@ -58,9 +59,10 @@ async def async_setup_entry(
 
     # Initial entities to add
     new_entities: list[SensorEntity] = []
+    advanced_mode = bool(config_entry.options.get(CONF_ADVANCED_MODE, False))
 
     # Handle Smart Sensors lifecycle
-    if not config_entry.options.get(CONF_EXPOSE_SMART_SENSORS, False):
+    if not advanced_mode or not config_entry.options.get(CONF_EXPOSE_SMART_SENSORS, False):
         # Clean up existing entities if they were previously enabled
         for sensor_type in ["temperature", "humidity"]:
             entity_id = entity_registry.async_get_entity_id("sensor", DOMAIN, f"{config_entry.unique_id}_{sensor_type}")
@@ -96,7 +98,7 @@ async def async_setup_entry(
             new_entities.append(ClimateGroupHelperHumiditySensor(hass, config_entry, climate_group_entity_id))
 
     # Handle Configuration Sensor lifecycle
-    if config_entry.options.get(CONF_EXPOSE_CONFIG, False):
+    if advanced_mode and config_entry.options.get(CONF_EXPOSE_CONFIG, False):
         new_entities.append(ClimateGroupHelperConfigurationSensor(hass, config_entry))
         _LOGGER.debug("[%s] Adding configuration sensor", config_entry.title)
     else:

@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Attiva o disattiva il controllo finestre: mette in pausa il riscaldamento o abbassa la temperatura quando viene aperta una finestra monitorata.",
-              "window_adopt_manual_changes": "Mantieni le modifiche fatte mentre le finestre sono aperte. Alla chiusura delle finestre vengono applicate solo con «Stato target completo». Fino ad allora si applica l'azione finestra aperta.",
+              "window_adopt_manual_changes": "Mantieni le modifiche fatte direttamente su un dispositivo mentre le finestre sono aperte (i comandi inviati al gruppo aggiornano sempre lo stato target). Alla chiusura delle finestre, le modifiche dei dispositivi adottate vengono applicate solo con «Stato target completo». Fino ad allora si applica l'azione finestra aperta.",
               "window_action": "Cosa fare quando si apre una finestra: Spegnere completamente o impostare una temperatura specifica (es. antigelo).",
               "window_temperature": "Temperatura target quando è selezionata l'azione 'Imposta temperatura'.",
               "window_restore_scope": "Cosa viene ripristinato alla chiusura della finestra: l'intero stato target o solo l'impostazione modificata dall'Azione finestra aperta.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Disattivato – Scarta le modifiche",
-        "all": "Tutte – Conserva le modifiche fino alla chiusura delle finestre",
+        "off": "Disattivato – Scarta le modifiche dei dispositivi",
+        "all": "Tutte – Conserva le modifiche dei dispositivi fino alla chiusura delle finestre",
         "master_only": "Solo principale – Conserva solo le modifiche del dispositivo principale"
       }
     },

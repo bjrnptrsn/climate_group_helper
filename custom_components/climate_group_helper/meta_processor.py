@@ -404,8 +404,10 @@ class SlotMetaProcessor:
         bypass_has_content = bool(bypass_climate or self.validate_values(bypass_meta))
 
         meta_candidates = {**main_meta, **bypass_meta}
-
-        slot_message = meta_candidates.pop("message", None)
+        meta_candidates.pop("message", None)
+        slot_message = (
+            bypass_meta.get("message") if bypass_has_content else None
+        ) or main_meta.get("message")
         prev_slot_title = self._group.run_state.active_slot_title
         self._group.run_state = replace(self._group.run_state, active_slot_title=slot_message)
 
@@ -654,7 +656,7 @@ class SlotMetaProcessor:
             # slider UI. The registry claim is what makes the release reset the
             # offset; a manual slider move clears the override, so the takeover
             # check withdraws the claim and the release becomes a no-op.
-            await self._group.offset_set_callback(value)
+            self._group.offset_set_callback(value)
         else:
             self._group.run_state = replace(self._group.run_state, group_offset=value)
 
@@ -702,7 +704,7 @@ class SlotMetaProcessor:
             self._group.entity_id,
         )
         if self._group.offset_set_callback:
-            await self._group.offset_set_callback(0.0)
+            self._group.offset_set_callback(0.0)
         else:
             self._group.run_state = replace(self._group.run_state, group_offset=0.0)
         await async_push_group_offset(self._group)

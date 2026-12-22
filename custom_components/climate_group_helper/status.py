@@ -5,7 +5,14 @@ from __future__ import annotations
 from dataclasses import fields
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.climate import (
+from homeassistant.components.climate import HVACMode
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    ATTR_TEMPERATURE,
+)
+from homeassistant.util import dt as dt_util
+
+from .climate_keys import (
     ATTR_FAN_MODE,
     ATTR_HUMIDITY,
     ATTR_HVAC_MODE,
@@ -14,14 +21,7 @@ from homeassistant.components.climate import (
     ATTR_SWING_MODE,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
-    HVACMode,
 )
-from homeassistant.const import (
-    ATTR_ENTITY_ID,
-    ATTR_TEMPERATURE,
-)
-from homeassistant.util import dt as dt_util
-
 from .const import (
     ATTR_ACTIVE_MEMBER_COUNT,
     ATTR_ACTIVE_SCHEDULE_BYPASS_ENTITY,
@@ -358,9 +358,9 @@ def build_extra_state_attributes(group: ClimateGroupHelper) -> dict[str, Any]:
         key for key, value in group.sync_mode_handler.filter_state.to_dict().items() if value
     ]
 
-    # Schedule entities. The `*_overridden` flags are display only (the restore
-    # never reads them) and derived, not remembered: active ≠ configured holds
-    # after a restore, an explicit switch back and an options change alike.
+    # Schedule entities. The `*_overridden` flags are derived, not remembered:
+    # active ≠ configured holds after a restore, an explicit switch back and an
+    # options change alike. The restore reads them as "set via service".
     if schedule_entity := group.schedule_handler.schedule_entity_id:
         attrs[ATTR_ACTIVE_SCHEDULE_ENTITY] = schedule_entity
         if schedule_entity != cfg.get(CONF_SCHEDULE_ENTITY):
@@ -370,7 +370,9 @@ def build_extra_state_attributes(group: ClimateGroupHelper) -> dict[str, Any]:
         # Gated on the entity: the startup slot read also runs without one.
         if run_state.active_schedule_layer is not None:
             attrs[ATTR_ACTIVE_SCHEDULE_LAYER] = run_state.active_schedule_layer
-    if group.schedule_handler.fallback_payload:
+    # Only a value set via service, never the configured one: the restore reads
+    # presence as "set via service" (same rule as the hold duration below).
+    if group.schedule_handler.fallback_payload != group.schedule_handler.config_fallback_payload:
         attrs[ATTR_SCHEDULE_FALLBACK_PAYLOAD] = dict(group.schedule_handler.fallback_payload)
     if bypass_entity := group.schedule_bypass_handler.bypass_entity_id:
         attrs[ATTR_ACTIVE_SCHEDULE_BYPASS_ENTITY] = bypass_entity

@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Activa o desactiva el control de ventanas: pausa la calefacción o baja la temperatura cuando se abre una ventana monitorizada.",
-              "window_adopt_manual_changes": "Conserva los cambios hechos mientras las ventanas están abiertas. Al cerrar las ventanas solo se aplican con «Estado objetivo completo». Hasta entonces, se aplica la acción de ventana abierta.",
+              "window_adopt_manual_changes": "Conserva los cambios hechos directamente en un dispositivo mientras las ventanas están abiertas (los comandos enviados al grupo siempre actualizan el objetivo). Al cerrar las ventanas, los cambios adoptados de dispositivos solo se aplican con «Estado objetivo completo». Hasta entonces, se aplica la acción de ventana abierta.",
               "window_action": "Qué hacer al abrir una ventana: Apagar completamente o establecer una temperatura específica (ej. protección contra heladas).",
               "window_temperature": "Temperatura objetivo cuando se selecciona la acción 'Establecer temperatura'.",
               "window_restore_scope": "Qué se restaura al cerrar la ventana: todo el estado objetivo o solo el ajuste que cambió la Acción al abrir ventana.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Desactivado – Descartar cambios",
-        "all": "Todos – Conservar cambios hasta cerrar las ventanas",
+        "off": "Desactivado – Descartar cambios de dispositivos",
+        "all": "Todos – Conservar cambios de dispositivos hasta cerrar las ventanas",
         "master_only": "Solo principal – Conservar solo cambios del dispositivo principal"
       }
     },

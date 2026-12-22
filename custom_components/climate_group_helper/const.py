@@ -3,6 +3,18 @@
 from enum import StrEnum
 
 from homeassistant.components.climate import (
+    ClimateEntityFeature,
+    HVACMode,
+)
+from homeassistant.const import (
+    ATTR_TEMPERATURE,
+    CONF_ENTITIES,
+    CONF_NAME,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
+
+from .climate_keys import (
     ATTR_FAN_MODE,
     ATTR_FAN_MODES,
     ATTR_HUMIDITY,
@@ -23,15 +35,6 @@ from homeassistant.components.climate import (
     SERVICE_SET_SWING_HORIZONTAL_MODE,
     SERVICE_SET_SWING_MODE,
     SERVICE_SET_TEMPERATURE,
-    ClimateEntityFeature,
-    HVACMode,
-)
-from homeassistant.const import (
-    ATTR_TEMPERATURE,
-    CONF_ENTITIES,
-    CONF_NAME,
-    STATE_UNAVAILABLE,
-    STATE_UNKNOWN,
 )
 
 DEFAULT_NAME = "Climate Group"
@@ -451,6 +454,9 @@ MEMBER_LIST_KEYS: frozenset[str] = frozenset({
 ENTITY_SELECTOR_KEYS: frozenset[str] = frozenset({
     CONF_TEMP_SENSORS,
     CONF_HUMIDITY_SENSORS,
+    CONF_TEMP_UPDATE_TARGETS,
+    CONF_TEMP_INVERTED_OFFSET_TARGETS,
+    CONF_HUMIDITY_UPDATE_TARGETS,
     CONF_ROOM_SENSOR,
     CONF_ZONE_SENSOR,
     CONF_PRESENCE_SENSOR,

@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Slår på eller av fönsterstyrningen: pausar uppvärmningen eller sänker temperaturen när ett övervakat fönster öppnas.",
-              "window_adopt_manual_changes": "Behåll ändringar som görs medan fönstren är öppna. När fönstren stängs tillämpas de endast med ”Hela måltillståndet”. Tills dess gäller åtgärden vid öppet fönster.",
+              "window_adopt_manual_changes": "Behåll ändringar som görs direkt på en enhet medan fönstren är öppna (kommandon till gruppen uppdaterar alltid måltillståndet). När fönstren stängs tillämpas övertagna enhetsändringar endast med ”Hela måltillståndet”. Tills dess gäller åtgärden vid öppet fönster.",
               "window_action": "Vad som ska hända när ett fönster öppnas: Stäng av helt eller ställ in en specifik temperatur (t.ex. frostskydd).",
               "window_temperature": "Måltemperatur när 'Ställ in temperatur' är valt.",
               "window_restore_scope": "Vad som återställs när fönstret stängs: hela måltillståndet eller bara inställningen som Åtgärd vid öppet fönster ändrade.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Av – Förkasta ändringar",
-        "all": "Alla – Behåll ändringar tills fönstren stängs",
+        "off": "Av – Förkasta enhetsändringar",
+        "all": "Alla – Behåll enhetsändringar tills fönstren stängs",
         "master_only": "Endast huvud – Behåll endast ändringar på huvudenheten"
       }
     },

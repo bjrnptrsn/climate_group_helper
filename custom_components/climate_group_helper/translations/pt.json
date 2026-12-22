@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Ativa ou desativa o controlo de janelas: pausa o aquecimento ou baixa a temperatura quando uma janela monitorizada é aberta.",
-              "window_adopt_manual_changes": "Guarda as alterações feitas com as janelas abertas. Ao fechar as janelas, só são aplicadas com «Estado alvo completo». Até lá, aplica-se a ação ao abrir janela.",
+              "window_adopt_manual_changes": "Guarda as alterações feitas diretamente num dispositivo com as janelas abertas (os comandos enviados ao grupo atualizam sempre o estado alvo). Ao fechar as janelas, as alterações de dispositivo adotadas só são aplicadas com «Estado alvo completo». Até lá, aplica-se a ação ao abrir janela.",
               "window_action": "O que fazer ao abrir uma janela: Desligar completamente ou definir uma temperatura específica (ex: proteção contra gelo).",
               "window_temperature": "Temperatura alvo quando a ação 'Definir temperatura' é selecionada.",
               "window_restore_scope": "O que é restaurado ao fechar a janela: todo o estado alvo ou apenas a definição alterada pela Ação ao abrir janela.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Desativado – Descartar alterações",
-        "all": "Todas – Guardar alterações até fechar as janelas",
+        "off": "Desativado – Descartar alterações de dispositivos",
+        "all": "Todas – Guardar alterações de dispositivos até fechar as janelas",
         "master_only": "Apenas principal – Guardar apenas alterações do dispositivo principal"
       }
     },

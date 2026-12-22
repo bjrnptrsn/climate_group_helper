@@ -4,7 +4,11 @@ from __future__ import annotations
 from dataclasses import fields
 from typing import Any
 
-from homeassistant.components.climate import (
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_TEMPERATURE
+from homeassistant.core import HomeAssistant
+
+from .climate_keys import (
     ATTR_CURRENT_TEMPERATURE,
     ATTR_FAN_MODE,
     ATTR_HUMIDITY,
@@ -14,10 +18,6 @@ from homeassistant.components.climate import (
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
 )
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_TEMPERATURE
-from homeassistant.core import HomeAssistant
-
 from .const import DOMAIN
 from .state import is_available, oob_member_ids
 

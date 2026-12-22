@@ -246,7 +246,12 @@ class WindowControlHandler:
         activate() unconditionally aborts a running boost and re-sends OFF,
         restore() unconditionally cancels and pushes its restore payload — so the call
         is gated on the block state actually differing from the target.
+
+        A disabled window control keeps its sensors in the config but subscribes
+        to none of them: a block started here would never be released.
         """
+        if self._window_control_mode == WindowControlMode.DISABLED:
+            return
         result = self._window_control_logic()
         if result is None:
             return

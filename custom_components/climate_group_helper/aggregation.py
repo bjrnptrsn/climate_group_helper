@@ -20,17 +20,19 @@ K2  `change_state` / `_event_entity_id` are written BEFORE `resync()`.
     `SyncModeHandler.resync()` reads `self._group.change_state`. Moving the
     write later hands it the previous cycle's event.
 
-K3  `resync()` runs BEFORE the HVAC mode calculation.
-    `resync()` can update `shared_target_state`, and `_determine_hvac_mode()`
-    reads it (AUTO strategy). Reversing the two makes the group settle on a mode
-    computed from stale target state.
+K3  `resync()` runs BEFORE `self.states` collection and the HVAC mode calculation.
+    `resync()` can update `shared_target_state` (which `_determine_hvac_mode()`
+    reads in AUTO strategy) and `run_state.isolated_members` (via synchronous
+    `MEMBER_OFF` isolation/release, which `_get_valid_member_states()` excludes).
+    Reversing the two makes the group aggregate stale states or a stale target.
 
 K4  Cold Start runs AFTER the compute/apply blocks — it snapshots the group's
     applied attributes and seeds `shared_target_state` from them.
 
 Additionally, the one-time startup trigger sets `_startup_initialized` before
-the early return, and the event cleanup at the end mirrors the one in that early
-return — an event must not survive a completed cycle.
+the `not self.states` early return, and the event cleanup at the end mirrors
+`_mark_unavailable()` on the early returns — an event must not survive a
+completed cycle.
 """
 from __future__ import annotations
 
@@ -41,27 +43,6 @@ from functools import reduce
 from typing import TYPE_CHECKING, Any, Callable
 
 from homeassistant.components.climate import (
-    ATTR_CURRENT_HUMIDITY,
-    ATTR_CURRENT_TEMPERATURE,
-    ATTR_FAN_MODE,
-    ATTR_FAN_MODES,
-    ATTR_HUMIDITY,
-    ATTR_HVAC_ACTION,
-    ATTR_HVAC_MODES,
-    ATTR_MAX_HUMIDITY,
-    ATTR_MAX_TEMP,
-    ATTR_MIN_HUMIDITY,
-    ATTR_MIN_TEMP,
-    ATTR_PRESET_MODE,
-    ATTR_PRESET_MODES,
-    ATTR_SWING_HORIZONTAL_MODE,
-    ATTR_SWING_HORIZONTAL_MODES,
-    ATTR_SWING_MODE,
-    ATTR_SWING_MODES,
-    ATTR_TARGET_HUMIDITY_STEP,
-    ATTR_TARGET_TEMP_HIGH,
-    ATTR_TARGET_TEMP_LOW,
-    ATTR_TARGET_TEMP_STEP,
     DEFAULT_MAX_HUMIDITY,
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_HUMIDITY,
@@ -85,6 +66,29 @@ from homeassistant.core import Event, State, callback
 from homeassistant.helpers.event import async_call_later
 
 from . import temperature_attrs as temp_attrs
+from .climate_keys import (
+    ATTR_CURRENT_HUMIDITY,
+    ATTR_CURRENT_TEMPERATURE,
+    ATTR_FAN_MODE,
+    ATTR_FAN_MODES,
+    ATTR_HUMIDITY,
+    ATTR_HVAC_ACTION,
+    ATTR_HVAC_MODES,
+    ATTR_MAX_HUMIDITY,
+    ATTR_MAX_TEMP,
+    ATTR_MIN_HUMIDITY,
+    ATTR_MIN_TEMP,
+    ATTR_PRESET_MODE,
+    ATTR_PRESET_MODES,
+    ATTR_SWING_HORIZONTAL_MODE,
+    ATTR_SWING_HORIZONTAL_MODES,
+    ATTR_SWING_MODE,
+    ATTR_SWING_MODES,
+    ATTR_TARGET_HUMIDITY_STEP,
+    ATTR_TARGET_TEMP_HIGH,
+    ATTR_TARGET_TEMP_LOW,
+    ATTR_TARGET_TEMP_STEP,
+)
 from .const import (
     DEFAULT_SUPPORTED_FEATURES,
     FLOAT_TOLERANCE,
@@ -729,12 +733,30 @@ class Aggregator:
             # A preset already in the target is the user's choice — keep it.
             if target.preset_mode is not None:
                 initial_data.pop("preset_mode", None)
+            elif self._group.preset_manager.is_virtual(initial_data.get("preset_mode")):
+                # A group preset name never lives in target_state.preset_mode:
+                # the group definition shadows a native preset of the same name,
+                # so seed the native expectation instead.
+                initial_data["preset_mode"] = PRESET_NONE
             self._group.shared_target_state = target.update(**initial_data)
             _LOGGER.debug(
                 "[%s] Initialized Persistent Target State from current values: %s",
                 self._group.entity_id,
                 self._group.shared_target_state,
             )
+
+    def _mark_unavailable(self) -> None:
+        """Mark the group unavailable and clear per-cycle event state."""
+        self.states = []
+        self._group._attr_hvac_mode = None
+        self._group._attr_available = False
+        # Same cleanup as the regular path in async_update_group_state(): an
+        # event must not survive a completed update cycle, or the next
+        # event-less caller (boost, isolation, group offset, schedule, ...)
+        # re-enters and re-processes it.
+        self._group.change_state = None
+        self._group.event = None
+        self._group._event_entity_id = None
 
     @callback
     def async_update_group_state(self) -> None:
@@ -748,7 +770,6 @@ class Aggregator:
         - Update group attributes (min/max/step, supported features, hvac_modes).
         - Push calibration and temperature update targets if configured.
         """
-        self.states, all_members_ready = self._get_valid_member_states(self._group.climate_entity_ids)
         # Capability aggregation keeps isolated members: what a device *can* do
         # does not change while it is isolated. Without this, isolating the only
         # member that supports a mode/feature removes it from the group — and an
@@ -756,31 +777,12 @@ class Aggregator:
         self.capability_states, _ = self._get_valid_member_states(
             self._group.climate_entity_ids, skip_isolated=False
         )
-        # Before the `not self.states` early return: an all-offline run is a
-        # completed aggregation too, and its empty capability list is the answer.
+        # Before the early returns: an all-offline run is a completed
+        # aggregation too, and its empty capability list is the answer.
         self.aggregation_done = True
 
-        # One-time calibration force-sync once all members are ready. startup_time
-        # itself is armed in async_added_to_hass() (independent of readiness) — this
-        # flag only guards its once-semantics. The startup schedule slot lives in
-        # async_added_to_hass, after the blocking handlers are subscribed: it must
-        # not be applied from here, while a window/presence block is still arming.
-        if all_members_ready and not self._group._startup_initialized:
-            self._group._startup_initialized = True
-            if self._group.advanced_mode:
-                self._group.calibration_handler.update("temperature", force_sync=True)
-                self._group.calibration_handler.update("humidity", force_sync=True)
-            _LOGGER.debug("[%s] All members ready the first time.", self._group.entity_id)
-
-        if not self.states:
-            self._group._attr_hvac_mode = None
-            self._group._attr_available = False
-            # Same cleanup as the regular path below: an event must not survive a
-            # completed update cycle, or the next event-less caller (boost,
-            # isolation, group offset, schedule, ...) re-enters and re-processes it.
-            self._group.change_state = None
-            self._group.event = None
-            self._group._event_entity_id = None
+        if not self.capability_states:
+            self._mark_unavailable()
             return
 
         if self._group._master_entity_id:
@@ -823,9 +825,8 @@ class Aggregator:
             self._group._event_entity_id = event_entity_id
 
             # Check if the change state is from a member entity.
-            # resync() must stay ahead of the HVAC mode calculation below: it can
-            # update shared_target_state, which _determine_hvac_mode() reads
-            # (K3, see module docstring).
+            # resync() must stay ahead of self.states and the HVAC mode
+            # calculation below (K3, see module docstring).
             if self._group.change_state and self._group.change_state.entity_id in self._group.climate_entity_ids:
                 self._group.sync_mode_handler.resync()
 
@@ -834,6 +835,27 @@ class Aggregator:
                 # excludes covered members, so this is the sole, intentional driver.
                 if self._group.range_template_manager.is_covered_state(event.data.get("new_state")):
                     self._group._trigger_template_changeover()
+
+        # Collected after resync(): synchronous MEMBER_OFF isolation/release
+        # mutates isolated_members inside resync(), so this single pass sees
+        # the updated active member set.
+        self.states, all_members_ready = self._get_valid_member_states(self._group.climate_entity_ids)
+
+        # One-time calibration force-sync once all members are ready. startup_time
+        # itself is armed in async_added_to_hass() (independent of readiness) — this
+        # flag only guards its once-semantics. The startup schedule slot lives in
+        # async_added_to_hass, after the blocking handlers are subscribed: it must
+        # not be applied from here, while a window/presence block is still arming.
+        if all_members_ready and not self._group._startup_initialized:
+            self._group._startup_initialized = True
+            if self._group.advanced_mode:
+                self._group.calibration_handler.update("temperature", force_sync=True)
+                self._group.calibration_handler.update("humidity", force_sync=True)
+            _LOGGER.debug("[%s] All members ready the first time.", self._group.entity_id)
+
+        if not self.states:
+            self._mark_unavailable()
+            return
 
         # All available HVAC modes
         hvac_modes = self._reduce_attributes(list(find_state_attributes(self.capability_states, ATTR_HVAC_MODES)))

@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Enable or disable window control: pause heating or lower the temperature when a monitored window opens.",
-              "window_adopt_manual_changes": "Keep changes made while windows are open. Closing the windows applies them only with Full Target. Until then, the Window Open Action applies.",
+              "window_adopt_manual_changes": "Keep changes made directly on a device while windows are open (commands sent to the group always update the target). Closing the windows applies adopted device changes only with Full Target. Until then, the Window Open Action applies.",
               "window_action": "What to do when window opens: Turn Off completely or set a specific Temperature (e.g. frost protection).",
               "window_temperature": "Target temperature to set when 'Temperature' action is selected.",
               "window_restore_scope": "What closing the window restores: the whole target, or only the setting the Window Open Action changed.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Off – Discard changes",
-        "all": "All – Keep changes for when windows close",
+        "off": "Off – Discard device changes",
+        "all": "All – Keep device changes for when windows close",
         "master_only": "Master Only – Keep only changes on the master device"
       }
     },

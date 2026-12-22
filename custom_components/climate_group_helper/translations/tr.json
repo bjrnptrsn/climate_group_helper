@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Pencere kontrolünü açar veya kapatır: izlenen bir pencere açıldığında ısıtmayı duraklatır veya sıcaklığı düşürür.",
-              "window_adopt_manual_changes": "Pencereler açıkken yapılan değişiklikleri sakla. Pencereler kapanırken bunlar yalnızca \"Tüm Hedef Durum\" ile uygulanır. O zamana kadar Pencere Açık Eylemi geçerlidir.",
+              "window_adopt_manual_changes": "Pencereler açıkken doğrudan bir cihazda yapılan değişiklikleri sakla (gruba gönderilen komutlar hedef durumu her zaman günceller). Pencereler kapanırken kabul edilen cihaz değişiklikleri yalnızca \"Tüm Hedef Durum\" ile uygulanır. O zamana kadar Pencere Açık Eylemi geçerlidir.",
               "window_action": "Pencere açıldığında ne yapılacağı: tamamen kapat veya belirli bir sıcaklık ayarla (örn. donma koruması).",
               "window_temperature": "'Sıcaklık' eylemi seçildiğinde ayarlanacak hedef sıcaklık.",
               "window_restore_scope": "Pencere kapandığında neyin geri yükleneceği: tüm hedef durum veya yalnızca Pencere Açık Eylemi'nin değiştirdiği ayar.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Kapalı – Değişiklikleri at",
-        "all": "Tümü – Değişiklikleri pencereler kapanana kadar sakla",
+        "off": "Kapalı – Cihaz değişikliklerini at",
+        "all": "Tümü – Cihaz değişikliklerini pencereler kapanana kadar sakla",
         "master_only": "Yalnızca Ana Varlık – Yalnızca ana cihazdaki değişiklikleri sakla"
       }
     },

@@ -7,17 +7,19 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.climate import (
-    ATTR_HVAC_MODE,
-    ATTR_PRESET_MODE,
-    ATTR_PRESET_MODES,
-    ATTR_TARGET_TEMP_HIGH,
-    ATTR_TARGET_TEMP_LOW,
     PRESET_NONE,
     HVACMode,
 )
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.exceptions import ServiceValidationError
 
+from .climate_keys import (
+    ATTR_HVAC_MODE,
+    ATTR_PRESET_MODE,
+    ATTR_PRESET_MODES,
+    ATTR_TARGET_TEMP_HIGH,
+    ATTR_TARGET_TEMP_LOW,
+)
 from .const import PRESET_META_KEYS, SINGLE_SETPOINT_MODES, SyncMode
 from .meta_processor import SOURCE_PRESET
 from .payload import (
@@ -356,14 +358,21 @@ class PresetManager:
                 "[%s] Registered runtime group preset '%s'", self._group.entity_id, preset_name
             )
 
+        # A group preset name never lives in target_state.preset_mode: if the
+        # target held a native preset that a newly registered runtime preset
+        # now shadows, replace it with PRESET_NONE (group_presets is non-empty
+        # here, so PRESET_NONE is always offered).
+        if self.is_virtual(self._group.shared_target_state.preset_mode):
+            self._group.shared_target_state = self._group.shared_target_state.update(
+                preset_mode=PRESET_NONE
+            )
+
         # Re-sync the claims against the definitions as they stand now, before
         # the re-apply. The registry reads the active preset's current meta-keys,
         # so this one call covers every way this method can have changed them:
-        # the active preset removed, redefined with different keys, or with none
-        # at all. It cannot be left to `_resolve_group_preset()` — that sits
-        # behind the blocking filter, so during a window or switch block the
-        # re-apply below never reaches it and a removed definition's suspensions
-        # would outlive it until the user picked a preset by hand again.
+        # the active preset removed (when `_async_reapply_if_active()` below does
+        # not run at all), a surviving config preset of the same name taking over,
+        # or redefined with different/no meta-keys.
         if active_before is not None and active_before in set(to_remove) | set(to_write):
             self.sync_meta_claims()
 
@@ -375,9 +384,10 @@ class PresetManager:
         """Re-apply the active preset if this call changed its own definition.
 
         Routed through `async_set_preset_mode()` rather than writing
-        `target_state`: the blocking filter must still get its say, and carrying
-        the name along stops the exit rule from deselecting the preset being
-        refreshed.
+        `target_state` directly: carrying the name along stops the exit rule
+        from deselecting the preset being refreshed, and routes through
+        `ClimateStateManager.update()` (block hooks, state publish) and
+        `ClimateCallHandler` (which holds back member calls while blocked).
         """
         if (
             active_before is not None
@@ -494,7 +504,14 @@ class PresetManager:
         aggregator = self._group.aggregator
         for entity_id in self._group.climate_entity_ids:
             state = available_state(aggregator.read_member_state(entity_id))
-            if state is not None and self.is_device_preset(state.attributes.get(ATTR_PRESET_MODE)):
+            # Physical member states only ever report device presets — never
+            # group presets — so any active preset other than `none` counts,
+            # even when a group preset shares its name.
+            if (
+                state is not None
+                and (preset := state.attributes.get(ATTR_PRESET_MODE))
+                and preset != PRESET_NONE
+            ):
                 return True
         return False
 
@@ -525,7 +542,7 @@ class PresetManager:
         """Resolve a payload containing preset_mode into concrete climate attributes.
 
         Merges only — activation is owned by `BaseStateManager._resolve_group_preset()`,
-        which sits behind the blocking filter. Callers must not read activation
+        which sits behind `_filter_update()`. Callers must not read activation
         from here.
         """
         if payload is SYNC_TARGET or not payload:

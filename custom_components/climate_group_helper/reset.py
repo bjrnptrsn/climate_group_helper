@@ -16,7 +16,7 @@ from .const import (
     ATTR_RESET_PRESETS,
     ATTR_RESET_SCHEDULE,
 )
-from .number import async_push_group_offset, async_reset_group_offset
+from .number import async_push_group_offset, reset_group_offset
 
 if TYPE_CHECKING:
     from .climate import ClimateGroupHelper
@@ -70,14 +70,16 @@ async def async_reset_group(
     # that already reconciled the members turns them into no-ops).
     # Bypass reset is the exception: switching away from an active bypass entity
     # is itself a transition and is processed as such inside
-    # update_bypass_entity(), regardless of apply=False.
+    # update_bypass_entity(), regardless of apply=False. That bypass end re-reads
+    # the main layer, so the bypass step runs last, after the schedule and
+    # fallback it falls back onto are already reset.
     steps: list[tuple[str, bool, Callable[[], Awaitable[None] | None]]] = [
         (ATTR_RESET_BOOST, reset_boost, lambda: group.boost_override_manager.abort(push=False)),
         (ATTR_RESET_PRESETS, reset_presets, lambda: group.preset_manager.async_update_runtime_presets(None)),
-        (ATTR_RESET_OFFSET, reset_offset, lambda: async_reset_group_offset(group)),
+        (ATTR_RESET_OFFSET, reset_offset, lambda: reset_group_offset(group)),
         (ATTR_RESET_SCHEDULE, reset_schedule, lambda: _reset_schedule(group)),
-        (ATTR_RESET_BYPASS, reset_bypass, lambda: group.schedule_bypass_handler.update_bypass_entity(None, apply=False)),
         (ATTR_RESET_FALLBACK, reset_fallback, lambda: group.schedule_handler.update_fallback_payload(None, apply=False)),
+        (ATTR_RESET_BYPASS, reset_bypass, lambda: group.schedule_bypass_handler.update_bypass_entity(None, apply=False)),
     ]
 
     # Read before the abort clears it: only a boost that actually ran leaves

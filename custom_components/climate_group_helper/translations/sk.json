@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Zapne alebo vypne ovládanie okien: pozastaví vykurovanie alebo zníži teplotu, akonáhle sa otvorí sledované okno.",
-              "window_adopt_manual_changes": "Zmeny vykonané pri otvorených oknách si zapamätať. Pri zatvorení okien sa použijú iba s možnosťou „Celý cieľový stav“. Dovtedy platí akcia pri otvorení okna.",
+              "window_adopt_manual_changes": "Zapamätať si zmeny vykonané priamo na zariadení pri otvorených oknách (príkazy skupine vždy aktualizujú cieľový stav). Pri zatvorení okien sa prevzaté zmeny zo zariadení použijú iba s možnosťou „Celý cieľový stav“. Dovtedy platí akcia pri otvorení okna.",
               "window_action": "Čo urobiť pri otvorení okna: Úplne vypnúť alebo nastaviť konkrétnu teplotu (napr. ochrana pred mrazom).",
               "window_temperature": "Cieľová teplota pri výbere akcie 'Nastaviť teplotu'.",
               "window_restore_scope": "Čo sa obnoví pri zatvorení okna: celý cieľový stav, alebo iba nastavenie, ktoré zmenila Akcia pri otvorení okna.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Vypnuté – Zahodiť zmeny",
-        "all": "Všetky – Uchovať zmeny do zatvorenia okien",
+        "off": "Vypnuté – Zahodiť zmeny na zariadení",
+        "all": "Všetky – Uchovať zmeny na zariadení do zatvorenia okien",
         "master_only": "Iba hlavné – Uchovať iba zmeny na hlavnom zariadení"
       }
     },

@@ -108,12 +108,12 @@ def async_register_services(group: ClimateGroupHelper) -> None:
     if group.advanced_mode:
         group.platform.async_register_entity_service(
             SERVICE_SET_SCHEDULE_ENTITY,
-            {vol.Optional(ATTR_SCHEDULE_ENTITY): vol.Any(cv.entity_id, None)},
+            {vol.Optional(ATTR_SCHEDULE_ENTITY): vol.Any(cv.entity_id, "", None)},
             "async_service_set_schedule_entity",
         )
         group.platform.async_register_entity_service(
             SERVICE_SET_SCHEDULE_BYPASS_ENTITY,
-            {vol.Optional(ATTR_SCHEDULE_BYPASS_ENTITY): vol.Any(cv.entity_id, None)},
+            {vol.Optional(ATTR_SCHEDULE_BYPASS_ENTITY): vol.Any(cv.entity_id, "", None)},
             "async_service_set_schedule_bypass_entity",
         )
         group.platform.async_register_entity_service(

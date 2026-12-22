@@ -9,6 +9,13 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Self
 
 from homeassistant.components.climate import (
+    PRESET_NONE,
+    HVACMode,
+)
+from homeassistant.const import ATTR_TEMPERATURE
+from homeassistant.core import Event, State
+
+from .climate_keys import (
     ATTR_HVAC_MODE,
     ATTR_HVAC_MODES,
     ATTR_MAX_TEMP,
@@ -16,12 +23,7 @@ from homeassistant.components.climate import (
     ATTR_PRESET_MODE,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
-    ATTR_TEMPERATURE,
-    PRESET_NONE,
-    HVACMode,
 )
-from homeassistant.core import Event, State
-
 from .const import (
     CONF_FEATURE_STRATEGY,
     CONF_IGNORE_OFF_MEMBERS_SYNC,
@@ -34,6 +36,7 @@ from .const import (
     FeatureStrategy,
 )
 from .meta_processor import SOURCE_PRESET
+from .number import reset_group_offset
 
 if TYPE_CHECKING:
     from .climate import ClimateGroupHelper
@@ -472,9 +475,9 @@ class BaseStateManager:
     
     Hooks (override in derived classes):
     - `_filter_update()`: Block or allow an update (return bool)
-    
+    - `_before_apply()`: Act on an accepted update before it is applied
+
     Helpers (shared logic, used by hooks):
-    - `_is_blocked()`: Check if an active block holds the update back
     - `_check_partial_sync()`: Check Last Man Standing logic
     
     Derived classes should override SOURCE to set their identity.
@@ -499,10 +502,9 @@ class BaseStateManager:
         """Merge a virtual group preset's payload and track activation/exit on run_state.
 
         This is the sole owner of `run_state.active_virtual_preset`. It sits
-        behind `_filter_update()` on purpose: a preset that never reaches
-        `target_state` (blocked window/switch, partial sync) must not be
-        reported as active either — the name and the setpoints have to stay in
-        step.
+        behind `_filter_update()` on purpose: a rejected update (a blocked
+        device adoption, partial sync, or an isolated entity) must not mark a
+        preset active either — the name and the setpoints have to stay in step.
 
         Display and execution are separate: the virtual name lives only in
         `run_state.active_virtual_preset`; `target_state.preset_mode` carries the
@@ -551,9 +553,10 @@ class BaseStateManager:
 
         Template Method workflow:
         1. Filter via `_filter_update()` (hook)
-        2. Resolve virtual group presets (`_resolve_group_preset()`)
-        3. Add metadata (source, entity_id, timestamp)
-        4. Update the central shared_target_state
+        2. Act on the accepted update before it is applied via `_before_apply()` (hook)
+        3. Resolve virtual group presets (`_resolve_group_preset()`)
+        4. Add metadata (source, entity_id, timestamp)
+        5. Update the central shared_target_state
         """
         # HA may pass entity_id as a list (e.g. from async_set_temperature kwargs) — normalize to str
         if isinstance(entity_id, list):
@@ -562,6 +565,7 @@ class BaseStateManager:
         if not self._filter_update(entity_id, kwargs):
             return False
 
+        self._before_apply(kwargs)
         kwargs = self._resolve_group_preset(kwargs)
         self._apply_preset_rules(kwargs)
 
@@ -633,27 +637,12 @@ class BaseStateManager:
         """
         return True
 
-    def _is_blocked(self, entity_id: str | None) -> bool:
-        """Return True if an active block holds this update back.
+    def _before_apply(self, kwargs: dict[str, Any]) -> None:
+        """Hook — runs once the filter accepted the update. No-op by default.
 
-        Adopt Manual Changes is a Window Control option: it can only let an
-        update through while the window is the sole block.
+        Sees the raw `kwargs`, before a group preset is resolved into them and
+        before the target is written.
         """
-        sources = self._group.run_state.blocking_sources
-        if not sources:
-            return False
-        if sources != {"window"}:
-            _LOGGER.debug("[%s] TargetState update blocked by %s (source=%s)", self._group.entity_id, sorted(sources), self.SOURCE)
-            return True
-        adopt = self._group._window_adopt_manual_changes
-        if adopt == AdoptManualChanges.ALL:
-            _LOGGER.debug("[%s] Window open, adopting change (Passive Tracking, source=%s)", self._group.entity_id, self.SOURCE)
-            return False
-        if adopt == AdoptManualChanges.MASTER_ONLY and entity_id == self._group._master_entity_id:
-            _LOGGER.debug("[%s] Window open, adopting master change (Passive Tracking, source=%s)", self._group.entity_id, self.SOURCE)
-            return False
-        _LOGGER.debug("[%s] TargetState update from %s blocked by open window (source=%s)", self._group.entity_id, entity_id, self.SOURCE)
-        return True
 
     def _check_partial_sync(self, entity_id: str | None, kwargs: dict[str, Any]) -> bool:
         """Check Partial Sync / Last Man Standing logic.
@@ -675,7 +664,12 @@ class BaseStateManager:
 
 
 class ClimateStateManager(BaseStateManager):
-    """State Manager for ClimateGroupHelper operations."""
+    """State Manager for ClimateGroupHelper operations.
+
+    Direct group commands always update `shared_target_state`, even while a
+    blocking source is active — blocks hold back member actuation, not the
+    group's intended target.
+    """
 
     SOURCE = "group"
     ENDS_DEVICE_PRESET = True
@@ -684,16 +678,49 @@ class ClimateStateManager(BaseStateManager):
         """Initialize the climate state manager."""
         super().__init__(group)
 
-    def _filter_update(self, entity_id: str | None, kwargs: dict[str, Any]) -> bool:
-        """Filter user updates based on blocking mode."""
+    def _filter_update(self, entity_id: str | None, kwargs: dict[str, Any]) -> bool:  # noqa: ARG002
+        """Filter user updates (isolated entity guard only; blocks never reject group commands)."""
         if entity_id and entity_id in self._group.run_state.isolated_members:
             _LOGGER.debug("[%s] TargetState update blocked: %s is isolated", self._group.entity_id, entity_id)
             return False
+        return True
 
-        if self._group.run_state.blocked and kwargs.get(ATTR_HVAC_MODE) == HVACMode.OFF:
-            _LOGGER.debug("[%s] Blocked by %s, allowing adopt off command", self._group.entity_id, sorted(self._group.run_state.blocking_sources))
-            return True
-        return not self._is_blocked(entity_id)
+    def _before_apply(self, kwargs: dict[str, Any]) -> None:
+        """A direct temperature replaces the user's offset intent — reset it.
+
+        Runs before the group preset is resolved, so a preset's temperature
+        keeps the offset, and before the target write, so the presence hooks it
+        triggers already see 0.0.
+        """
+        if TEMP_TARGET_ATTRS & set(kwargs) and ATTR_PRESET_MODE not in kwargs:
+            reset_group_offset(self._group)
+
+    def update(self, entity_id: str | None = None, **kwargs: Any) -> bool:
+        """Update target_state and notify the blocks a group command may concern.
+
+        The hooks run after every accepted update and check their own source: a
+        preset's meta-key can start a block during the update itself, so
+        `blocked` before the update is not enough.
+        """
+        was_off = self.target_state.hvac_mode == HVACMode.OFF
+        was_blocked = self._group.run_state.blocked
+        if not super().update(entity_id, **kwargs):
+            return False
+        self._group.window_override_manager.on_group_target_changed()
+        if was_off and self.target_state.hvac_mode not in (None, HVACMode.OFF):
+            self._group.presence_override_manager.on_group_switched_on()
+        if (
+            was_blocked
+            or self._group.run_state.blocked
+            or (SETPOINT_ATTRS | {ATTR_PRESET_MODE}) & set(kwargs)
+        ):
+            # A command held back by a block, a setpoint the members already run or
+            # none takes (humidity without a humidistat), or a preset (group state,
+            # no member echoes a group preset) produces no member echo, and the
+            # entity does not poll — publish so the card and restart restore stay
+            # current.
+            self._group.async_defer_or_update_ha_state()
+        return True
 
 
 class SyncModeStateManager(BaseStateManager):
@@ -704,6 +731,29 @@ class SyncModeStateManager(BaseStateManager):
     def __init__(self, group: ClimateGroupHelper) -> None:
         """Initialize the sync mode state manager."""
         super().__init__(group)
+
+    def _is_blocked(self, entity_id: str | None) -> bool:
+        """Return True if an active block holds a member-originated update back.
+
+        Adopt Manual Changes is a Window Control option for direct device
+        changes: it can only let an update through while the window is the sole
+        block.
+        """
+        sources = self._group.run_state.blocking_sources
+        if not sources:
+            return False
+        if sources != {"window"}:
+            _LOGGER.debug("[%s] TargetState update blocked by %s (source=%s)", self._group.entity_id, sorted(sources), self.SOURCE)
+            return True
+        adopt = self._group._window_adopt_manual_changes
+        if adopt == AdoptManualChanges.ALL:
+            _LOGGER.debug("[%s] Window open, adopting change (Passive Tracking, source=%s)", self._group.entity_id, self.SOURCE)
+            return False
+        if adopt == AdoptManualChanges.MASTER_ONLY and entity_id == self._group._master_entity_id:
+            _LOGGER.debug("[%s] Window open, adopting master change (Passive Tracking, source=%s)", self._group.entity_id, self.SOURCE)
+            return False
+        _LOGGER.debug("[%s] TargetState update from %s blocked by open window (source=%s)", self._group.entity_id, entity_id, self.SOURCE)
+        return True
 
     def _filter_update(self, entity_id: str | None, kwargs: dict[str, Any]) -> bool:
         """Apply sync-mode specific filters."""

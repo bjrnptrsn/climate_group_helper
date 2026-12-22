@@ -7,17 +7,17 @@ from datetime import timedelta
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.climate import (
-    ATTR_HVAC_MODE,
-    ATTR_HVAC_MODES,
-    ATTR_PRESET_MODE,
-    HVACMode,
-)
+from homeassistant.components.climate import HVACMode
 from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.core import State, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
+from .climate_keys import (
+    ATTR_HVAC_MODE,
+    ATTR_HVAC_MODES,
+    ATTR_PRESET_MODE,
+)
 from .const import (
     CONF_PRESENCE_ACTION,
     CONF_PRESENCE_AWAY_OFFSET,
@@ -462,6 +462,16 @@ class WindowOverrideManager(BaseOverrideManager):
         if ATTR_HVAC_MODE not in self._active_data():
             self._full_restore_due = True
 
+    def on_group_target_changed(self) -> None:
+        """Ask the close for the full target after a direct group command under the window.
+
+        Unconditional across window actions: a temperature, preset or mode
+        commanded on the group while the window is open must reach every member
+        when the window closes, even under restore scope `action`.
+        """
+        if "window" in self._group.run_state.blocking_sources:
+            self._full_restore_due = True
+
     def _restore_payload(self) -> dict[str, Any] | SyncTarget:
         """Return what a closing window sends: the target, or only what the action changed."""
         if self._restore_scope == WindowRestoreScope.FULL or self._full_restore_due:
@@ -591,13 +601,14 @@ class PresenceOverrideManager(BaseOverrideManager):
         park = manager.park_setpoint(state)
         return temperature <= park or setpoint_reaches(state.attributes, temperature, park)
 
-    def _active_data(self) -> dict[str, Any] | None:
+    def _active_data(self, hvac_mode: str | None = None) -> dict[str, Any] | None:
         """Compute the away payload against the current target_state at call time.
 
         AWAY_OFFSET and AWAY_TEMPERATURE_LIMIT are intentionally computed here (not
         at activate time) so that a target temperature written during absence
         reaches the members — `on_target_temperature_changed()` re-enforces the
-        block after each write.
+        block after each write. `hvac_mode` carries the new mode when a group
+        that was off is switched on under the block.
 
         Returns `None` when the configured action cannot produce a payload — an
         offset without a base temperature, or a missing temperature/preset value.
@@ -615,19 +626,21 @@ class PresenceOverrideManager(BaseOverrideManager):
         if self._action == PresenceAction.AWAY_TEMPERATURE and self._away_temperature is not None:
             return {"temperature": self._away_temperature}
         if self._action == PresenceAction.AWAY_TEMPERATURE_LIMIT and self._away_temperature is not None:
-            return {"temperature": self._limited_away_temperature()}
+            return {"temperature": self._limited_away_temperature(hvac_mode)}
         if self._action == PresenceAction.AWAY_PRESET and self._away_preset:
             return {"preset_mode": self._away_preset}
         return None
 
-    def _limited_away_temperature(self) -> float:
+    def _limited_away_temperature(self, hvac_mode: str | None = None) -> float:
         """The away temperature, used only where it saves energy against the target.
 
         Heating takes the lower of target and away temperature, cooling the
         higher. Any other mode, or a target without a temperature, gets the away
         temperature as it is. The direction is the members' last active mode,
-        not the target's: no mode change reaches the members under the block,
-        not even a schedule `off`, so they keep running in the mode they had.
+        not the target's: a mode change in the target normally does not reach
+        the members under the block, so they keep running in the mode they had.
+        The exception is a group switched on from off under presence, which
+        passes the new mode as `hvac_mode`.
         The target carries the group offset itself — the block suspends it in
         the call pipeline.
         """
@@ -636,7 +649,7 @@ class PresenceOverrideManager(BaseOverrideManager):
         if base is None:
             return away
         target = round(base + self._group.run_state.group_offset, 1)
-        mode = self._group.run_state.last_active_hvac_mode
+        mode = hvac_mode or self._group.run_state.last_active_hvac_mode
         if mode == HVACMode.HEAT:
             return min(target, away)
         if mode == HVACMode.COOL:
@@ -682,6 +695,27 @@ class PresenceOverrideManager(BaseOverrideManager):
         self._group.hass.async_create_background_task(
             self._push_away_payload(), name="climate_group_presence_away_push"
         )
+
+    def on_group_switched_on(self) -> None:
+        """Switch members on with the away payload after a group turn-on under presence."""
+        if "presence" not in self._group.run_state.blocking_sources:
+            return
+        self._group.hass.async_create_background_task(
+            self._push_switch_on(), name="climate_group_presence_switch_on"
+        )
+
+    async def _push_switch_on(self) -> None:
+        # The task may land after presence ended, a higher block took over, or
+        # the group was turned off again.
+        if self._group.run_state.blocking_sources != {"presence"}:
+            return
+        hvac_mode = self._group.shared_target_state.hvac_mode
+        if hvac_mode in (None, HVACMode.OFF) or self.away_payload_switches_members_off:
+            return
+        if (payload := self._active_data(hvac_mode)) is not None:
+            # Drop any queued enforce call carrying an older away payload.
+            await self.call_handler.async_cancel_all()
+            await self.call_handler.call_switch_on(hvac_mode, payload)
 
     async def _push_away_payload(self) -> None:
         # The hook's task may land after a restore already ended the block.

@@ -7,15 +7,9 @@ import time
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from statistics import mean, median
-from typing import Any, AsyncIterator, Awaitable, Callable
+from typing import Any, AsyncIterator, Callable
 
 from homeassistant.components.climate import (
-    ATTR_FAN_MODE,
-    ATTR_HUMIDITY,
-    ATTR_HVAC_MODE,
-    ATTR_PRESET_MODE,
-    ATTR_SWING_HORIZONTAL_MODE,
-    ATTR_SWING_MODE,
     DEFAULT_MAX_HUMIDITY,
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_HUMIDITY,
@@ -36,6 +30,7 @@ from homeassistant.core import (
     State,
     callback,
 )
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -46,6 +41,14 @@ from homeassistant.helpers.start import async_at_start
 from . import temperature_attrs as temp_attrs
 from .aggregation import Aggregator
 from .calibration import CalibrationHandler
+from .climate_keys import (
+    ATTR_FAN_MODE,
+    ATTR_HUMIDITY,
+    ATTR_HVAC_MODE,
+    ATTR_PRESET_MODE,
+    ATTR_SWING_HORIZONTAL_MODE,
+    ATTR_SWING_MODE,
+)
 from .const import (
     CONF_ADVANCED_MODE,
     CONF_DEBOUNCE_DELAY,
@@ -242,10 +245,10 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         # HVAC mode strategy
         self._hvac_mode_strategy = config.get(CONF_HVAC_MODE_STRATEGY, HvacModeStrategy.NORMAL)
         self._feature_strategy = config.get(CONF_FEATURE_STRATEGY, FeatureStrategy.INTERSECTION)
-        self.debounce_delay = config.get(CONF_DEBOUNCE_DELAY, DEFAULT_DEBOUNCE_DELAY)
-        self.retry_attempts = int(config.get(CONF_RETRY_ATTEMPTS, 0))
-        self.retry_delay = config.get(CONF_RETRY_DELAY, 2.5)
-        self.member_command_delay = config.get(CONF_MEMBER_COMMAND_DELAY, 0.0)
+        self.debounce_delay = _get_adv(CONF_DEBOUNCE_DELAY, DEFAULT_DEBOUNCE_DELAY)
+        self.retry_attempts = int(_get_adv(CONF_RETRY_ATTEMPTS, 0))
+        self.retry_delay = _get_adv(CONF_RETRY_DELAY, 2.5)
+        self.member_command_delay = _get_adv(CONF_MEMBER_COMMAND_DELAY, 0.0)
         # Shared across ClimateCallHandler-family instances and CalibrationHandler:
         # a calibration number and its climate member sit on the same physical
         # device (matched via device_id, see calibration.py), so both paths must
@@ -257,11 +260,11 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         self.humidity_sensor_entity_ids = _get_adv(CONF_HUMIDITY_SENSORS, [])
         self.humidity_update_target_entity_ids = _get_adv(CONF_HUMIDITY_UPDATE_TARGETS, [])
         self._expose_member_entities: bool = _get_adv(CONF_EXPOSE_MEMBER_ENTITIES, False)
-        self.min_temp_off = config.get(CONF_MIN_TEMP_OFF, False)
-        self._window_adopt_manual_changes = config.get(CONF_WINDOW_ADOPT_MANUAL_CHANGES, AdoptManualChanges.OFF)
-        self._temp_offset_map: dict[str, float] = config.get(CONF_MEMBER_TEMP_OFFSETS, {})
-        self._member_offset_correction: bool = config.get(CONF_MEMBER_OFFSET_CORRECTION, True)
-        self._ignore_off_members_temperature: bool = config.get(CONF_IGNORE_OFF_MEMBERS_TEMPERATURE, False)
+        self.min_temp_off = _get_adv(CONF_MIN_TEMP_OFF, False)
+        self._window_adopt_manual_changes = _get_adv(CONF_WINDOW_ADOPT_MANUAL_CHANGES, AdoptManualChanges.OFF)
+        self._temp_offset_map: dict[str, float] = _get_adv(CONF_MEMBER_TEMP_OFFSETS, {})
+        self._member_offset_correction: bool = _get_adv(CONF_MEMBER_OFFSET_CORRECTION, True)
+        self._ignore_off_members_temperature: bool = _get_adv(CONF_IGNORE_OFF_MEMBERS_TEMPERATURE, False)
         self._member_temp_avg = None
 
         # Range Template (Member Template Pattern)
@@ -293,7 +296,7 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         self.current_master_state = CurrentState()
         self.run_state = RunState()
         self._startup_initialized = False
-        self._grace_period = float(config.get(CONF_GRACE_PERIOD, DEFAULT_GRACE_PERIOD))
+        self._grace_period = float(_get_adv(CONF_GRACE_PERIOD, DEFAULT_GRACE_PERIOD))
 
         # State managers
         self.climate_state_manager = ClimateStateManager(self)
@@ -305,7 +308,7 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         # Call handlers
         self.climate_call_handler = ClimateCallHandler(self)
         self.offset_entity_id: str | None = None
-        self.offset_set_callback: Callable[[float], Awaitable[None]] | None = None
+        self.offset_set_callback: Callable[[float], None] | None = None
         # Registered by ControlSwitch so external block changes (e.g. schedule
         # meta-key turn_off) are written to the switch entity's HA state.
         self.switch_state_callback: Callable[[], None] | None = None
@@ -363,7 +366,7 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         self.switch_override_manager = SwitchOverrideManager(self)
         self.sync_mode_handler = SyncModeHandler(self)
         self.preset_manager = PresetManager(self)
-        self.preset_manager.update_config(self.config.get(CONF_GROUP_PRESETS))
+        self.preset_manager.update_config(_get_adv(CONF_GROUP_PRESETS))
         self.window_control_handler = WindowControlHandler(self)
         self.window_override_manager = WindowOverrideManager(self)
 
@@ -588,32 +591,52 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         """Aggregate and write once HA starts (must be a callback: runs in the loop)."""
         self.async_defer_or_update_ha_state()
 
+    def _require_advanced_mode(self) -> None:
+        """Reject an Advanced Mode service aimed at a Simple Mode group.
+
+        Home Assistant registers an entity service once per platform and resolves
+        its targets among every entity of it, so one group in Advanced Mode makes
+        the service reachable for all groups. A Simple Mode group never set up the
+        handlers these services drive, nor tears them down on unload.
+        """
+        if not self.advanced_mode:
+            raise ServiceValidationError(
+                f"{self.entity_id}: this service is only available for groups in Advanced Mode."
+            )
+
     async def async_service_set_schedule_entity(self, schedule_entity: str | None = None) -> None:
         """Handle set_schedule_entity service."""
+        self._require_advanced_mode()
         await self.schedule_handler.update_schedule_entity(schedule_entity)
 
     async def async_service_set_schedule_bypass_entity(self, schedule_bypass_entity: str | None = None) -> None:
         """Handle set_schedule_bypass_entity service."""
+        self._require_advanced_mode()
         await self.schedule_bypass_handler.update_bypass_entity(schedule_bypass_entity)
 
     async def async_service_set_schedule_fallback_payload(self, fallback_payload: Any = None) -> None:
         """Handle set_schedule_fallback_payload service."""
+        self._require_advanced_mode()
         await self.schedule_handler.update_fallback_payload(fallback_payload)
 
     async def async_service_set_schedule_hold_duration(self, duration: int | None = None) -> None:
         """Handle set_schedule_hold_duration service."""
+        self._require_advanced_mode()
         await self.schedule_hold_manager.update_duration(duration)
 
     async def async_service_set_group_preset(self, payload: Any = None) -> None:
         """Handle set_group_preset service."""
+        self._require_advanced_mode()
         await self.preset_manager.async_update_runtime_presets(payload)
 
     async def async_service_boost(self, **options: Any) -> None:
         """Handle boost service call."""
+        self._require_advanced_mode()
         await async_boost(self, **options)
 
     async def async_service_reset(self, **options: bool) -> None:
         """Handle reset service call."""
+        self._require_advanced_mode()
         await async_reset_group(self, **options)
 
     async def async_service_apply_config(self, **options: Any) -> None:
@@ -763,8 +786,6 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Forward the set_preset_mode to all climate in the climate group."""
         self.climate_state_manager.update(preset_mode=preset_mode)
-        # The displayed preset is group state, not a member echo.
-        self.async_defer_or_update_ha_state()
         await self.climate_call_handler.call_debounced(data={ATTR_PRESET_MODE: preset_mode})
 
     async def async_set_swing_mode(self, swing_mode: str) -> None:

@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Active ou désactive le contrôle des fenêtres : met le chauffage en pause ou abaisse la température lorsqu'une fenêtre surveillée est ouverte.",
-              "window_adopt_manual_changes": "Conserve les modifications faites pendant que les fenêtres sont ouvertes. À la fermeture des fenêtres, elles ne sont appliquées qu'avec « État cible complet ». D'ici là, l'action fenêtre ouverte s'applique.",
+              "window_adopt_manual_changes": "Conserve les modifications faites directement sur un appareil pendant que les fenêtres sont ouvertes (les commandes envoyées au groupe mettent toujours à jour l'état cible). À la fermeture des fenêtres, les modifications d'appareil adoptées ne sont appliquées qu'avec « État cible complet ». D'ici là, l'action fenêtre ouverte s'applique.",
               "window_action": "Action à effectuer lors de l'ouverture d'une fenêtre : Éteindre complètement ou définir une température spécifique (ex. protection contre le gel).",
               "window_temperature": "Température cible lorsque l'action 'Définir la température' est sélectionnée.",
               "window_restore_scope": "Ce qui est restauré à la fermeture de la fenêtre : l'état cible complet ou uniquement le réglage modifié par l'action fenêtre ouverte.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Désactivé – Ignorer les modifications",
-        "all": "Tous – Conserver les modifications jusqu'à la fermeture des fenêtres",
+        "off": "Désactivé – Ignorer les modifications d'appareil",
+        "all": "Tous – Conserver les modifications d'appareil jusqu'à la fermeture des fenêtres",
         "master_only": "Principal uniquement – Conserver uniquement les modifications de l'appareil principal"
       }
     },

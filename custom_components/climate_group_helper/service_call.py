@@ -9,6 +9,20 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Callable, Final
 
 from homeassistant.components.climate import (
+    DEFAULT_MIN_TEMP,
+    PRESET_NONE,
+    HVACMode,
+)
+from homeassistant.components.climate import (
+    DOMAIN as CLIMATE_DOMAIN,
+)
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_TEMPERATURE
+from homeassistant.core import Context, State
+from homeassistant.helpers.debounce import Debouncer
+
+from . import temperature_attrs as temp_attrs
+from .aggregation import within_tolerance
+from .climate_keys import (
     ATTR_HUMIDITY,
     ATTR_HVAC_MODE,
     ATTR_HVAC_MODES,
@@ -18,22 +32,9 @@ from homeassistant.components.climate import (
     ATTR_PRESET_MODES,
     ATTR_TARGET_TEMP_HIGH,
     ATTR_TARGET_TEMP_LOW,
-    ATTR_TEMPERATURE,
-    DEFAULT_MIN_TEMP,
-    PRESET_NONE,
     SERVICE_SET_HVAC_MODE,
     SERVICE_SET_TEMPERATURE,
-    HVACMode,
 )
-from homeassistant.components.climate import (
-    DOMAIN as CLIMATE_DOMAIN,
-)
-from homeassistant.const import ATTR_ENTITY_ID
-from homeassistant.core import Context, State
-from homeassistant.helpers.debounce import Debouncer
-
-from . import temperature_attrs as temp_attrs
-from .aggregation import within_tolerance
 from .const import (
     ATTR_SERVICE_MAP,
     CONF_FEATURE_STRATEGY,
@@ -55,7 +56,6 @@ from .const import (
     UnionOutOfBoundsAction,
     UnsupportedHvacAction,
 )
-from .number import async_reset_group_offset
 from .state import (
     FilterState,
     available_state,
@@ -357,13 +357,7 @@ class BaseServiceCallHandler(ABC):
                         service = call["service"]
                         service_data = {ATTR_ENTITY_ID: call["entity_ids"], **call["kwargs"]}
 
-                        # Stale guard: evaluated only when the running entry is the
-                        # youngest (len(_pending_queue) == 0). If subsequent entries
-                        # are queued (e.g. temperature followed by hvac_mode: off),
-                        # intermediate steps must be sent completely to all members
-                        # rather than aborting mid-batch and leaving members in an
-                        # inconsistent state.
-                        if not self._pending_queue and self._is_stale_call(call):
+                        if self._is_stale_call(call):
                             _LOGGER.debug("[%s] Aborting stale call: kwargs=%s no longer match target_state", self._group.entity_id, call["kwargs"])
                             # An OOB OFF earlier in this batch already went out and
                             # stays recorded; one that never went out is not. A
@@ -413,10 +407,6 @@ class BaseServiceCallHandler(ABC):
 
                 # The calls went out — only now is an OOB OFF ours.
                 self._record_oob_off(exclude=failed_entity_ids)
-
-                # Also after failed member calls: the hook follows the command,
-                # not the device's success (the group offset reset).
-                await self._after_call_trigger(data)
 
             except Exception as error:
                 # Raised outside a member call (building the calls, or the
@@ -890,7 +880,9 @@ class BaseServiceCallHandler(ABC):
         Override to False in handlers that must always send regardless of this option
         (ClimateCallHandler, SwitchCallHandler).
         """
-        return not self._group.config.get(CONF_FORCE_RETRY, False)
+        return not (
+            self._group.advanced_mode and self._group.config.get(CONF_FORCE_RETRY, False)
+        )
 
     def _inject_turn_on_setpoint(self) -> bool:
         """Whether this handler augments activation calls with the group target.
@@ -1986,20 +1978,6 @@ class BaseServiceCallHandler(ABC):
             return False
         return True
 
-    async def _after_call_trigger(self, data: dict[str, Any] | SyncTarget = SYNC_TARGET) -> None:
-        """Hook called once a pass of the batch has run. No-op by default.
-
-        Runs also when single member calls in it failed — it reacts to the
-        command, not to the devices' success. Not after a stale abort or a fault
-        outside a member call.
-
-        Override in handlers that need to react after the call completes
-        (e.g. ClimateCallHandler resets the group offset on manual setpoint changes).
-        Must be async — the base implementation is a no-op coroutine so that all
-        subclasses can be awaited uniformly without 'await None' footguns.
-        """
-        pass
-
 
 class ClimateCallHandler(BaseServiceCallHandler):
     """Handler for direct user commands (set_hvac_mode, set_temperature, etc.).
@@ -2010,9 +1988,11 @@ class ClimateCallHandler(BaseServiceCallHandler):
     on before a blocking call completes (race condition with rapid UI input).
 
     Blocking:
-    - Setpoint changes are blocked when Window Control / force_off is active.
-    - HVAC mode changes always bypass the block (turning the group OFF must work
-      even when a window is open).
+    - All member calls are blocked while any blocking source is active, except
+      `hvac_mode: off`, which always passes (stripped to `{hvac_mode: off}` so
+      other attributes in a combined call never reach devices).
+    - `target_state` updates are not blocked here — `ClimateStateManager`
+      always records direct group commands for when the block ends.
     """
 
     CONTEXT_ID = "group"
@@ -2021,7 +2001,6 @@ class ClimateCallHandler(BaseServiceCallHandler):
         """Initialize the climate call handler."""
         super().__init__(group)
         self._turning_off = False
-        self._dispatched_data: dict[str, Any] | SyncTarget | None = None
         self._from_preset = False
 
     def _generate_calls(self, data: dict[str, Any] | SyncTarget = SYNC_TARGET, filter_state: FilterState | None = None) -> list[dict[str, Any]]:
@@ -2041,10 +2020,6 @@ class ClimateCallHandler(BaseServiceCallHandler):
         # command must not change that.
         self._from_preset = ATTR_PRESET_MODE in data
         data = self._group.preset_manager.member_payload(data)
-        # Record what actually goes out: _after_call_trigger() is handed the
-        # original payload by the retry loop and must not act on attributes
-        # that were stripped here.
-        self._dispatched_data = data
         try:
             return super()._generate_calls(data=data, filter_state=filter_state)
         finally:
@@ -2098,9 +2073,16 @@ class ClimateCallHandler(BaseServiceCallHandler):
         blocking async_call is still running. In that window, target_state has
         already moved on, so the in-flight call would push the wrong state.
 
+        Evaluated only when the running entry is the youngest (`_pending_queue`
+        is empty). If subsequent entries are queued (e.g. temperature followed
+        by hvac_mode: off), intermediate steps must be sent completely to all
+        members rather than aborting mid-batch and leaving members inconsistent.
+
         Injected attributes (listed in call['injected']) are excluded from the
         staleness check — their values intentionally deviate from target_state.
         """
+        if self._pending_queue:
+            return False
         if (guard := call.get("guard_hvac_mode")) is not None and self.target_state.hvac_mode != guard:
             return True
         target = self.target_state.to_dict()
@@ -2131,28 +2113,6 @@ class ClimateCallHandler(BaseServiceCallHandler):
     def _block_call_attr(self, data: dict[str, Any], attr: str) -> bool:
         """Do not block any attributes."""
         return False
-
-    async def _after_call_trigger(self, data: dict[str, Any] | SyncTarget = SYNC_TARGET) -> None:
-        """Execute calls and reset group offset if a temperature was explicitly set.
-
-        The offset represents a manual nudge on top of the target; setting a
-        temperature by hand replaces that intent, so the nudge is cleared. It
-        must only be cleared for a temperature that actually went out: while a
-        blocking source is active, `_generate_calls()` strips a combined
-        `{temperature, hvac_mode: off}` down to a bare OFF. The retry loop still
-        hands us the *original* payload here, so read what was dispatched
-        instead — otherwise closing the window restores a target the user's
-        offset no longer applies to.
-        """
-        effective = self._dispatched_data if self._dispatched_data is not None else data
-        temp_attrs = TEMP_TARGET_ATTRS
-        if (
-            effective is not SYNC_TARGET
-            and effective
-            and temp_attrs & set(effective)
-            and not self._from_preset
-        ):
-            await async_reset_group_offset(self._group)
 
 
 class SyncCallHandler(BaseServiceCallHandler):
@@ -2272,10 +2232,44 @@ class PresenceCallHandler(BaseServiceCallHandler):
         """Initialize the presence call handler."""
         super().__init__(group)
         self._debounce_delay = OVERRIDE_ENFORCE_DEBOUNCE_DELAY
+        self._switch_on_data: dict[str, Any] | None = None
+
+    async def call_switch_on(self, hvac_mode: str, payload: dict[str, Any]) -> None:
+        """Switch members on to `hvac_mode` with the away `payload` under a presence block.
+
+        Serializes on `self._lock` with away push, enforce and restore. While
+        active (`_switch_on_data` set), Respect Member Off State is ignored,
+        the OOB hold stays active, and `_is_stale_call()` aborts once presence
+        no longer decides or the target mode moved on.
+        """
+        # Kept unresolved: a group preset as away payload may carry its own mode,
+        # and the switch-on stays current only while the target keeps `hvac_mode`.
+        data = {ATTR_HVAC_MODE: hvac_mode, **payload}
+        async with self._lock:
+            self._switch_on_data = data
+            try:
+                if not self._is_stale_call({}):
+                    await self._execute_calls(self._resolve_virtual_preset(data))
+            finally:
+                self._switch_on_data = None
+
+    def _inject_turn_on_setpoint(self) -> bool:
+        """On switch-on, a member the away payload brings no setpoint gets the target's."""
+        return self._switch_on_data is not None
+
+    def _min_temp_off_restore_value(self) -> float | None:
+        """On switch-on, the members wake on the away setpoint, not the target."""
+        if self._switch_on_data is not None:
+            resolved = self._group.preset_manager.resolve_preset(self._switch_on_data)
+            if (away := resolved.get(ATTR_TEMPERATURE)) is not None:
+                return away
+        return super()._min_temp_off_restore_value()
 
     def _is_member_blocked(self, entity_id: str) -> bool:
-        """Bypass global block, but still respect per-member isolation."""
-        return entity_id in self._group.run_state.isolated_members
+        """Bypass global block; respect per-member isolation and, on switch-on, the OOB hold."""
+        if entity_id in self._group.run_state.isolated_members:
+            return True
+        return self._switch_on_data is not None and self._is_oob_held(entity_id)
 
     def _get_target_value(self, attr: str, value: Any = None) -> Any:
         # While any block stands, use the value as-is — either the explicit away
@@ -2293,11 +2287,12 @@ class PresenceCallHandler(BaseServiceCallHandler):
     def _block_unsynced_entity(self, attr: str, target_value: Any, state: State) -> bool:  # noqa: ARG002
         """Leave a member the user switched off alone, per configured phase.
 
-        Does not apply when the away payload switches the members off itself
-        (`away_payload_switches_members_off`), or parks this member through the
-        Off Template (`away_payload_parks`): then the group owns that `off` and
-        must wake it on return — the state alone cannot tell a user's off from
-        the group's.
+        Bypassed during `call_switch_on()` (the user explicitly turned the group
+        on). Does not apply when the away payload switches the members off
+        itself (`away_payload_switches_members_off`), or parks this member
+        through the Off Template (`away_payload_parks`): then the group owns
+        that `off` and must wake it on return — the state alone cannot tell a
+        user's off from the group's.
 
         The phase comes from our *own* source rather than from
         `bool(blocking_sources)`: `restore()` unblocks first, so the away push and
@@ -2309,6 +2304,9 @@ class PresenceCallHandler(BaseServiceCallHandler):
         all-off group with no way back on; presence never does, so an all-off
         group is the user's own doing and stays off.
         """
+        if self._switch_on_data is not None:
+            return False
+
         presence_manager = self._group.presence_override_manager
         if presence_manager.away_payload_switches_members_off or presence_manager.away_payload_parks(state):
             return False
@@ -2324,6 +2322,14 @@ class PresenceCallHandler(BaseServiceCallHandler):
             return False
 
         return self._skip_off_member(state=state, target_value=target_value)
+
+    def _is_stale_call(self, call: dict[str, Any]) -> bool:  # noqa: ARG002
+        """During switch-on, abort once presence no longer decides or the target mode moved on."""
+        if self._switch_on_data is None:
+            return False
+        if self._group.run_state.blocking_sources != {"presence"}:
+            return True
+        return self.target_state.hvac_mode != self._switch_on_data[ATTR_HVAC_MODE]
 
 
 class ScheduleCallHandler(BaseServiceCallHandler):

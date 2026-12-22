@@ -58,7 +58,7 @@ def clean_offset(value: Any, entity_id: str) -> float | None:
     return clamped
 
 
-async def async_reset_group_offset(group: ClimateGroupHelper) -> None:
+def reset_group_offset(group: ClimateGroupHelper) -> None:
     """Clear the group offset and the schedule's ownership marker for it.
 
     Sends nothing — the callers decide whether a push follows. The offset
@@ -66,8 +66,14 @@ async def async_reset_group_offset(group: ClimateGroupHelper) -> None:
     the slider along. The direct write is the fallback for a group without
     that entity (disabled by the user).
     """
+    if (
+        group.run_state.group_offset == 0.0
+        and META_KEY_GROUP_OFFSET not in group.run_state.config_overrides
+    ):
+        return
+
     if group.offset_set_callback:
-        await group.offset_set_callback(0.0)
+        group.offset_set_callback(0.0)
     else:
         group.run_state = replace(group.run_state, group_offset=0.0)
 
@@ -193,7 +199,8 @@ class OffsetNumber(RestoreNumber, NumberEntity):
         """Validate and clamp an offset value — see `clean_offset()`."""
         return clean_offset(value, self._group.entity_id)
 
-    async def _set_offset(self, value: float) -> None:
+    @callback
+    def _set_offset(self, value: float) -> None:
         """Set group offset and update both entities for UI consistency."""
         if (clean_val := self._clean_offset(value)) is None:
             return

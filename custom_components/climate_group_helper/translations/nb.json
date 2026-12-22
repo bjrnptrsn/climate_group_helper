@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Slår vinduskontroll av eller på: setter oppvarming på pause eller senker temperaturen når et overvåket vindu åpnes.",
-              "window_adopt_manual_changes": "Behold endringer som gjøres mens vinduene er åpne. Når vinduene lukkes, brukes de bare med «Hele måltilstanden». Inntil da gjelder handlingen ved åpent vindu.",
+              "window_adopt_manual_changes": "Behold endringer som gjøres direkte på en enhet mens vinduene er åpne (kommandoer til gruppen oppdaterer alltid måltilstanden). Når vinduene lukkes, brukes overtatte enhetsendringer bare med «Hele måltilstanden». Inntil da gjelder handlingen ved åpent vindu.",
               "window_action": "Hva som skal skje når et vindu åpnes: Slå av helt eller sett en bestemt temperatur (f.eks. frostsikring).",
               "window_temperature": "Måltemperatur når 'Sett temperatur' er valgt.",
               "window_restore_scope": "Hva som gjenopprettes når vinduet lukkes: hele måltilstanden eller bare innstillingen som Handling ved åpent vindu endret.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Av – Forkast endringer",
-        "all": "Alle – Behold endringer til vinduene lukkes",
+        "off": "Av – Forkast enhetsendringer",
+        "all": "Alle – Behold enhetsendringer til vinduene lukkes",
         "master_only": "Kun hoved – Behold kun endringer på hovedenheten"
       }
     },

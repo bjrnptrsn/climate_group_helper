@@ -141,7 +141,7 @@ Bestimme ein einzelnes Klima-Mitglied als **Referenzpunkt** oder **Anführer** d
 
 *   **Zentralisierte Zielanzeige:** Zeigt die Zieleinstellungen des Masters (Temperatur, Luftfeuchtigkeit) als angezeigtes Ziel der Gruppe an, statt berechneter Durchschnitte über alle Mitglieder. Dies betrifft nur die Anzeige des Gruppenzustands — es steuert oder synchronisiert keine Mitglieder (nutze dafür **Sync-Modus: Master/Lock**).
 *   **Hierarchische Synchronisation (Master/Lock):** Aktiviert einen "Folge dem Anführer"-Sync-Modus. Änderungen am Master werden an alle Mitglieder gespiegelt; Änderungen an anderen Geräten werden für die ausgewählten **Sync-Attribute** zurückgesetzt, unausgewählte werden ignoriert.
-*   **Intelligente Fenstersteuerung:** Wenn aktiviert, aktualisieren nur manuelle Anpassungen am Master den Zielzustand, während Fenster geöffnet sind — vorausgesetzt, ein Sync-Modus ist aktiv, der Geräteänderungen übernimmt, etwa Master/Lock. Änderungen an anderen Geräten bleiben ignoriert.
+*   **Intelligente Fenstersteuerung:** Wenn aktiviert, werden bei geöffneten Fenstern nur Geräteänderungen am Master in den Zielzustand übernommen — vorausgesetzt, ein Sync-Modus ist aktiv, der Geräteänderungen übernimmt, etwa Master/Lock. Änderungen an anderen Geräten bleiben ignoriert.
 
 ### Externe Sensoren
 
@@ -192,16 +192,16 @@ Steuert, was passiert, wenn ein Mitgliedsgerät direkt geändert wird (z. B. üb
 
 ### Fenstersteuerung
 
-Schaltet die Heizung automatisch aus oder setzt eine Frostschutztemperatur, wenn Fenster oder Türen geöffnet werden, und stellt den vorherigen Zustand beim Schließen wieder her. Während Fenster geöffnet sind, werden manuelle Änderungen zurückgehalten. Unterstützt Binärsensoren, `input_boolean`-Helfer und Rollladen-/Fensterentitäten (Cover).
+Schaltet die Heizung automatisch aus oder setzt eine Frostschutztemperatur, wenn Fenster oder Türen geöffnet werden, und stellt den vorherigen Zustand beim Schließen wieder her. Befehle an die Gruppe bei geöffnetem Fenster aktualisieren den Zielzustand für das Schließen, ohne die Geräte sofort anzusteuern — außer dem Ausschalten der Gruppe, das sofort wirkt. Unterstützt Binärsensoren, `input_boolean`-Helfer und Rollladen-/Fensterentitäten (Cover).
 
 *   **Raum- + Zonensensoren:** Kombiniert einen schnell reagierenden Raumsensor mit einem langsam reagierenden Zonensensor (z. B. für eine ganze Etage). Der Raum ist Teil der Zone: Werden beide genutzt, **muss der Zonensensor den Raumsensor enthalten** (nimm den Raumsensor in die Zonen-Gruppe auf). Sonst gelten die eingestellten Verzögerungen nicht mehr.
 *   **Konfigurierbare Verzögerungen:** Lege eigene Reaktionszeiten für Öffnen und Schließen fest.
 *   **Aktion bei offenem Fenster:** Wähle zwischen vollständigem `aus` oder einem konfigurierbaren Temperatur-Sollwert.
-*   **Wiederherstellung beim Fensterschließen:** Was das Schließen des Fensters sendet. **Gesamter Zielzustand** (Standard) stellt den ganzen Zielzustand der Gruppe wieder her. **Nur die geänderte Einstellung** sendet nur den Modus (Ausschalten) oder die Temperatur (Temperatur setzen) — alles andere, was sich bei offenem Fenster geändert hat, durch dich oder den Zeitplan, bleibt im Zielzustand der Gruppe, bis es erneut gesendet wird.
-*   **Manuelle Änderungen übernehmen:** Was mit Änderungen passiert, die bei offenem Fenster gemacht werden. Sie werden nie sofort angewendet — bis die Fenster schließen, gilt die Aktion bei offenem Fenster.
-    *   **Aus:** Änderungen werden verworfen.
-    *   **Alle:** Änderungen werden im Zielzustand der Gruppe gemerkt; das Schließen der Fenster wendet sie mit **Gesamter Zielzustand** an. Änderungen direkt an einem Gerät werden nur gemerkt, wenn ein Sync-Modus aktiv ist, der sie übernimmt.
-    *   **Nur Master:** *(Erfordert Master-Entität)* Nur Änderungen am Master-Gerät werden gemerkt — und nur, wenn ein Sync-Modus aktiv ist, der sie übernimmt, etwa Master/Lock. Änderungen an der Gruppe selbst werden verworfen.
+*   **Wiederherstellung beim Fensterschließen:** Was das Schließen des Fensters sendet. **Gesamter Zielzustand** (Standard) stellt den ganzen Zielzustand der Gruppe wieder her. **Nur die geänderte Einstellung** sendet nur den Modus (Ausschalten) oder die Temperatur (Temperatur setzen) — Zeitplan-Änderungen und übernommene Geräteänderungen bei offenem Fenster bleiben im Zielzustand, bis er erneut gesendet wird, während ein direkter Gruppenbefehl beim Schließen immer den gesamten Zielzustand wiederherstellt.
+*   **Manuelle Änderungen übernehmen:** Was mit Änderungen passiert, die **direkt an einem Gerät** bei offenem Fenster gemacht werden (Befehle an die Gruppe aktualisieren den Zielzustand immer). Übernommene Geräteänderungen werden nie sofort angewendet — bis die Fenster schließen, gilt die Aktion bei offenem Fenster.
+    *   **Aus:** Geräteänderungen werden verworfen.
+    *   **Alle:** Geräteänderungen werden im Zielzustand der Gruppe gemerkt (wenn ein Sync-Modus aktiv ist, der sie übernimmt); das Schließen der Fenster wendet sie mit **Gesamter Zielzustand** an.
+    *   **Nur Master:** *(Erfordert Master-Entität)* Nur Änderungen direkt am Master-Gerät werden gemerkt — wenn ein Sync-Modus aktiv ist, der sie übernimmt, etwa Master/Lock.
 
 ### Anwesenheitssteuerung
 
@@ -213,7 +213,7 @@ Verwaltet Klimaeinstellungen basierend auf Raumanwesenheit. Wähle einen oder me
 *   **Abwesenheits-Temperatur (Grenze):** Die Abwesenheits-Temperatur wirkt als Grenze. Solange die Geräte heizen, wird sie nur verwendet, wenn sie unter dem aktuellen Ziel liegt, und solange sie kühlen nur, wenn sie darüber liegt — ein niedrigeres Nachtziel bleibt, wie es ist. Sonst wird sie wie gewohnt gesetzt.
 *   **Abwesenheits-Preset:** Ein Preset-Modus wird an Mitglieder gesendet, die ihn unterstützen.
 
-Kehrt die Anwesenheit zurück, stellt die Gruppe alle Mitglieder auf den aktuellen Zielzustand wieder her. Prioritätsreihenfolge: Der **Hauptschalter** gewinnt immer gegen die **Fenstersteuerung**, die wiederum immer gegen die **Anwesenheitssteuerung** gewinnt.
+Kehrt die Anwesenheit zurück, stellt die Gruppe alle Mitglieder auf den aktuellen Zielzustand wieder her. Befehle an die Gruppe während einer Abwesenheit aktualisieren den Zielzustand für die Rückkehr; das Ausschalten der Gruppe wirkt sofort, und wird eine ausgeschaltete Gruppe wieder eingeschaltet, schalten die Geräte sofort auf den Abwesenheitswert ein (sofern die Abwesenheits-Aktion nicht **Ausschalten** ist). Prioritätsreihenfolge: Der **Hauptschalter** gewinnt immer gegen die **Fenstersteuerung**, die wiederum immer gegen die **Anwesenheitssteuerung** gewinnt.
 
 *   **Aus-Zustand der Mitglieder respektieren (Anwesenheit):** Selbst ausgeschaltete Geräte bleiben in Ruhe — beim Verlassen, bei der Rückkehr oder in beiden Fällen, je nach Auswahl. Das gilt nicht bei der Abwesenheits-Aktion **Ausschalten**: dort hat die Gruppe die Geräte selbst ausgeschaltet und schaltet sie bei der Rückkehr alle wieder ein.
 
@@ -432,7 +432,7 @@ Neben der Haupt-Klima-Entität erstellt die Integration zusätzliche Helfer-Enti
 
 ### Hauptschalter
 
-Eine dedizierte `switch`-Entität fungiert als **zentraler Ein-/Aus-Schalter** für die gesamte Gruppe. Nutze ihn für die Sommermonate, längere Abwesenheiten, Frostschutz oder immer dann, wenn ein Raum vorübergehend im Handbetrieb direkt an den Thermostaten bedient werden soll, ohne dass du deine Zeitpläne oder Zieleinstellungen anfassen musst. Während der Schalter `aus` ist, ruht die gesamte Gruppen-Automatik — Zeitplan, Fenster- und Anwesenheitssteuerung, Sync, Boost und Isolationsregeln pausieren, und Befehle an die Gruppe selbst werden nicht übernommen (Ausschalten kommt weiterhin durch).
+Eine dedizierte `switch`-Entität fungiert als **zentraler Ein-/Aus-Schalter** für die gesamte Gruppe. Nutze ihn für die Sommermonate, längere Abwesenheiten, Frostschutz oder immer dann, wenn ein Raum vorübergehend im Handbetrieb direkt an den Thermostaten bedient werden soll, ohne dass du deine Zeitpläne oder Zieleinstellungen anfassen musst. Während der Schalter `aus` ist, hält sich die gesamte Gruppen-Automatik zurück — Fenster- und Anwesenheitssteuerung, Sync, Boost und Isolationsregeln pausieren, während der Zeitplan und Befehle an die Gruppe den Zielzustand weiter aktualisieren, bis der Schalter wieder eingeschaltet wird (das Ausschalten der Gruppe wirkt weiterhin sofort).
 
 Was bei ausgeschaltetem Schalter mit den Geräten passiert, legt die **Aktion des Hauptschalters** fest (Erweiterte Einstellungen):
 
@@ -616,7 +616,7 @@ Im Offset-Modus wird jede Entität, in die geschrieben wird, über das Home-Assi
 | **Fenstersteuerungs-Modus** | **Deaktiviert** (Standard) oder **Aktiviert**. |
 | **Aktion bei offenem Fenster** | **Ausschalten** (Standard) oder **Temperatur setzen**. Nützlich für Frostschutz. |
 | **Wiederherstellung beim Fensterschließen** | Was das Schließen des Fensters sendet: **Gesamter Zielzustand** (Standard) oder **Nur die geänderte Einstellung** (nur den Modus oder die Temperatur, die die Aktion bei offenem Fenster geändert hat). |
-| **Manuelle Änderungen übernehmen** | Was mit Änderungen passiert, die bei offenem Fenster gemacht werden: **Aus** (verwerfen), **Alle** (merken; beim Schließen mit **Gesamter Zielzustand** angewendet) oder **Nur Master** *(erfordert Master-Entität)*. |
+| **Manuelle Änderungen übernehmen** | Was mit Änderungen direkt an einem Gerät bei offenem Fenster passiert (Gruppenbefehle aktualisieren den Zielzustand immer und stellen beim Schließen den gesamten Zielzustand wieder her): **Aus** (verwerfen), **Alle** (merken; beim Schließen mit **Gesamter Zielzustand** angewendet) oder **Nur Master** *(erfordert Master-Entität)*. |
 | **Zieltemperatur bei offenem Fenster** | Zieltemperatur, die bei Aktion "Temperatur setzen" gesetzt wird. |
 | **Raum-Fenstersensor** | (Optional) Binärsensor (Fenster/Tür), `input_boolean` oder Cover-Entität für schnelle Reaktion. Cover gelten in `open`/`opening`/`closing` als offen. Bei jedem Sensortyp behalten `unknown`/`unavailable` den letzten bekannten Zustand. |
 | **Zonen-Fenstersensor** | (Optional) Binärsensor, `input_boolean` oder Cover-Entität für langsame Reaktion (z. B. Wohnung oder Etage). Muss den Raum-Fenstersensor enthalten, wenn beide genutzt werden. |
@@ -718,6 +718,8 @@ Befehle zeitlich zu strecken, statt sie alle gleichzeitig zu senden.
 ---
 
 ## Dienste
+
+Zusätzlich zu den Standard-Klima-Diensten von Home Assistant bietet die Integration folgende Dienste. Alle außer `climate_group_helper.apply_config` setzen voraus, dass **Erweiterte Funktionen** für die Zielgruppe aktiviert sind.
 
 ### `climate_group_helper.boost`
 
@@ -930,7 +932,7 @@ Wendet eine portable JSON-Konfiguration auf eine Gruppe an. Nützlich, um Logike
 |-------|----------|-------------|
 | `settings` | **Ja** | Ein JSON-Objekt mit der Konfiguration. Quelle: Attribut `settings_json` eines Konfigurationssensors. |
 | `include_member_list` | Nein | Wenn `true`, überschreibt die Mitgliederliste, die Master-Entität, die Heiz-/Kühl-Rollenzuweisung pro Gerät und die Mitgliederlisten der Isolationsregeln. Standard: `false`. |
-| `include_entity_selectors` | Nein | Wenn `true`, überschreibt verknüpfte Sensoren, Offsets pro Mitglied und die Isolationssensoren. Standard: `false`. |
+| `include_entity_selectors` | Nein | Wenn `true`, überschreibt verknüpfte Sensoren, die Kalibrierungs-Ziele, Offsets pro Mitglied und die Isolationssensoren. Standard: `false`. |
 
 Standardmäßig werden nur Logikeinstellungen übertragen (Sync-Modi, Fenstersteuerung, Zeitpläne usw.). Setze die beiden Einschluss-Flags auf `true`, wenn du auch die Mitgliederliste, deren verknüpfte Sensoren und die Isolationsregeln (einschließlich ihrer Mitgliederlisten und Sensoren) kopieren möchtest. Der Gruppenname bleibt immer erhalten.
 

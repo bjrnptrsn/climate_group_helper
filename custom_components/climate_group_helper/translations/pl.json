@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Włącza lub wyłącza sterowanie oknami: wstrzymuje ogrzewanie lub obniża temperaturę po otwarciu monitorowanego okna.",
-              "window_adopt_manual_changes": "Zachowaj zmiany wprowadzone przy otwartych oknach. Po zamknięciu okien są stosowane tylko z „Cały stan docelowy”. Do tego czasu obowiązuje akcja po otwarciu okna.",
+              "window_adopt_manual_changes": "Zachowaj zmiany wprowadzone bezpośrednio na urządzeniu przy otwartych oknach (polecenia wysłane do grupy zawsze aktualizują stan docelowy). Po zamknięciu okien przejęte zmiany urządzeń są stosowane tylko z „Cały stan docelowy”. Do tego czasu obowiązuje akcja po otwarciu okna.",
               "window_action": "Co zrobić po otwarciu okna: Wyłącz całkowicie lub ustaw określoną temperaturę (np. ochronę przed mrozem).",
               "window_temperature": "Temperatura docelowa, gdy wybrana jest akcja 'Ustaw temperaturę'.",
               "window_restore_scope": "Co jest przywracane po zamknięciu okna: cały stan docelowy lub tylko ustawienie zmienione przez Akcję po otwarciu okna.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Wyłączone – Odrzucaj zmiany",
-        "all": "Wszystkie – Zachowaj zmiany do zamknięcia okien",
+        "off": "Wyłączone – Odrzucaj zmiany urządzeń",
+        "all": "Wszystkie – Zachowaj zmiany urządzeń do zamknięcia okien",
         "master_only": "Tylko główne – Zachowaj tylko zmiany na głównym urządzeniu"
       }
     },

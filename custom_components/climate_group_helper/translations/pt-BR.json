@@ -133,7 +133,7 @@
             },
             "data_description": {
               "window_mode": "Ativa ou desativa o controle de janelas: pausa o aquecimento ou reduz a temperatura quando uma janela monitorada abre.",
-              "window_adopt_manual_changes": "Mantém as alterações feitas com as janelas abertas. Ao fechar as janelas, elas só são aplicadas com Alvo completo. Até lá, vale a Ação ao abrir a janela.",
+              "window_adopt_manual_changes": "Mantém as alterações feitas diretamente em um dispositivo com as janelas abertas (comandos enviados ao grupo sempre atualizam o alvo). Ao fechar as janelas, as alterações de dispositivo adotadas só são aplicadas com Alvo completo. Até lá, vale a Ação ao abrir a janela.",
               "window_action": "O que fazer quando a janela abre: desligar completamente ou definir uma temperatura específica (ex.: proteção contra congelamento).",
               "window_temperature": "Temperatura alvo a definir quando a ação 'Temperatura' está selecionada.",
               "window_restore_scope": "O que é restaurado ao fechar a janela: o alvo completo ou apenas a configuração que a Ação ao abrir a janela alterou.",
@@ -505,8 +505,8 @@
     },
     "window_adopt_manual_changes": {
       "options": {
-        "off": "Desligado – Descartar alterações",
-        "all": "Todas – Manter as alterações para quando as janelas fecharem",
+        "off": "Desligado – Descartar alterações de dispositivos",
+        "all": "Todas – Manter as alterações de dispositivos para quando as janelas fecharem",
         "master_only": "Somente mestre – Manter apenas as alterações no dispositivo mestre"
       }
     },

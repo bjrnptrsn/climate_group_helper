@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.22.0 - 2026-12-22
+
+### ✨ Improvements
+
+*   **Commands During a Block Are Kept**: Commands sent to the group while a window is open, nobody is home or the Main Switch is off now take effect once the block ends instead of being discarded.
+
+*   **Adopt Manual Changes**: Now applies only to changes made directly on a device.
+
+*   **Turning On While Away**: Turning a switched-off group back on while nobody is home now switches the devices on to the away setting right away whenever the away action does not turn them off.
+
+*   **Prepared for Home Assistant 2027.1**: The integration is ready for the climate changes in Home Assistant 2027.1.
+
+### 🐛 Bug Fixes
+
+*   **Presence Return Delay**: With multiple presence sensors, the return delay no longer keeps starting over while someone is already home.
+
+*   **Schedule Changes in the Options**: Schedule changes made in the options are no longer undone when saving.
+
+*   **Simple Mode**: Advanced settings and services no longer apply in Simple Mode.
+
 ## 1.21.1 - 2026-12-15
 
 ### 🐛 Bug Fixes
