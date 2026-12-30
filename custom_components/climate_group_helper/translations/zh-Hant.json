@@ -19,9 +19,7 @@
       "empty_name": "請輸入群組名稱。"
     },
     "abort": {
-      "already_configured": "此群組已經設定過了。",
-      "single_instance_allowed": "僅允許單一設定。",
-      "no_changes": "未做任何變更。"
+      "already_configured": "此群組已經設定過了。"
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "群組如何彙整各成員的目標設定溫度。",
-              "temp_use_master": "以主控實體的設定溫度作為群組的目標溫度，而非成員平均值。主控實體無法使用時改用平均值。這只影響群組狀態的顯示方式，不會控制或同步成員（如需同步，請使用同步模式「主控/鎖定」）。",
-              "temp_target_round": "只套用於傳送給裝置的數值，不影響目前值或顯示值。",
+              "temp_use_master": "群組顯示主控實體的目標溫度，而非平均值。這只影響顯示，不會控制裝置。",
+              "temp_target_round": "只套用於群組顯示的目標值，不影響傳送給裝置的數值。",
               "temp_current_avg": "群組如何彙整各成員的感測器讀數。",
-              "min_temp_off": "關閉群組時，傳送裝置的最低溫度（例如 5°C），確保閥門完全關閉並具防凍保護。",
+              "min_temp_off": "群組關閉裝置時，同時將其設為自身的最低溫度，以確保閥門完全關閉。",
               "temp_sensors": "以外部感測器取代成員的讀數，作為群組溫度的唯一依據。",
               "temp_update_targets": "將外部感測器的數值寫入數字實體（例如恆溫閥的校正偏移），讓恆溫器得知實際室溫。",
-              "temp_calibration_mode": "絕對值：直接傳送數值。偏移：傳送差值（外部 − 恆溫閥內部）。縮放：以整數 ×100 傳送（例如 21.5 → 2150）。",
+              "temp_calibration_mode": "外部感測器的數值如何寫入校正實體。",
               "temp_inverted_offset_targets": "運作方向相反的裝置的校正實體：偏移值越高，回報的溫度反而越低。僅用於偏移模式。",
               "calibration_heartbeat": "即使溫度沒有變化，也定期強制將校正值同步到實體。設為 0 可停用。",
               "calibration_ignore_off": "不對目前關閉的成員傳送校正更新。",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "群組如何彙整各成員的目標濕度設定值。",
-              "humidity_use_master": "以主控實體的設定值作為群組的目標濕度，而非成員平均值。主控實體無法使用時改用平均值。這只影響群組狀態的顯示方式，不會控制或同步成員（如需同步，請使用同步模式「主控/鎖定」）。",
-              "humidity_target_round": "只套用於傳送給裝置的數值，不影響目前值或顯示值。",
+              "humidity_use_master": "群組顯示主控實體的目標濕度，而非平均值。這只影響顯示，不會控制裝置。",
+              "humidity_target_round": "只套用於群組顯示的目標值，不影響傳送給裝置的數值。",
               "humidity_current_avg": "群組如何彙整各成員的感測器讀數。",
               "humidity_sensors": "以外部感測器取代成員的讀數，作為群組濕度的唯一依據。",
               "humidity_update_targets": "將外部感測器的數值寫入數字實體，適用於除濕機校正。"
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "保留成員的關閉狀態（同步）"
             },
             "data_description": {
-              "sync_mode": "成員在群組外被變更時要如何處理。停用：忽略。鏡像：同步變更到其他成員。鎖定：還原變更。鏡像/鎖定：鏡像所選屬性，還原未選屬性。主控/鎖定：鏡像主控實體，還原其他成員。僅採納：採納變更，但不傳給其他成員。",
+              "sync_mode": "直接變更成員裝置時會發生什麼。",
               "sync_attributes": "定義同步模式作用於哪些屬性。已選與未選屬性的處理方式（鏡像、還原或忽略）取決於所選模式。",
-              "ignore_off_members_sync": "手動關閉的成員將維持原狀，其狀態既不會被鏡像，也不會被還原。注意：無論此設定為何，直接對群組下的指令一律會送達所有成員。"
+              "ignore_off_members_sync": "同步模式不會干預已關閉的裝置：其關閉狀態既不會被鏡像，也不會被還原。"
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "啟用或停用窗戶控制：當監控的窗戶開啟時，暫停暖氣或降低溫度。",
-              "window_adopt_manual_changes": "保留開窗期間直接在裝置上所做的變更（傳送給群組的指令一律會更新目標狀態）。只有在「完整目標」時，關窗才會套用已採納的裝置變更；在那之前，套用開窗時的動作。",
+              "window_adopt_manual_changes": "允許同步模式採納開窗期間直接在裝置上所做的變更。",
               "window_action": "開窗時要做什麼：完全關閉，或設定指定溫度（例如防凍保護）。",
               "window_temperature": "選擇「溫度」動作時要設定的目標溫度。",
               "window_restore_scope": "關窗時要還原什麼：完整目標，或僅還原開窗動作所變更的設定。",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "啟用或停用偵測到無人時的自動離家備援。",
-              "presence_sensor": "回報房間是否有人的實體。可選擇多個感測器（例如動作感測器與手機）。任何「開啟」或「在家」狀態都視為有人。",
-              "presence_zone": "（選填）選擇計入在場的區域。若有設定，人員只在這些區域內時才算「在場」；若留空，人員位於任何區域（「not_home」除外）時都算「在場」。",
-              "presence_action": "偵測到無人時要執行的備援動作。離家溫度（限值）：裝置加熱時，僅在離家溫度低於目前目標時才使用，冷卻時，僅在高於目前目標時才使用。其他情況下照常設定。",
-              "presence_away_offset": "離家時相對於目前目標的偏移（例如 -2° 或 +2°）。離家期間的排程變更會自動套用。",
+              "presence_sensor": "一個或多個回報在場的實體（例如動作感測器或手機）。只要任一感測器回報在場即可。",
+              "presence_zone": "（選填）人員或裝置追蹤器僅在位於這些區域之一時才視為在場。",
+              "presence_action": "無人時執行的動作。",
+              "presence_away_offset": "離家時相對於群組目標溫度的偏移量（例如 -2° 或 +2°）。",
               "presence_away_temperature": "離家時設定的溫度，在「離家溫度（限值）」動作下即為限值。",
               "presence_away_preset": "離家時啟用的預設模式。",
               "presence_away_delay": "感測器回報無人後，等待多久才啟用離家模式。",
               "presence_return_delay": "感測器回報有人後，等待多久才還原。",
-              "ignore_off_members_presence": "不去動已關閉的成員：離家時、回家時，或兩者皆是。離家動作為「關閉」時不適用，因為成員是群組自己關閉的。"
+              "ignore_off_members_presence": "不會干預已關閉的裝置——離家時、回家時，或兩者皆是。"
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "手動保持時間"
             },
             "data_description": {
-              "schedule_entity": "選擇 schedule.* 或 calendar.* 實體。排程實體的時段資料讀取自時段的屬性；行事曆實體的時段資料則以 YAML 讀取自活動的說明欄位。支援的鍵：溫控屬性與中繼鍵。",
-              "schedule_fallback_payload": "在主排程的時段之外代替主排程，因此不需要全天無間斷的排程。例外排程照常運作，啟用時會覆蓋它。YAML 格式同上（例如 temperature: 17, hvac_mode: heat）。",
-              "schedule_bypass_entity": "選填的較高優先層（例如休假行事曆）。啟用時，其時段資料會覆蓋主排程。時段資料的讀取方式相同：schedule.* 實體讀取屬性，calendar.* 實體讀取 YAML 說明。",
+              "schedule_entity": "控制群組的 schedule.* 或 calendar.* 實體。",
+              "schedule_fallback_payload": "在主排程的活動時段之外生效。YAML 格式，例如 temperature: 17, hvac_mode: heat。",
+              "schedule_bypass_entity": "（選填）第二個排程或行事曆（例如休假行事曆），啟用時會覆蓋主排程。",
               "retain_service_changes_schedule": "重新啟動後保留透過服務對主排程、例外排程、備援狀態及手動保持時間所做的變更；否則會重設為設定的預設值。",
-              "ignore_off_members_schedule": "排程「不會」開啟目前關閉的成員。",
+              "ignore_off_members_schedule": "排程不會干預已關閉的裝置。",
               "schedule_hold_duration": "手動變更（例如溫度，或開關群組）要保持多久，排程才以當時的時段繼續執行。設為 0 則停用保持。"
             }
           },
           "presets_section": {
             "name": "群組預設模式",
-            "description": "為群組定義自訂名稱的預設模式（例如節能、訪客、通風）。選擇後會一次將其屬性套用到所有成員。群組預設模式會覆蓋成員本身同名的預設模式。透過 set_group_preset 服務設定的執行期預設模式會加入這裡輸入的預設模式，同名時以執行期預設模式為優先。",
+            "description": "為群組自訂的預設模式（例如節能、訪客、通風）。預設模式會同時套用到所有成員。群組預設模式會覆蓋成員本身同名的預設模式。",
             "data": {
               "group_presets": "群組預設模式（YAML）",
               "retain_service_changes_presets": "保留透過服務所做的變更（預設模式）"
             },
             "data_description": {
               "group_presets": "以 YAML 撰寫的預設模式：每個預設模式可自由命名，並列出要套用的屬性（temperature、hvac_mode、fan_mode、swing_mode）。預設模式只會套用它所列出的屬性。格式說明及可直接複製的範例請參閱說明文件。",
-              "retain_service_changes_presets": "重新啟動後保留透過 set_group_preset 服務設定的執行期預設模式。若不保留，群組啟動時只有這裡輸入的預設模式。"
+              "retain_service_changes_presets": "重新啟動後保留透過 set_group_preset 服務設定的預設模式。若不保留，群組啟動時只有這裡輸入的預設模式。"
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "成員範本",
-            "description": "讓成員具備裝置本身未提供的功能。範圍範本：只有單一設定溫度的成員可當作冷暖範圍裝置使用，範圍指令會依各成員的目前溫度轉為暖氣或冷氣。關閉範本：沒有關閉模式的暖氣機，會以暖氣模式設在其最低溫度來代替關閉。",
+            "description": "為裝置擴充其本身未提供的功能：具有下限與上限溫度的暖氣/冷氣（範圍範本），或關閉模式（關閉範本）。",
             "data": {
               "range_template_enabled": "啟用範圍範本",
               "range_template_deadband_action": "死區動作",
@@ -336,16 +334,16 @@
               "off_template_enabled": "啟用關閉範本"
             },
             "data_description": {
-              "range_template_enabled": "自動將所有只有單一設定溫度的成員（不具原生冷暖模式）轉為虛擬的範圍模式裝置。",
-              "range_template_deadband_action": "目前溫度位於目標範圍內（死區）時要執行的動作。「無」不會變更模式，但會讓持續加熱或冷卻的裝置停在對應的上下限。",
-              "range_template_heat_entities": "允許開暖氣的成員。未列出的成員不受限制（依實際功能而定）。角色只能限制、不能擴充裝置的功能。",
-              "range_template_cool_entities": "允許開冷氣的成員。未列出的成員不受限制（依實際功能而定）。角色只能限制、不能擴充裝置的功能。",
+              "range_template_enabled": "為僅支援單一目標溫度的裝置提供具下限與上限溫度的暖氣/冷氣。",
+              "range_template_deadband_action": "當裝置溫度介於下限與上限目標溫度之間（死區）時執行的動作。",
+              "range_template_heat_entities": "（選填）將裝置限制為僅開暖氣。同時在兩個清單中或兩者皆未列出的裝置不受限制。",
+              "range_template_cool_entities": "（選填）將裝置限制為僅開冷氣。同時在兩個清單中或兩者皆未列出的裝置不受限制。",
               "range_template_conditional": "只有在至少一個可連線的成員能開暖氣、另一個能開冷氣時，才提供「暖氣/冷氣」及溫度範圍。",
               "range_template_humidity_enabled": "位於目標溫度範圍內時，若目前濕度超過目標濕度，就切換到濕度動作。",
               "range_template_humidity_action": "位於死區內且目前濕度超過目標濕度時要執行的動作。",
-              "range_template_humidity_hysteresis": "在目標濕度周圍設定史密特觸發遲滯區間，避免頻繁切換。",
+              "range_template_humidity_hysteresis": "圍繞目標濕度的不切換區間，用來避免頻繁切換。",
               "range_template_humidity_deactivation_delay": "濕度降到門檻以下後，等待多久才停用濕度動作。",
-              "off_template_enabled": "群組關閉時，沒有關閉模式的暖氣機會以暖氣模式設在其最低溫度；停在最低溫度的暖氣機即視為關閉。具有關閉模式的裝置請改用「關閉時使用最低溫度」。"
+              "off_template_enabled": "群組關閉時，將沒有關閉模式的暖氣機設為以其自身最低溫度加熱。停在最低溫度的暖氣機即視為關閉。"
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "提供設定感測器"
             },
             "data_description": {
-              "switch_action": "總開關關閉時裝置要怎麼處理：關閉、設定溫度（固定的設定溫度，例如防凍保護，只會變更運轉中裝置的設定溫度），或釋放裝置（群組不再管理裝置，由您直接控制）。",
+              "switch_action": "總開關關閉時執行的動作。",
               "switch_temperature": "選擇「設定溫度」動作時要設定的目標溫度。",
               "debounce_delay": "傳送指令前的等待時間。數值越高越能避免拖曳控制項時連續傳送指令，但反應會感覺較慢。",
               "retry_attempts": "裝置沒有回應時重新傳送指令的次數。設為 0 可停用。",
               "retry_delay": "每次重試之間的間隔。給裝置一點時間恢復可提升可靠性。",
               "force_retry": "即使成員已回報目標狀態，仍一律對所有成員重試傳送指令。",
               "member_command_delay": "對每個成員傳送指令之間的間隔。同時控制多台裝置會造成網路或橋接器過載時很有用（例如紅外線發射器、部分 Zigbee 協調器）。設為 0 可停用。",
-              "grace_period": "群組顯示指令值多久後才改為顯示成員平均值。可避免反應慢的裝置（雲端橋接器、Zigbee）回傳舊狀態時介面閃爍。設為 0 可停用。",
+              "grace_period": "在反應較慢的裝置尚未確認新設定的值時，群組繼續顯示該值的時間。設為 0 可停用。",
               "expose_smart_sensors": "為群組的溫度與濕度建立額外的感測器實體（方便製作圖表）。",
               "expose_member_entities": "新增列出所有成員的「entity_id」屬性，讓更多資訊對話框顯示成員清單。",
               "expose_config": "建立診斷用感測器（sensor.*_configuration），以 JSON 屬性提供可攜式設定，方便透過自動化在群組間複製設定。"
@@ -402,9 +400,6 @@
       "group_presets_invalid": "群組預設模式的 YAML 格式無效，必須是有效的鍵值對應。",
       "preset_name_collision_notice": "有群組預設模式與成員原生的預設模式同名，將以群組的定義為準。",
       "sensor_loop_protection": "不能將 Climate Group Helper 的實體作為外部感測器或校正目標，否則會形成回饋迴圈。"
-    },
-    "abort": {
-      "no_changes": "沒有偵測到變更。"
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "停用：窗戶控制未啟用",
         "enabled": "啟用：窗戶控制已啟用"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "關閉：捨棄裝置變更",
-        "all": "全部：保留裝置變更，待關窗時套用",
-        "master_only": "僅主控：只保留主控裝置上的變更"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "設定群組預設模式",
-      "description": "設定、變更或移除群組的執行期預設模式。它們會加入群組設定中的預設模式，同名時以執行期預設模式為優先。",
+      "description": "設定、變更或移除群組預設模式。群組設定中的預設模式維持不變；同名時以透過服務設定的為準。",
       "fields": {
         "payload": {
           "name": "資料內容",
-          "description": "要設定的執行期預設模式，以 YAML 或對應格式提供。設為 null 或留空的預設模式會被移除；資料內容為空時會移除所有執行期預設模式。格式說明與範例請參閱說明文件。"
+          "description": "要設定的預設模式，以 YAML 或對應格式提供。設為 null 或留空的預設模式會被移除；資料內容為空時會移除所有透過服務設定的預設模式。格式說明與範例請參閱說明文件。"
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "群組預設模式",
-          "description": "移除所有執行期預設模式，設定中的預設模式維持不變。"
+          "description": "移除所有透過服務設定的預設模式，群組設定中的預設模式維持不變。"
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "冷暖溫控模式已變更",
-      "temperature_target_changed": "目標溫度已變更",
-      "current_temperature_changed": "目前溫度已變更",
-      "group_turned_on": "群組已開啟",
-      "group_turned_off": "群組已關閉"
-    },
-    "condition_type": {
-      "is_hvac_mode": "冷暖溫控模式為",
-      "is_temperature_above": "溫度高於",
-      "is_temperature_below": "溫度低於",
-      "is_group_available": "群組可使用"
-    },
-    "action_type": {
-      "set_hvac_mode": "設定冷暖溫控模式",
-      "set_temperature": "設定溫度",
-      "turn_on": "開啟",
-      "turn_off": "關閉"
     }
   }
 }

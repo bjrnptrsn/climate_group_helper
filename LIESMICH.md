@@ -83,7 +83,7 @@ Er funktioniert mit jeder `climate.*`-Entität — mit einem einzelnen Thermosta
 - [Kernkonzept](#kernkonzept-die-einheitliche-grundlage)
   - [Einfacher Modus](#einfacher-modus-kernfunktionen)
 - [Erweiterte Funktionen](#power-user-erweiterte-funktionen)
-  - [Master-Entität](#master-entität)
+  - [Master-Gerät](#master-gerät)
   - [Externe Sensoren](#externe-sensoren)
   - [Geräte-Kalibrierung](#geräte-kalibrierung)
   - [Sync-Modi](#erweiterte-sync-modi)
@@ -91,6 +91,7 @@ Er funktioniert mit jeder `climate.*`-Entität — mit einem einzelnen Thermosta
   - [Anwesenheitssteuerung](#anwesenheitssteuerung)
   - [Zeitplan-Automatisierung](#zeitplan-automatisierung)
     - [Zeitplan-Meta-Keys](#zeitplan-konfiguration--meta-keys)
+  - [Aus-Status der Mitglieder respektieren](#aus-status-der-mitglieder-respektieren)
   - [Geräte-Presets](#geräte-presets)
   - [Gruppen-Presets](#gruppen-presets)
   - [Mitglieder-Offsets](#mitglieder-offsets)
@@ -103,6 +104,7 @@ Er funktioniert mit jeder `climate.*`-Entität — mit einem einzelnen Thermosta
 - [Was die Gruppe über sich selbst berichtet](#was-die-gruppe-über-sich-selbst-berichtet)
 - [Konfigurationsoptionen](#konfigurationsoptionen)
 - [Dienste](#dienste)
+  - [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte)
 - [Sicherung & Migration](#sicherung--migration)
 - [Fehlerbehebung](#fehlerbehebung)
 
@@ -119,7 +121,7 @@ Diese Funktionen sind standardmäßig aktiv und bieten ein optimiertes "Plug & P
 *   **Einheitliche Steuerung:** Ändere Einstellungen an der Gruppe, und alle Mitgliedsgeräte passen sich an. Kein Verwalten mehrerer Thermostate mehr einzeln.
 *   **Intelligente Zustands-Aggregation:** Die Gruppe berechnet den **Durchschnitt** der Mitgliedswerte, um den tatsächlichen Raumzustand darzustellen (Mittelwert, Median, Minimum oder Maximum).
 *   **HVAC-Strategie:** Intelligente Logik zur Bestimmung des Gruppenzustands (Normal, Aus-Priorität oder Auto).
-*   **Präzision & Rundung:** Zieltemperaturen auf gerätekompatible Schritte runden (0,5° oder 1°), um Kompatibilität mit jeder Hardware sicherzustellen.
+*   **Rundung:** Zeigt die Zieltemperatur der Gruppe in Schritten von 0,5° oder 1° an, auch wenn der Durchschnitt der Geräte dazwischen liegt.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/bjrnptrsn/climate_group_helper/main/assets/configuration_simple.png" alt="Climate Group Helper Simple Configuration Options Overview" width="400"/>
@@ -135,23 +137,22 @@ Schöpfe das volle Potenzial deines Klimasystems aus. Neue Gruppen starten im ei
   <img src="https://raw.githubusercontent.com/bjrnptrsn/climate_group_helper/main/assets/configuration_advanced.png" alt="Climate Group Helper Advanced Configuration Options Overview" width="400"/>
 </p>
 
-### Master-Entität
+### Master-Gerät
 
-Bestimme ein einzelnes Klima-Mitglied als **Referenzpunkt** oder **Anführer** der Gruppe. Er wird im Abschnitt **Mitglieder & Modi** festgelegt und erfordert **Erweiterte Funktionen** — einmal gesetzt, schaltet er zusätzliche Optionen in mehreren Abschnitten frei (Sync-Modus, Fenstersteuerung sowie Temperatur-/Feuchtigkeits-Mittelung).
+Bestimme ein einzelnes Klima-Mitglied als **Referenzpunkt** oder **Anführer** der Gruppe. Er wird im Abschnitt **Mitglieder & Modi** festgelegt und erfordert **Erweiterte Funktionen** — einmal gesetzt, schaltet er zusätzliche Optionen in mehreren Abschnitten frei (Sync-Modus sowie Temperatur-/Feuchtigkeits-Mittelung).
 
 *   **Zentralisierte Zielanzeige:** Zeigt die Zieleinstellungen des Masters (Temperatur, Luftfeuchtigkeit) als angezeigtes Ziel der Gruppe an, statt berechneter Durchschnitte über alle Mitglieder. Dies betrifft nur die Anzeige des Gruppenzustands — es steuert oder synchronisiert keine Mitglieder (nutze dafür **Sync-Modus: Master/Lock**).
-*   **Hierarchische Synchronisation (Master/Lock):** Aktiviert einen "Folge dem Anführer"-Sync-Modus. Änderungen am Master werden an alle Mitglieder gespiegelt; Änderungen an anderen Geräten werden für die ausgewählten **Sync-Attribute** zurückgesetzt, unausgewählte werden ignoriert.
-*   **Intelligente Fenstersteuerung:** Wenn aktiviert, werden bei geöffneten Fenstern nur Geräteänderungen am Master in den Zielzustand übernommen — vorausgesetzt, ein Sync-Modus ist aktiv, der Geräteänderungen übernimmt, etwa Master/Lock. Änderungen an anderen Geräten bleiben ignoriert.
+*   **Hierarchische Synchronisation (Master/Lock):** Aktiviert einen "Folge dem Anführer"-Sync-Modus: Die Gruppe folgt Änderungen am Master und setzt Änderungen an anderen Geräten zurück. Siehe [Sync-Modi](#erweiterte-sync-modi).
 
 ### Externe Sensoren
 
-Nutze **mehrere externe Sensoren** für Temperatur und Luftfeuchtigkeit, um Mitgliedswerte zu überschreiben, und schreibe die Werte optional zurück in TRV-Kalibrierungsziele.
+Nutze **einen oder mehrere externe Sensoren** für Temperatur und Luftfeuchtigkeit. Die Gruppe verwendet dann deren Messwerte statt der Werte ihrer Mitglieder.
 
 ### Geräte-Kalibrierung
 
 Schreibe den externen Sensorwert zurück in deine TRVs, um deren interne Temperaturmessung zu korrigieren.
 
-*   **Modi:** Absolut (Standard), Offset (Delta-Berechnung) und Skaliert (x100 für Danfoss Ally).
+*   **Modi:** Absolut (Standard) schreibt den Sensorwert selbst, Skaliert denselben Wert mal 100 (für Danfoss Ally). Offset schreibt die Differenz zwischen dem Sensor und der eigenen Messung des Geräts. Zu welchem Mitglied eine Entität gehört, erkennt die Gruppe selbst; findet sie keines, nimmt sie den Durchschnitt der Gruppe.
 *   **Invertierter Offset:** Für Geräte, die bei einem höheren Offset eine *niedrigere* Temperatur melden, wählst du sie unter **Invertierte Offset-Ziele** aus — der Offset wird dann mit umgekehrtem Vorzeichen geschrieben.
 *   **Heartbeat:** Sendet den Kalibrierungswert periodisch erneut, um Sensor-Timeouts bei Zigbee-Geräten zu vermeiden.
 *   **Ausgeschaltete Mitglieder ignorieren:** Verhindert das Senden von Kalibrierungs-Updates an TRVs, die aktuell `aus` sind, und schont so den Akku bei drahtlosen Geräten.
@@ -160,77 +161,59 @@ Schreibe den externen Sensorwert zurück in deine TRVs, um deren interne Tempera
 
 Steuert, was passiert, wenn ein Mitgliedsgerät direkt geändert wird (z. B. über seine eigene App oder physische Tasten) — nicht wenn du die Gruppe selbst steuerst.
 
-* **Sync-Modi**
+Du wählst einen **Sync-Modus** und die **Sync-Attribute**, etwa HVAC-Modus, Temperatur oder Preset. Was mit einer Änderung am Gerät passiert, hängt davon ab, ob das geänderte Attribut ausgewählt ist:
 
-  Das Verhalten jedes Modus hängt davon ab, ob das geänderte Attribut unter **Sync-Attribute** ausgewählt ist oder nicht. Betrachte die beiden Spalten als zwei unabhängige Regeln, die der Modus anwendet:
+| Sync-Modus | Sync-Attribut ausgewählt | Sync-Attribut nicht ausgewählt |
+|---|---|---|
+| **Deaktiviert** | wird ignoriert | wird ignoriert |
+| **Mirror** | wird auf alle Geräte gespiegelt | wird ignoriert |
+| **Lock** | wird zurückgesetzt | wird ignoriert |
+| **Mirror/Lock** | wird auf alle Geräte gespiegelt | wird zurückgesetzt |
+| **Master/Lock** | am **Master-Gerät**: wird auf alle Geräte gespiegelt<br>an jedem anderen Gerät: wird zurückgesetzt | wird ignoriert |
+| **Nur übernehmen** | wird von der Gruppe übernommen, die anderen Geräte bleiben, wie sie sind | wird ignoriert |
 
-  | Sync-Modus | Attribut ausgewählt | Attribut nicht ausgewählt |
-  |---|---|---|
-  | **Deaktiviert** | Ignorieren | Ignorieren |
-  | **Mirror** | Spiegeln ¹ | Ignorieren |
-  | **Lock** | Zurücksetzen ¹ | Ignorieren |
-  | **Mirror/Lock** | Spiegeln ¹ | Zurücksetzen ¹ |
-  | **Master/Lock** | Master: Spiegeln · Nicht-Master: Zurücksetzen ¹ | Ignorieren |
-  | **Nur übernehmen** | Übernehmen ² | Ignorieren |
+*   **Ignoriert** heißt: Die Änderung bleibt am Gerät, bis die Gruppe das nächste Mal ihre eigenen Einstellungen sendet, etwa beim nächsten Zeitblock.
+*   **Ein Gerät auszuschalten** gilt als Änderung des HVAC-Modus: Bei **Mirror** geht die ganze Gruppe aus, bei **Lock** wird das Gerät wieder eingeschaltet. Willst du das nicht, aktiviere [Aus-Status der Mitglieder respektieren](#aus-status-der-mitglieder-respektieren). Bei **Nur übernehmen** geht die Gruppe auch ohne diese Option erst aus, wenn kein Gerät mehr läuft.
 
-  - *¹ Mit aktiviertem **Respektiere Aus-Status der Mitglieder (Sync)**: Mitglieder, die manuell `aus` geschaltet wurden, werden in Ruhe gelassen — ihr `aus` wird weder gespiegelt noch zurückgesetzt.*
-  - *² **Nur übernehmen** passt die Einstellungen der Gruppe an das geänderte Gerät an, gibt die Änderung aber nie an die anderen Mitglieder weiter. Ein `aus` geschaltetes Gerät schaltet die ganze Gruppe erst dann `aus`, wenn kein anderes Mitglied mehr läuft — unabhängig von der Option **Respektiere Aus-Status der Mitglieder (Sync)**.*
-
-* **Sync-Attribute**
-
-  Mit Sync-Attributen kannst du bestimmte Attribute wie HVAC-Modus, Zieltemperatur oder Preset-Modus für die Synchronisation auswählen. Die Bedeutung ausgewählter oder nicht ausgewählter Attribute hängt vom **Sync-Modus** ab:
-
-  | Modus | Rolle der **Sync-Attribute** |
-  |---|---|
-  | **Mirror** | **ausgewählte** Attribute werden gespiegelt, **nicht ausgewählte** Attribute werden ignoriert. |
-  | **Lock** | **ausgewählte** Attribute werden zurückgesetzt, **nicht ausgewählte** Attribute werden ignoriert. |
-  | **Mirror/Lock** | **ausgewählte** Attribute werden gespiegelt, **nicht ausgewählte** Attribute werden zurückgesetzt. |
-  | **Master/Lock** | **ausgewählte** Attribute werden von der **Master-Entität** gespiegelt, **nicht ausgewählte** Attribute werden ignoriert. Änderungen von Nicht-Master-Geräten werden für die ausgewählten Attribute zurückgesetzt; unausgewählte Attribute werden ignoriert. |
-  | **Nur übernehmen** | **ausgewählte** Attribute werden in die Einstellungen der Gruppe übernommen, **nicht ausgewählte** Attribute werden ignoriert. An die anderen Mitglieder wird nichts gesendet. |
-
-*  **Respektiere Aus-Status der Mitglieder (Sync):** Wenn ein Mitglied manuell `aus` geschaltet wird, spiegelt die Gruppe dieses `aus` weder auf andere, noch erzwingt sie es zurück — das Mitglied wird einfach in Ruhe gelassen. Die eine Ausnahme: Wenn es das *letzte* aktive Mitglied ist, akzeptiert die Gruppe das `aus`, und ihr eigenes Ziel wechselt ebenfalls auf `aus`.
+Einige Fälle folgen nicht dem Sync-Modus, etwa eine Änderung bei offenem Fenster. Sie stehen in [SO_FUNKTIONIERT_ES.md](SO_FUNKTIONIERT_ES.md#wenn-jemand-ein-gerät-direkt-ändert).
 
 ### Fenstersteuerung
 
-Schaltet die Heizung automatisch aus oder setzt eine Frostschutztemperatur, wenn Fenster oder Türen geöffnet werden, und stellt den vorherigen Zustand beim Schließen wieder her. Befehle an die Gruppe bei geöffnetem Fenster aktualisieren den Zielzustand für das Schließen, ohne die Geräte sofort anzusteuern — außer dem Ausschalten der Gruppe, das sofort wirkt. Unterstützt Binärsensoren, `input_boolean`-Helfer und Rollladen-/Fensterentitäten (Cover).
+Schaltet die Geräte aus, solange ein Fenster oder eine Tür offen ist, oder stellt sie auf eine feste Temperatur, etwa als Frostschutz (**Aktion bei offenem Fenster**). Nach dem Schließen bekommen sie wieder den Zielzustand der Gruppe. Als Sensoren eignen sich Binärsensoren, `input_boolean`-Helfer und Cover-Entitäten.
 
-*   **Raum- + Zonensensoren:** Kombiniert einen schnell reagierenden Raumsensor mit einem langsam reagierenden Zonensensor (z. B. für eine ganze Etage). Der Raum ist Teil der Zone: Werden beide genutzt, **muss der Zonensensor den Raumsensor enthalten** (nimm den Raumsensor in die Zonen-Gruppe auf). Sonst gelten die eingestellten Verzögerungen nicht mehr.
-*   **Konfigurierbare Verzögerungen:** Lege eigene Reaktionszeiten für Öffnen und Schließen fest.
-*   **Aktion bei offenem Fenster:** Wähle zwischen vollständigem `aus` oder einem konfigurierbaren Temperatur-Sollwert.
-*   **Wiederherstellung beim Fensterschließen:** Was das Schließen des Fensters sendet. **Gesamter Zielzustand** (Standard) stellt den ganzen Zielzustand der Gruppe wieder her. **Nur die geänderte Einstellung** sendet nur den Modus (Ausschalten) oder die Temperatur (Temperatur setzen) — Zeitplan-Änderungen und übernommene Geräteänderungen bei offenem Fenster bleiben im Zielzustand, bis er erneut gesendet wird, während ein direkter Gruppenbefehl beim Schließen immer den gesamten Zielzustand wiederherstellt.
-*   **Manuelle Änderungen übernehmen:** Was mit Änderungen passiert, die **direkt an einem Gerät** bei offenem Fenster gemacht werden (Befehle an die Gruppe aktualisieren den Zielzustand immer). Übernommene Geräteänderungen werden nie sofort angewendet — bis die Fenster schließen, gilt die Aktion bei offenem Fenster.
-    *   **Aus:** Geräteänderungen werden verworfen.
-    *   **Alle:** Geräteänderungen werden im Zielzustand der Gruppe gemerkt (wenn ein Sync-Modus aktiv ist, der sie übernimmt); das Schließen der Fenster wendet sie mit **Gesamter Zielzustand** an.
-    *   **Nur Master:** *(Erfordert Master-Entität)* Nur Änderungen direkt am Master-Gerät werden gemerkt — wenn ein Sync-Modus aktiv ist, der sie übernimmt, etwa Master/Lock.
+Was Befehle an die Gruppe bei offenem Fenster bewirken und was gilt, wenn zugleich niemand zu Hause ist, steht in [SO_FUNKTIONIERT_ES.md](SO_FUNKTIONIERT_ES.md#was-vorübergehend-vorrang-hat).
+
+*   **Raum- und Zonensensor:** Ein Raumsensor löst schnell aus, ein Zonensensor, etwa für die ganze Etage, erst später. Nutzt du beide, **muss der Zonensensor den Raumsensor enthalten** (nimm den Raumsensor in die Zonen-Gruppe auf). Sonst gelten die eingestellten Verzögerungen nicht mehr.
+*   **Verzögerungen:** Für das Öffnen (Raum und Zone) und das Schließen getrennt einstellbar.
+*   **Wiederherstellung beim Fensterschließen:** **Gesamter Zielzustand** (Standard) sendet alles. **Nur die geänderte Einstellung** sendet nur, was die Aktion bei offenem Fenster geändert hat: den Modus oder die Temperatur. Was der Zeitplan oder eine übernommene Geräteänderung inzwischen sonst geändert hat, bekommen die Geräte dann erst, wenn der Zielzustand das nächste Mal gesendet wird. Nach einem Befehl an die Gruppe wird immer der gesamte Zielzustand gesendet.
+*   **Manuelle Änderungen übernehmen:** Übernimmt Änderungen, die bei offenem Fenster **direkt an einem Gerät** gemacht werden, in den Zielzustand. Welche Änderungen zählen, entscheidet der [Sync-Modus](#erweiterte-sync-modi). Sie wirken erst nach dem Schließen. Ist die Option aus (Standard), werden sie verworfen.
 
 ### Anwesenheitssteuerung
 
-Verwaltet Klimaeinstellungen basierend auf Raumanwesenheit. Wähle einen oder mehrere Trigger (`binary_sensor`, `input_boolean`, `calendar`, `device_tracker` oder `person`), optional beschränkt auf bestimmte **Zonen** (z. B. um nur auszulösen, wenn sich jemand tatsächlich "zu Hause" befindet). Konfiguriere Verzögerungen und Fallback-Aktionen für den Fall, dass der Raum leer wird. Die Gruppe gilt als belegt, wenn **irgendein** Sensor Anwesenheit meldet.
+Stellt die Geräte auf einen Abwesenheitswert, solange niemand da ist. Als Sensoren eignen sich `binary_sensor`, `input_boolean`, `calendar`, `device_tracker` und `person`. Es reicht, wenn **irgendein** Sensor Anwesenheit meldet. Personen und Device Tracker kannst du auf bestimmte **Zonen** beschränken, etwa „Zuhause“. Für das Verlassen und die Rückkehr lässt sich je eine Verzögerung einstellen.
 
-*   **Ausschalten:** Mitglieder werden `aus` geschaltet, während Abwesenheit erkannt wird (Standard).
-*   **Abwesenheits-Offset:** Die Zieltemperatur wird um einen festen Offset reduziert (z. B. −2 °C). Der Offset wird relativ zur *aktuellen Zieltemperatur* der Gruppe angewendet. Ändert sich ein Zeitplan während der Abwesenheit, wird der Offset automatisch auf den neuen geplanten Wert erneut angewendet.
-*   **Abwesenheits-Temperatur (fest):** Mitglieder werden auf eine feste absolute Temperatur gesetzt.
-*   **Abwesenheits-Temperatur (Grenze):** Die Abwesenheits-Temperatur wirkt als Grenze. Solange die Geräte heizen, wird sie nur verwendet, wenn sie unter dem aktuellen Ziel liegt, und solange sie kühlen nur, wenn sie darüber liegt — ein niedrigeres Nachtziel bleibt, wie es ist. Sonst wird sie wie gewohnt gesetzt.
-*   **Abwesenheits-Preset:** Ein Preset-Modus wird an Mitglieder gesendet, die ihn unterstützen.
+Die **Abwesenheits-Aktion** legt fest, was die Geräte bekommen:
 
-Kehrt die Anwesenheit zurück, stellt die Gruppe alle Mitglieder auf den aktuellen Zielzustand wieder her. Befehle an die Gruppe während einer Abwesenheit aktualisieren den Zielzustand für die Rückkehr; das Ausschalten der Gruppe wirkt sofort, und wird eine ausgeschaltete Gruppe wieder eingeschaltet, schalten die Geräte sofort auf den Abwesenheitswert ein (sofern die Abwesenheits-Aktion nicht **Ausschalten** ist). Prioritätsreihenfolge: Der **Hauptschalter** gewinnt immer gegen die **Fenstersteuerung**, die wiederum immer gegen die **Anwesenheitssteuerung** gewinnt.
+*   **Ausschalten** (Standard): Alle Geräte gehen aus.
+*   **Abwesenheits-Versatz:** Die Zieltemperatur der Gruppe, verschoben um einen festen Wert (z. B. −2 °C). Ändert sich das Ziel während der Abwesenheit, etwa durch den Zeitplan, ändert sich der Abwesenheitswert mit.
+*   **Abwesenheits-Temperatur (fest):** Eine feste Temperatur.
+*   **Abwesenheits-Temperatur (Grenze):** Beim Heizen gilt die niedrigere von Zieltemperatur und Abwesenheits-Temperatur, beim Kühlen die höhere. Ein niedrigeres Nachtziel bleibt also, wie es ist. In allen anderen Modi gilt die Abwesenheits-Temperatur.
+*   **Abwesenheits-Preset:** Ein [Gruppen-Preset](#gruppen-presets) gilt für alle Geräte, ein Geräte-Preset nur für die Geräte, die es kennen.
 
-*   **Aus-Zustand der Mitglieder respektieren (Anwesenheit):** Selbst ausgeschaltete Geräte bleiben in Ruhe — beim Verlassen, bei der Rückkehr oder in beiden Fällen, je nach Auswahl. Das gilt nicht bei der Abwesenheits-Aktion **Ausschalten**: dort hat die Gruppe die Geräte selbst ausgeschaltet und schaltet sie bei der Rückkehr alle wieder ein.
+Bei der Rückkehr bekommen alle Geräte wieder den Zielzustand der Gruppe. Was Befehle an die Gruppe während der Abwesenheit bewirken und was gilt, wenn zugleich ein Fenster offen ist, steht in [SO_FUNKTIONIERT_ES.md](SO_FUNKTIONIERT_ES.md#was-vorübergehend-vorrang-hat). Bereits ausgeschaltete Geräte lässt die Gruppe auf Wunsch in Ruhe, siehe [Aus-Status der Mitglieder respektieren](#aus-status-der-mitglieder-respektieren).
 
 ### Zeitplan-Automatisierung
 
 Integriere native HA-`schedule`- oder `calendar`-Helfer, um deine Klimaeinstellungen pro Zeitblock zu automatisieren. Du kannst Temperatur und HVAC-Modus direkt in den Daten des Zeitplans festlegen, und die Gruppe handhabt Übergänge intelligent: Wenn eine Zeitplanänderung eintritt, während die **Fenstersteuerung** aktiv ist (z. B. die Heizung pausiert ist), wird das neue Ziel sofort angewendet, sobald alles geschlossen ist (mit **Gesamter Zielzustand**, dem Standard für die Wiederherstellung beim Fensterschließen).
 
-Zeitpläne können per Dienst live umgeschaltet werden (z. B. für "Urlaub"- oder "Gäste"-Modi). Wird der Dienst ohne Entität aufgerufen, setzt er auf den konfigurierten Standard zurück und wendet den aktuellen Zeitblock erneut an.
+Zeitpläne können per Dienst live umgeschaltet werden (z. B. für "Urlaub"- oder "Gäste"-Modi), siehe [`set_schedule_entity`](#climate_group_helperset_schedule_entity).
 
 *   **Kalender-Unterstützung:** `calendar.*`-Entitäten funktionieren genauso wie `schedule.*`-Entitäten. Die Zeitblock-Daten werden aus dem **Beschreibungsfeld** jedes Ereignisses gelesen, im selben `key: value`-YAML-Format wie die zusätzlichen Zeitplan-Daten. Siehe [Zeitplan-Konfiguration & Meta-Keys](#zeitplan-konfiguration--meta-keys) für Details.
 *   **Bypass-Ebene:** Eine zweite `schedule.*`- oder `calendar.*`-Entität kann als **Prioritätsebene** über deinem Haupt-Zeitplan fungieren. Ist ein Bypass-Zeitblock aktiv, überschreiben dessen Attribute den Haupt-Zeitblock (Bypass gewinnt bei Konflikten).
-*   **Fallback bei inaktivem Zeitplan:** Ein optionaler Zustand (z. B. Nachtabsenkung oder Ausschalten), der außerhalb der aktiven Zeitblöcke für den Haupt-Zeitplan einspringt — lückenlose 24/7-Zeitpläne sind damit unnötig. Die Bypass-Ebene arbeitet unverändert weiter und überschreibt ihn, solange sie aktiv ist.
-*   **Per Dienst geänderte Werte beibehalten (Zeitplan):** Stellt sicher, dass per Dienst geänderter Haupt-Zeitplan, Bypass-Entität, Fallback-Zustand und manuelle Haltezeit einen Home-Assistant-Neustart überstehen. Wenn deaktiviert, kehrt die Gruppe nach einem Neustart immer zu ihren konfigurierten Standardwerten zurück.
-*   **Respektiere Aus-Status der Mitglieder (Zeitplan):** Mitglieder, die manuell `aus` geschaltet wurden, werden bei geplanten Änderungen übersprungen — sie werden nicht zurück eingeschaltet.
-*   **Manuelle Haltezeit:** Eine manuelle Änderung an der Gruppe — jede Einstellung, auch eine, die der Sync-Modus von einem Gerät übernimmt — hält für eine konfigurierbare Dauer, danach übernimmt der Zeitplan wieder mit dem *dann* aktuellen Zeitblock. Eine Dauer von `0` deaktiviert die Haltezeit — deine Änderung bleibt dann bis zum Beginn des nächsten Zeitblocks bestehen. Setzt du den Zeitplan mit dem Reset-Dienst zurück, endet eine laufende Haltezeit vorzeitig. Die Dauer lässt sich auch zur Laufzeit per Dienst ändern.
-
-> **Hinweis — Ausschalten außerhalb aktiver Zeitblöcke:** Um die Gruppe in der inaktiven Phase abzuschalten, setze `hvac_mode: off` im Fallback. Verwende hier **nicht** den `turn_off`-Meta-Key — er ist ein einmaliger Auslöser für die Hauptschalter-Sperre, die aktiv bleibt, bis ein Zeitblock sie explizit mit `turn_off: false` freigibt. Ein `turn_off: true` im Fallback würde also den nächsten Heiz-Zeitblock blockiert lassen.
+*   **Fallback bei inaktivem Zeitplan:** Ein optionaler Zustand (z. B. Nachtabsenkung oder Ausschalten), der außerhalb der aktiven Zeitblöcke für den Haupt-Zeitplan einspringt — lückenlose 24/7-Zeitpläne sind damit unnötig. Die Bypass-Ebene arbeitet unverändert weiter und überschreibt ihn, solange sie aktiv ist. Siehe [Fallback bei inaktivem Zeitplan](#fallback-bei-inaktivem-zeitplan).
+*   **Per Dienst geänderte Werte beibehalten (Zeitplan):** Behält einen per Dienst gesetzten Haupt-Zeitplan, Bypass, Fallback-Zustand oder eine per Dienst gesetzte manuelle Haltezeit über einen Neustart hinweg. Siehe [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte).
+*   **Aus-Status der Mitglieder respektieren (Zeitplan):** Lässt ausgeschaltete Geräte in Ruhe. Siehe [Aus-Status der Mitglieder respektieren](#aus-status-der-mitglieder-respektieren).
+*   **Manuelle Haltezeit:** Eine manuelle Änderung an der Gruppe — jede Einstellung, auch eine, die der Sync-Modus von einem Gerät übernimmt — hält für eine konfigurierbare Dauer, danach übernimmt der Zeitplan wieder mit dem *dann* aktuellen Zeitblock. Eine Dauer von `0` deaktiviert die Haltezeit — deine Änderung bleibt dann bis zum Beginn des nächsten Zeitblocks bestehen. Setzt du den Zeitplan mit dem Reset-Dienst zurück, endet eine laufende Haltezeit vorzeitig. Die Dauer lässt sich auch per Dienst ändern, siehe [`set_schedule_hold_duration`](#climate_group_helperset_schedule_hold_duration).
 
 ### Zeitplan-Konfiguration & Meta-Keys
 
@@ -291,16 +274,9 @@ Du kannst Attribute weglassen, die du nicht brauchst — verwende z. B. nur `hva
 | `window_mode` | `disabled` | `window_mode: disabled` | Pausiert die **Fenstersteuerung** für die Dauer des Zeitblocks — ein offenes Fenster schaltet die Heizung nicht mehr aus. Steht ein Fenster beim Start des Zeitblocks bereits offen, geht die Heizung wieder an. |
 | `presence_mode` | `disabled`, `away` | `presence_mode: disabled` | Pausiert die **Anwesenheitssteuerung** für die Dauer des Zeitblocks. `disabled` lässt die Heizung laufen, unabhängig davon, was die Sensoren melden (Gäste, Vorheizen); `away` erzwingt für den gesamten Zeitblock das Abwesenheitsverhalten, ebenfalls unabhängig von den Sensoren (Urlaub). |
 | `calibration_mode` | `disabled` | `calibration_mode: disabled` | Pausiert die **Kalibrierung** für die Dauer des Zeitblocks — es werden keine Kalibrierwerte an die Geräte geschrieben. Am Zeitblock-Ende wird der aktuelle Wert einmal geschrieben, damit die Geräte wieder aktuell sind. |
-| `isolation_bypass` | `all`, eine Regelnummer oder eine Liste davon | `isolation_bypass: 2` | Pausiert die genannten Regeln der **Mitglieder-Isolation** für die Dauer des Zeitblocks, sodass deren Geräte mitheizen. Die Regeln sind nach ihrer Position in den Einstellungen nummeriert (1–4); `all` pausiert alle Regeln. Ein Gerät, das von zwei Regeln erfasst wird, bleibt aus, solange die nicht pausierte Regel weiterhin greift. |
+| `isolation_bypass` | `all`, eine Regelnummer oder eine Liste davon | `isolation_bypass: 2` | Pausiert die genannten Regeln der **Mitglieder-Isolation** für die Dauer des Zeitblocks, sodass deren Geräte mitheizen. Die Regeln sind nach ihrer Position in den Einstellungen nummeriert (1–4); `all` pausiert alle Regeln. |
 
-Die letzten vier Schlüssel **pausieren** eine Funktion, sie schalten nie eine ein.
-Eine in den Einstellungen ausgeschaltete Funktion hat nichts laufen, was ein
-Zeitblock übernehmen könnte — deshalb nimmt keiner von ihnen einen Wert, der etwas
-einschaltet: `window_mode`, `presence_mode` und `calibration_mode` akzeptieren
-`disabled` — dazu `away`, das das Abwesenheitsverhalten erzwingt statt etwas zu
-erschaffen —, und `isolation_bypass` nennt die Regeln, die pausieren. Endet ein Zeitblock, werden die Sensoren frisch gelesen und
-übernehmen wieder in beide Richtungen: ein weiterhin offenes Fenster schaltet die
-Heizung erneut aus, ein weiterhin leerer Raum startet das Abwesenheitsverhalten.
+Die letzten vier Keys **pausieren** eine Funktion, die in den Einstellungen eingeschaltet ist. Nur `presence_mode: away` wirkt auch bei ausgeschalteter **Anwesenheitssteuerung**: Es erzwingt das Abwesenheitsverhalten. Endet der Zeitblock, gilt wieder, was die Sensoren dann melden: Ist das Fenster noch offen, geht die Heizung wieder aus. Ist der Raum noch leer, beginnt das Abwesenheitsverhalten.
 
 **Beispiel — Nacht-Zeitblock, der alles ausschaltet:**
 ```yaml
@@ -325,7 +301,25 @@ hvac_mode: heat
 temperature: 17.0
 ```
 
-Um die Gruppe außerhalb der aktiven Zeitblöcke abzuschalten, setze hier `hvac_mode: off` — nicht den `turn_off`-Meta-Key. Nur ein ausdrückliches `turn_off: false` löst diese Sperre wieder, und auf den Fallback folgt kein Zeitblock, der das tun könnte — der nächste Heiz-Zeitblock bliebe blockiert.
+Um die Gruppe außerhalb der aktiven Zeitblöcke auszuschalten, setze hier `hvac_mode: off`, nicht den Meta-Key `turn_off`. `turn_off: true` schaltet den Hauptschalter aus, und der bleibt aus, bis ein Zeitblock `turn_off: false` setzt oder du ihn wieder einschaltest. Bis dahin erreicht kein Heiz-Zeitblock die Geräte.
+
+### Aus-Status der Mitglieder respektieren
+
+Schaltest du ein einzelnes Gerät selbst aus, etwa den Heizkörper in einem unbenutzten Zimmer, schaltet der nächste automatische Befehl es wieder ein, oder der Sync-Modus schaltet die anderen Geräte mit aus. Drei Optionen verhindern das und lassen ausgeschaltete Geräte in Ruhe:
+
+| Option | Gilt für |
+|---|---|
+| **Aus-Status der Mitglieder respektieren (Sync)** | den [Sync-Modus](#erweiterte-sync-modi). Er schaltet weder das Gerät wieder ein noch die anderen mit aus. |
+| **Aus-Status der Mitglieder respektieren (Zeitplan)** | den Zeitplan, auch für Bypass und Fallback-Zustand. |
+| **Aus-Status der Mitglieder respektieren (Anwesenheit)** | das Verlassen, die Rückkehr oder beides, je nach Auswahl. Die Option wirkt nicht, wenn die Abwesenheits-Aktion die Geräte selbst ausschaltet, etwa **Ausschalten** oder ein Gruppen-Preset mit `hvac_mode: off`: Dann schaltet die Gruppe bei der Rückkehr alle wieder ein. |
+
+**Wenn alle Geräte aus sind**
+
+*   **Sync:** Schaltest du das letzte noch laufende Gerät aus, geht auch die Gruppe aus.
+*   **Zeitplan:** Der nächste Zeitblock, der heizt oder kühlt, schaltet die Geräte wieder ein. Sonst käme die Gruppe nach einem Zeitblock, der sie ausschaltet, nicht wieder in Gang.
+*   **Anwesenheit:** Die Geräte bleiben aus.
+
+Alle anderen Befehle erreichen ein ausgeschaltetes Gerät weiterhin und können es wieder einschalten: ein Befehl an die Gruppe, das Schließen eines Fensters oder das Ende eines Boosts.
 
 ### Geräte-Presets
 
@@ -337,9 +331,7 @@ Ein Preset, das die Geräte selbst anbieten (etwa `eco` oder `away`), wird an di
 
 ### Gruppen-Presets
 
-Definiere eigene benannte Presets für die Gruppe — z. B. `eco`, `guest` oder `ventilate` — jedes davon einer Reihe von Climate-Attributen (Solltemperatur, HVAC-Modus, Lüfterstufe, Schwenkmodus) in YAML zugeordnet. Wählst du eines dieser Presets aus, werden seine Attribute sofort auf die Gruppe und alle Mitglieder angewendet — genauso, als würdest du die Temperatur oder den HVAC-Modus direkt ändern. Das ist eine schlanke Alternative zum Master-Preset-Muster für Gruppen, die keine eigene Master-Entität benötigen.
-
-Presets lassen sich an zwei Stellen festlegen. **Konfigurations-Presets** trägst du in den Einstellungen der Gruppe ein; sie bleiben, wie sie sind, bis du sie dort änderst. **Laufzeit-Presets** setzt der Dienst `climate_group_helper.set_group_preset` — aus einer Automatisierung oder einem Skript — und sie lassen sich jederzeit ändern, ohne die Einstellungen anzufassen. Beide verwenden dasselbe YAML-Format wie unten gezeigt; wie die beiden zusammenspielen, steht am Ende dieses Abschnitts.
+Ein Gruppen-Preset ist ein Name mit einem Satz Werte, zum Beispiel `eco` mit 17 °C. Wählst du es an der Gruppe aus, gelten seine Werte sofort für alle Mitglieder. Deine Presets legst du als YAML in den Einstellungen der Gruppe fest; ein Preset kann dieselben [Klima-Attribute](#zeitplan-konfiguration--meta-keys) setzen wie ein Zeitblock, aber kein anderes Preset auswählen.
 
 **Beispiel (Gruppen-Presets Konfiguration):**
 ```yaml
@@ -353,31 +345,37 @@ ventilate:
   hvac_mode: off
 ```
 
-*   **Hat Vorrang vor Geräte-Presets, in beide Richtungen:** Teilt sich ein Gruppen-Preset einen Namen mit einem Preset, das ein Mitgliedsgerät nativ anbietet (z. B. beide heißen `eco`, wie oben), wird die eigene Definition der Gruppe verwendet — die Version des Geräts wird nie gesendet. Wechselt ein Gerät von sich aus in dieses Preset, wechselt die Gruppe in ihr Gruppen-Preset. Die Einstellungsseite warnt dich bei einem gemeinsamen Namen.
-*   **Verlässt die Gruppe, sobald du abweichst:** Änderst du ein Attribut, das das aktive Preset festlegt — an der Gruppe, per Zeitplan oder direkt an einem Mitglied unter Mirror-Sync — kehrt die Gruppe in ihren normalen, presetlosen Zustand zurück. Änderst du ein Attribut, das das Preset nicht berührt, bleibt es aktiv.
+Ein Preset setzt nur, was es auflistet: `ventilate` schaltet die Geräte aus und lässt die Zieltemperatur unverändert.
 
-**Presets können auch Automatikfunktionen pausieren.** Ein Preset darf dieselben Pausier-Schlüssel tragen wie ein Zeitblock (`window_mode`, `presence_mode`, `calibration_mode`, `isolation_bypass` sowie `sync_mode`, `sync_attributes` und `group_offset` — siehe die Meta-Schlüssel-Tabelle weiter oben). Sie gelten, solange das Preset ausgewählt ist, und werden beim Verlassen wieder aufgehoben:
+**Ein Preset verlassen**
+
+*   **„Keine“ auswählen** beendet das Preset. Temperatur und Modi, die es gesetzt hat, bleiben, bis etwas sie ändert.
+*   **Einen Wert ändern, den das Preset setzt,** beendet es ebenfalls — egal ob du ihn an der Gruppe änderst, ein Zeitblock es tut oder der Sync-Modus ihn von einem Gerät übernimmt. Änderst du etwas anderes, bleibt das Preset ausgewählt.
+
+**Gleicher Name wie ein Geräte-Preset**
+
+Bietet ein Gerät ein Preset mit demselben Namen an, gilt das Gruppen-Preset, und die Version des Geräts wird nie gesendet. Wechselt das Gerät von sich aus in dieses Preset und übernimmt der Sync-Modus die Änderung, wechselt die Gruppe in ihr Gruppen-Preset. Die Einstellungsseite warnt dich bei einem gemeinsamen Namen.
+
+**Meta-Keys in einem Preset**
+
+Ein Preset kann auch die [Meta-Keys](#zeitplan-konfiguration--meta-keys) eines Zeitblocks tragen, zum Beispiel um eine Funktion zu pausieren. Sie gelten, solange das Preset ausgewählt ist:
 
 ```yaml
-party:
+guest:
   temperature: 21.5
-  window_mode: disabled     # die Terrassentür darf offen stehen
-  presence_mode: disabled   # die Heizung bleibt an, unabhängig von den Sensoren
-wellness:
+  presence_mode: disabled   # die Heizung bleibt an, auch wenn die Sensoren niemanden melden
+shower:
   temperature: 23.0
-  isolation_bypass: 2       # das Gerät der zweiten Isolationsregel darf mitheizen
+  isolation_bypass: 2       # der Handtuchheizkörper aus der zweiten Isolationsregel heizt mit
 ```
 
-*   **Ein Preset darf auch nur aus Pausier-Schlüsseln bestehen** — ein „Lüften"-Preset, das ausschließlich verhindert, dass die Fenstersteuerung die Heizung abschaltet, ist eine gültige Definition.
-*   **Wollen ein Zeitblock und ein Preset dasselbe, gewinnt das Preset**, und der Wert des Zeitblocks kommt zurück, sobald du das Preset verlässt. Das gilt in beide Richtungen: Endet der Zeitblock, hebt das nicht auf, was das Preset angefordert hat.
-*   **`turn_off` ist der einzige Schlüssel, den Presets nicht nutzen können** — Presets setzen Temperaturen und Modi; der Hauptschalter bleibt dir und dem Zeitplan vorbehalten.
+*   Ein Preset darf auch nur aus Meta-Keys bestehen.
+*   Setzen das Preset und der aktuelle Zeitblock denselben Meta-Key, gilt der Wert des Presets. Der Wert des Zeitblocks übernimmt, sobald du das Preset verlässt.
+*   `turn_off` gibt es in Presets nicht. Der Hauptschalter bleibt dir und dem Zeitplan vorbehalten.
 
-**Konfigurations- und Laufzeit-Presets zusammen.** Die Gruppe bietet die Presets aus beiden Stellen in einer Liste an, und ein ausgewähltes Preset verhält sich gleich, egal wo es festgelegt wurde. Jede Stelle behält aber ihre eigenen Presets. Die Einstellungsseite zeigt nur die Konfigurations-Presets. Der Dienst ändert nur Laufzeit-Presets und lässt die Konfigurations-Presets unberührt. Die aktuell gesetzten Laufzeit-Presets stehen im Attribut `runtime_group_presets` der Gruppe.
+**Presets aus einer Automatisierung**
 
-Legen beide Stellen ein Preset mit demselben Namen fest, tritt das Laufzeit-Preset an seine Stelle. Ein Beispiel: Die Einstellungen legen `comfort` mit 21 °C fest, und ein Dienstaufruf setzt `comfort` auf 22 °C. Wählst du nun `comfort`, gelten 22 °C (ist es bereits ausgewählt, stellt die Gruppe sofort um), während die Einstellungsseite weiterhin 21 °C zeigt. Entfernst du `comfort` per Dienst, gelten wieder die 21 °C aus den Einstellungen — ist es ausgewählt, ebenfalls sofort.
-
-*   **Neustart:** Laufzeit-Presets bleiben über einen Home-Assistant-Neustart nur erhalten, wenn **Per Dienst geänderte Werte beibehalten (Presets)** aktiviert ist. Ohne diese Option startet die Gruppe nur mit ihren Konfigurations-Presets.
-*   **Zurücksetzen:** `climate_group_helper.reset` mit `presets` entfernt alle Laufzeit-Presets auf einmal und lässt die Konfigurations-Presets unverändert.
+Presets lassen sich auch mit dem Dienst [`set_group_preset`](#climate_group_helperset_group_preset) setzen, zum Beispiel mit Temperaturen von einem Dashboard-Schieberegler (siehe [Beispiel 10](BEISPIELE.md#10-sollwerte-über-einen-dashboard-schieberegler) und [Beispiel 11](BEISPIELE.md#11-zeitplan-als-einaus-schieberegler-für-die-temperaturen)). Sie funktionieren genauso, erscheinen aber nicht in den Einstellungen; siehe [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte). Sollen die Temperaturen stattdessen aus einem separaten Thermostat kommen, siehe [Beispiel 9](BEISPIELE.md#9-presets-über-ein-master-thermostat).
 
 ### Mitglieder-Offsets
 
@@ -387,39 +385,45 @@ Wende dauerhafte individuelle Offsets (±20 °C) auf jedes Gruppenmitglied an, u
 
 ### Mitglieder-Isolation
 
-Isoliere bestimmte Mitglieder vorübergehend von der Gruppe mithilfe von Sensoren oder Zustandsauslösern. Während die Isolation aktiv ist, werden diese Geräte von allen Gruppenberechnungen und der Synchronisation ausgeschlossen — als wären sie keine Mitglieder der Gruppe. Mindestens ein Mitglied muss immer aktiv bleiben, damit die Gruppe betriebsbereit bleibt.
+Nimmt einzelne Geräte vorübergehend aus der Gruppe heraus. Ein isoliertes Gerät zählt bei den Messwerten nicht mit und bekommt keine Befehle der Gruppe. Endet die Isolation, gehört es wieder dazu und bekommt den Zielzustand der Gruppe. Mindestens ein Gerät bleibt immer in der Gruppe.
 
-Du kannst **bis zu 4 unabhängige Isolationsregeln** pro Gruppe definieren, jede mit eigenem Auslöser, Mitgliederliste, Verzögerungen und Isolationsaktion — nützlich für Räume mit gemischten Gerätetypen. Ein Raum mit sowohl einem Heizkörper (nur Heizen) als auch einer Klimaanlage (Heizen/Kühlen) kann z. B. eine Regel nutzen, um die Klimaanlage zu isolieren, wenn die Gruppe auf `heat` wechselt, und eine zweite Regel, um den Heizkörper zu isolieren, wenn sie auf `cool` wechselt. Die **Isolationsaktion** jeder Regel steuert, welcher Befehl an das Mitglied gesendet wird, wenn die Isolation aktiviert — entweder ein HVAC-Modus (Standard: `off`) oder ein Preset-Modus für Geräte, die einen bestimmten Standby-Zustand benötigen.
+Du kannst **bis zu 4 Regeln** anlegen, jede für andere Geräte. Der **Trigger-Typ** legt fest, wann eine Regel greift:
 
-*   **Binärsensor:** Isolation aktiviert sich, wenn ein Binärsensor (z. B. Vorhangsensor, Belegungs-Helfer) auf `on` wechselt.
-*   **HVAC-Modus:** Isolation aktiviert sich, wenn der Zielmodus der Gruppe mit einer konfigurierten Menge übereinstimmt (z. B. Heizkörper isolieren, wenn auf `cool` gewechselt wird).
-*   **Mitglied aus:** Isoliert einzelne Mitglieder automatisch, wenn sie manuell `aus` geschaltet werden. Die Wiederherstellung erfolgt, sobald das Gerät wieder `ein` geschaltet wird.
-*   **Konfigurierbare Verzögerungen:** Lege eigene Reaktionszeiten für Aktivierung und Wiederherstellung fest (nur bei Sensor- und HVAC-Modus-Auslösern).
-*   **Isolationsaktion:** Wähle, welcher Befehl gesendet wird, wenn ein Mitglied isoliert wird. Standard ist, den HVAC-Modus auf aus zu setzen. Für Geräte ohne echten Aus-Modus (z. B. KNX-Fußbodenheizung) verwende stattdessen **Preset-Modus setzen**, um ein sicheres Standby-Preset zu setzen (z. B. `building_protection`).
+*   **Binärer Sensor:** solange ein Sensor `on` meldet, z. B. ein Vorhangsensor.
+*   **HVAC-Modus:** solange die Gruppe auf einen der gewählten Modi gestellt ist.
+*   **Mitglied aus:** wenn jemand ein Gerät von Hand ausschaltet, bis es wieder eingeschaltet wird. Die Regel gilt für jedes Gerät einzeln.
+
+Bei den ersten beiden kannst du Verzögerungen einstellen, und die **Isolationsaktion** bestimmt, was das Gerät beim Isolieren bekommt: einen HVAC-Modus (Standard: `off`) oder ein Preset. Das Preset ist für Geräte ohne Aus-Modus gedacht, z. B. `building_protection` bei einer KNX-Fußbodenheizung. Bei **Mitglied aus** ist beides ohne Wirkung, denn das Gerät ist schon aus.
+
+**Beispiel:** In einem Raum mit Heizkörper und Klimaanlage isoliert eine Regel die Klimaanlage, wenn die Gruppe heizt, und eine zweite den Heizkörper, wenn sie kühlt. Siehe [Beispiel 19](BEISPIELE.md#19-gemischt-heizkörper--klimaanlage-ein-gerät-pro-modus).
 
 ### Mitglieder-Vorlage
 
-Eine **Mitglieder-Vorlage** umhüllt einzelne Gruppenmitglieder mit einem virtuellen Fähigkeitsprofil, das sich von dem unterscheidet, was ihre Home-Assistant-Integration nativ meldet. Aus Sicht der Gruppe — und aller darauf aufbauenden Funktionen (Sync-Modus, Zeitplan, Kalibrierung usw.) — sieht und verhält sich das umhüllte Mitglied wie ein Gerät mit einem anderen Funktionsumfang. Das physische Gerät selbst bleibt unberührt.
+Eine **Mitglieder-Vorlage** erweitert Geräte um etwas, das sie selbst nicht anbieten: einen Heiz-/Kühlbereich oder einen Aus-Modus. Die Gruppe und alle ihre Funktionen behandeln ein solches Gerät dann so, als könnte es das. Das Gerät selbst wird nicht verändert.
 
 #### Bereichsvorlage
 
-Übersetzt ausgehende `heat_cool`-Bereichsbefehle in Einzel-Sollwert-Befehle für Mitglieder, deren HA-Integration nur ein einzelnes `temperature`-Attribut bereitstellt, obwohl das zugrunde liegende Gerät physisch automatischen Wechsel unterstützt. Die Gruppe stellt `target_temp_low` und `target_temp_high` bereit; jedes umhüllte Mitglied erhält basierend auf der aktuellen Raumtemperatur einen physischen Einzel-Sollwert-Befehl:
+Manche Geräte können heizen und kühlen, kennen aber nur eine einzige Zieltemperatur, andere können nur heizen oder nur kühlen. Mit der Bereichsvorlage (**Bereichsvorlage aktivieren**) bietet die Gruppe trotzdem **Heizen/Kühlen** mit einer unteren und einer oberen Temperatur an. Sie schaltet jedes dieser Geräte nach der Temperatur, die es selbst meldet:
 
-*   Temperatur **unter** `target_temp_low` → sendet `heat` + unteren Sollwert
-*   Temperatur **über** `target_temp_high` → sendet `cool` + oberen Sollwert
-*   Temperatur **innerhalb** des Bandes → sendet die konfigurierte **Deadband-Aktion**
+| Das Gerät meldet | Es bekommt |
+|---|---|
+| weniger als die untere Temperatur | Heizen, eingestellt auf die untere Temperatur |
+| mehr als die obere Temperatur | Kühlen, eingestellt auf die obere Temperatur |
+| etwas dazwischen (das Totband) | die **Deadband-Aktion** |
 
-*   **Deadband-Aktion:** Was zu tun ist, wenn sich der Raum bereits innerhalb des Zielbandes befindet: **Keine** (Standard), **Ausschalten** oder **Nur Lüftung**.
-*   **Im Totband entfeuchten:** Wenn aktiviert, schaltet die Gruppe Geräte im Temperatur-Totband automatisch auf **Trocknen** (oder **Nur Lüftung**), wenn die aktuelle Luftfeuchtigkeit die Zielfeuchtigkeit überschreitet. Aktivierung erfolgt sofort; eine Schmitt-Trigger-Hysterese und eine konfigurierbare Deaktivierungsverzögerung verhindern schnelles Takten. Temperatur-Heizen und -Kühlen haben immer Vorrang, sobald der Raum das Totband verlässt. Ein Feuchtigkeitswert ist Voraussetzung — entweder von einem Mitglied, das ihn meldet, oder von einem der Gruppe hinzugefügten Feuchtigkeitssensor; ohne ihn bietet die Gruppe keine einstellbare Zielfeuchtigkeit an.
-*   **Automatische Mitgliedserkennung:** Alle Mitglieder, die `heat_cool` **nicht** nativ melden, werden automatisch erfasst — keine manuelle Auswahl nötig. Mitglieder mit nativer `heat_cool`-Unterstützung bleiben unverändert. Dies ermöglicht auch den `heat_cool`-Modus für Gruppen, die ausschließlich aus reinen Heiz- und Kühlgeräten bestehen, ganz ohne natives `heat_cool`-Gerät.
-*   **Bedingtes Heizen/Kühlen:** Optional bietet die Gruppe **Heizen/Kühlen** und die Bereichssteuerung nur an, solange mindestens ein erreichbares Mitglied heizen und eines kühlen kann — nützlich, wenn eine saisonale Klimaanlage offline ist.
-*   **Erfasste Geräte folgen der Gruppe:** Ein von Hand geänderter Modus oder Sollwert an einem erfassten Gerät wird auf das zurückgesetzt, was der Bereich verlangt, unabhängig vom Sync-Modus — um ihn zu ändern, änderst du den Bereich der Gruppe.
+Ein Gerät, das nicht heizen oder kühlen kann, wenn es das müsste, bekommt ebenfalls die Deadband-Aktion.
+
+*   **Deadband-Aktion:** **Keine** (Standard), **Ausschalten** oder **Nur Lüftung**. Bei **Keine** behält das Gerät seinen Modus; heizt oder kühlt es noch, bleibt es auf die untere oder obere Temperatur eingestellt.
+*   **Im Totband entfeuchten:** Liegt die Temperatur im Totband, schaltet die Gruppe Geräte auf **Trocknen** (oder **Nur Lüftung**), wenn die Luftfeuchtigkeit über der Zielfeuchtigkeit liegt. Heizen und Kühlen haben immer Vorrang. Eine Hysterese und eine einstellbare Verzögerung verhindern ständiges Hin- und Herschalten. Dafür braucht die Gruppe einen Feuchtigkeitssensor oder ein Mitglied, das die Luftfeuchtigkeit misst; ohne beides bietet sie keine Zielfeuchtigkeit an.
+*   **Welche Geräte erfasst werden:** automatisch alle Mitglieder ohne eigenen Modus Heizen/Kühlen. Die anderen bleiben, wie sie sind. So kann auch eine Gruppe nur aus reinen Heiz- und Kühlgeräten Heizen/Kühlen anbieten.
+*   **Bedingtes Heizen/Kühlen:** Optional bietet die Gruppe Heizen/Kühlen nur an, solange mindestens ein erreichbares Mitglied heizen und eines kühlen kann, etwa wenn eine saisonale Klimaanlage offline ist.
+*   **Erfasste Geräte folgen der Gruppe:** Ein Modus oder eine Temperatur, die du von Hand an einem erfassten Gerät änderst, wird zurückgesetzt, unabhängig vom Sync-Modus. Ändere stattdessen den Bereich an der Gruppe.
 
 #### Aus-Vorlage
 
-Manche Heizgeräte — darunter viele Heizkörperthermostate — haben gar keinen Aus-Modus. Von sich aus ignorieren sie jedes „aus“ der Gruppe und heizen weiter: wenn du die Gruppe ausschaltest, beim Hauptschalter, bei offenem Fenster, bei Abwesenheit oder in einem Zeitplan-Slot mit „aus“. Mit der **Aus-Vorlage** (**Aus-Vorlage aktivieren**) schaltet die Gruppe ein solches Heizgerät aus, indem sie es auf Heizen mit seiner eigenen Minimaltemperatur stellt — auch aus Auto, Lüften oder Trocknen.
+Manche Heizgeräte — darunter viele Heizkörperthermostate — haben gar keinen Aus-Modus. Von sich aus ignorieren sie jedes „aus“ der Gruppe und heizen weiter: wenn du die Gruppe ausschaltest, beim Hauptschalter, bei offenem Fenster, bei Abwesenheit oder in einem Zeitblock mit „aus“. Mit der **Aus-Vorlage** (**Aus-Vorlage aktivieren**) schaltet die Gruppe ein solches Heizgerät aus, indem sie es auf Heizen mit seiner eigenen Minimaltemperatur stellt — auch aus Auto, Lüften oder Trocknen.
 
-*   **Minimaltemperatur heißt aus.** Ein Heizgerät, das auf Heizen mit seiner Minimaltemperatur steht, wird als aus angezeigt und behandelt, egal wie es dorthin kam. Auch ein Zeitplan-Slot für Frostschutz auf der Minimaltemperatur oder eine so niedrige Fenster- oder Abwesenheitstemperatur stellt es „aus“: Die Gruppe zeigt dann „aus“, und die Optionen, die ausgeschaltete Geräte in Ruhe lassen, gelten auch für dieses Gerät. Das gilt nicht, solange die Gruppe über die Bereichsvorlage in Heizen/Kühlen läuft.
+*   **Minimaltemperatur heißt aus.** Ein Heizgerät, das auf Heizen mit seiner Minimaltemperatur steht, wird als aus angezeigt und behandelt, egal wie es dorthin kam. Auch ein Zeitblock für Frostschutz auf der Minimaltemperatur oder eine so niedrige Fenster- oder Abwesenheitstemperatur stellt es „aus“: Die Gruppe zeigt dann „aus“, und die Optionen, die ausgeschaltete Geräte in Ruhe lassen, gelten auch für dieses Gerät. Das gilt nicht, solange die Gruppe über die Bereichsvorlage in Heizen/Kühlen läuft.
 *   **Hohe Minimaltemperaturen:** Bei einem Gerät mit hoher Minimaltemperatur (etwa einer Fußbodenheizung) heißt „aus“, diese Minimaltemperatur zu halten.
 *   **Änderungen im Aus:** Eine Temperatur, die du bei ausgeschalteter Gruppe einstellst, bleibt gespeichert und kommt beim Einschalten an — sofort gesendet würde sie das Heizgerät wecken.
 *   **Temperaturanzeige:** Werden ausgeschaltete Geräte aus der Temperatur der Gruppe herausgenommen, gilt das auch für diese Heizgeräte (nicht im Heizen/Kühlen über die Bereichsvorlage).
@@ -432,13 +436,17 @@ Neben der Haupt-Klima-Entität erstellt die Integration zusätzliche Helfer-Enti
 
 ### Hauptschalter
 
-Eine dedizierte `switch`-Entität fungiert als **zentraler Ein-/Aus-Schalter** für die gesamte Gruppe. Nutze ihn für die Sommermonate, längere Abwesenheiten, Frostschutz oder immer dann, wenn ein Raum vorübergehend im Handbetrieb direkt an den Thermostaten bedient werden soll, ohne dass du deine Zeitpläne oder Zieleinstellungen anfassen musst. Während der Schalter `aus` ist, hält sich die gesamte Gruppen-Automatik zurück — Fenster- und Anwesenheitssteuerung, Sync, Boost und Isolationsregeln pausieren, während der Zeitplan und Befehle an die Gruppe den Zielzustand weiter aktualisieren, bis der Schalter wieder eingeschaltet wird (das Ausschalten der Gruppe wirkt weiterhin sofort).
+Eine `switch`-Entität, mit der du **die gesamte Gruppe anhältst**, z. B. im Sommer, bei längerer Abwesenheit oder wenn du einen Raum vorübergehend direkt an den Thermostaten bedienen willst. Deine Zeitpläne und Zieleinstellungen bleiben dabei, wie sie sind.
+
+Solange der Schalter `aus` ist, pausieren Fenster- und Anwesenheitssteuerung, Sync und Isolationsregeln, und ein Boost lässt sich nicht starten. Der Zeitplan und Befehle an die Gruppe aktualisieren weiter den Zielzustand, den die Geräte beim Einschalten bekommen. Nur das Ausschalten der Gruppe wirkt sofort.
 
 Was bei ausgeschaltetem Schalter mit den Geräten passiert, legt die **Aktion des Hauptschalters** fest (Erweiterte Einstellungen):
 
 *   **Ausschalten** (Standard): Alle Mitglieder werden ausgeschaltet und bleiben aus.
 *   **Temperatur setzen:** Alle Mitglieder werden auf einen festen Sollwert (**Zieltemperatur des Hauptschalters**) gesetzt und dort gehalten, z. B. als Frostschutz. Geändert wird nur der Sollwert, nicht die Betriebsart: Ein ausgeschaltetes Gerät bleibt in der Regel aus, und ein kühlendes Gerät würde auf diesen Wert kühlen — die Option ist also für Heizgruppen gedacht. Geräte, die statt eines einzelnen Sollwerts nur einen Temperaturbereich unterstützen, werden nicht angesprochen.
 *   **Geräte freigeben:** Gibt die Geräte für den Handbetrieb frei — die Gruppe sendet keine Befehle und greift nicht ein, sodass du sie direkt am Thermostat bedienst, als wären sie nicht gruppiert. Die Sensor-Kalibrierung läuft weiter, und ein explizites Ausschalten der Gruppe erreicht weiterhin alle Mitglieder.
+
+Beim Umschalten:
 
 *   **Schalter AUS:** Führt die gewählte Aktion aus, bricht einen aktiven Boost ab und hebt alle Geräte-Isolationen auf. Solange der Schalter aus ist, greifen keine Isolationsregeln. Die Gruppe bleibt blockiert, bis der Schalter wieder eingeschaltet wird.
 *   **Schalter EIN:** Hebt die Sperre auf und stellt alle Mitglieder auf den aktuellen Zielzustand der Gruppe wieder her — einschließlich des Zeitblocks, der in diesem Moment aktiv ist. Danach werden die Isolationsregeln neu ausgewertet.
@@ -479,7 +487,7 @@ Jeder Teil lässt sich im Karten-Editor ein- und ausblenden:
 
 ## Was die Gruppe über sich selbst berichtet
 
-Über die üblichen Klimawerte hinaus veröffentlicht die Gruppe ihren eigenen Zustand als Attribute — was sie gerade beabsichtigt, warum sie handelt oder eben nicht, und wie ihre Geräte dastehen. Du findest sie im Dialog „Mehr Details" unter **Attribute**, kannst sie auf einem Dashboard anzeigen oder in einer Automatisierung abfragen.
+Über die üblichen Klimawerte hinaus veröffentlicht die Gruppe ihren eigenen Zustand als Attribute — was sie gerade beabsichtigt, warum sie handelt oder eben nicht, und wie ihre Geräte dastehen. Du findest sie im Dialog „Mehr Infos“ unter **Attribute**, kannst sie auf einem Dashboard anzeigen oder in einer Automatisierung abfragen.
 
 Die meisten erklären sich selbst. Diese hier sind es wert, sie zu kennen, geordnet nach der Frage, die sie beantworten.
 
@@ -501,7 +509,7 @@ Sind sich alle einig, ist es leer. Zwei Details machen es verlässlich:
 
 Dazu listet die Gruppe ihre Geräte auf:
 
-*   **`member_entities`** — alle Mitgliedsgeräte, immer vorhanden. Mit **Mitgliederliste bereitstellen** erscheint dieselbe Liste zusätzlich als `entity_id`, damit der Dialog „Mehr Details" die Mitglieder anzeigt.
+*   **`member_entities`** — alle Mitgliedsgeräte, immer vorhanden. Mit **Mitgliederliste bereitstellen** erscheint dieselbe Liste zusätzlich als `entity_id`, damit der Dialog „Mehr Infos“ die Mitglieder anzeigt.
 *   **`member_offsets`** — die konfigurierten Temperatur-Offsets je Gerät, nur die ungleich 0. Erklärt, warum ein Gerät auf einem anderen Sollwert läuft als die Gruppe. Fehlt, wenn es keine gibt.
 *   **`current_hvac_modes`** — die Modi der Geräte, die die Gruppe gerade mitzählt, ohne isolierte und offline Geräte.
 
@@ -513,8 +521,8 @@ Dazu listet die Gruppe ihre Geräte auf:
 *   **`main_switch_action`** — wie sich der Hauptschalter im ausgeschalteten Zustand verhält: `off`, `temperature` oder `release`. Wird zusammen mit `main_switch_entity_id` bereitgestellt.
 *   **`isolated_members`** — Geräte, die eine Isolationsregel gerade ausschließt. Sie behalten ihren eigenen Zustand und bleiben aus den Werten der Gruppe heraus.
 *   **`oob_members`** — Geräte, deren eigener Temperaturbereich das Gruppenziel nicht einschließt.
-*   **`master_entity_id`** — welches Gerät gerade als Master-Entität der Gruppe festgelegt ist. Nur vorhanden, wenn eine konfiguriert ist.
-*   **`master_fallback_active`** — die konfigurierte Master-Entität ist nicht verfügbar und die Gruppe rechnet ohne sie.
+*   **`master_entity_id`** — welches Gerät gerade als Master-Gerät der Gruppe festgelegt ist. Nur vorhanden, wenn eines konfiguriert ist.
+*   **`master_fallback_active`** — das konfigurierte Master-Gerät ist nicht verfügbar und die Gruppe rechnet ohne es.
 *   **`unavailable_sensors`** — die Sensoren, die die Gruppe nicht lesen kann: fehlend, unbekannt oder nicht verfügbar. Sind alle lesbar, fehlt das Attribut.
 
 ### Was die Gruppe vorhat und woher es kam
@@ -529,197 +537,220 @@ Dazu listet die Gruppe ihre Geräte auf:
 ### Was gerade in Kraft ist
 
 *   **`enabled_features`** — welche Funktionen überhaupt konfiguriert sind (`window`, `presence`, `schedule`, `sync`, `isolation`, `range_template`, `calibration`, `master`), damit ein Dashboard „aus" von „nicht eingerichtet" unterscheiden kann.
-*   **`effective_sync_mode` / `effective_sync_attributes`** — die Sync-Einstellungen, die *jetzt gerade* gelten, inklusive einer vorübergehenden Übersteuerung durch Zeitplan-Slot oder Preset — nicht zwingend das, was die Einstellungsseite zeigt.
-*   **`config_overrides`** — die Pausen-Schlüssel, die ein Slot oder Preset gerade anwendet.
+*   **`effective_sync_mode` / `effective_sync_attributes`** — die Sync-Einstellungen, die *jetzt gerade* gelten, inklusive einer vorübergehenden Übersteuerung durch Zeitblock oder Preset — nicht zwingend das, was die Einstellungsseite zeigt.
+*   **`config_overrides`** — die Meta-Keys, die ein Zeitblock oder Preset gerade anwendet.
 *   **`active_schedule_entity` / `active_schedule_bypass_entity`** — der Zeitplan bzw. Kalender und der Bypass-Kalender, denen die Gruppe gerade folgt.
 *   **`schedule_entity_overridden` / `schedule_bypass_entity_overridden`** — vorhanden, solange ein Dienstaufruf die konfigurierte Zeitplan- bzw. Bypass-Entität ersetzt hat.
 *   **`active_schedule_layer`** — woher der aktuelle Zeitblock kommt: `main`, `bypass`, `fallback` oder `none`.
 *   **`schedule_fallback_payload_active`** — der Fallback-Zustand gilt, weil der Zeitplan gerade keinen aktiven Zeitblock hat.
+*   **`schedule_fallback_payload`** — der Fallback-Zustand, wenn er per Dienst gesetzt wurde. Fehlt, solange der aus den Gruppeneinstellungen gilt.
 *   **`active_schedule_slot_title`** — der Titel des laufenden Kalendereintrags, wenn ein Kalender den Zeitplan steuert.
 *   **`active_virtual_preset`** — das aktive Gruppen-Preset, falls eines gewählt ist.
-*   **`runtime_group_presets`** — die aktuell per Dienst gesetzten Laufzeit-Presets mit ihren Werten. Fehlt, wenn keine gesetzt sind.
+*   **`runtime_group_presets`** — die per Dienst gesetzten Gruppen-Presets mit ihren Werten. Fehlt, wenn keine gesetzt sind.
 *   **`boost_temperature` / `boost_until`** — Sollwert und Endzeit eines laufenden Boosts.
 *   **`schedule_hold_until`** — wann eine manuelle Änderung aufhört zu halten und der Zeitplan wieder übernimmt. Fehlt, wenn nichts hält.
 *   **`schedule_hold_duration`** — die manuelle Haltezeit in Minuten, wenn sie per Dienst gesetzt wurde. Fehlt, solange die Dauer aus den Gruppeneinstellungen gilt.
 
 ## Konfigurationsoptionen
 
+Was jede Option macht und ihr Standardwert. Wie die Funktionen arbeiten, steht in den verlinkten Abschnitten.
+
 ### Mitglieder & Gruppenverhalten
 
 | Option | Beschreibung |
 |--------|-------------|
-| **Master-Gerät** | Bestimmt ein Mitglied als Anführer der Gruppe. Aktiviert den Master/Lock-Sync-Modus, master-bewusste Fenster-Erkennung und zentralisierte Temperatur-/Feuchtigkeits-Zielanzeige. |
-| **HVAC-Modus-Strategie** | Wie die Gruppe ihren kombinierten Modus meldet. Siehe Tabelle unten. |
-| **Funktionsstrategie** | Welche Funktionen die Gruppe bereitstellt. Siehe Tabelle unten. |
-| **Außerhalb-Bereich-Aktion** | *(Nur Union)* Was zu tun ist, wenn eine Zieltemperatur außerhalb des Bereichs eines Mitglieds liegt. |
-| **Aktion bei nicht unterstütztem HVAC-Modus** | *(Nur Union)* Was mit Mitgliedern zu tun ist, die den angeforderten Modus nicht unterstützen. |
+| **Klimageräte** | Die Mitglieder der Gruppe. |
+| **Master-Gerät** | *(Optional)* Das Mitglied, das die Gruppe anführt. Siehe [Master-Gerät](#master-gerät). |
+| **HVAC-Modus-Strategie** | Welchen Modus die Gruppe zeigt, wenn ihre Geräte sich unterscheiden, siehe unten. |
+| **Funktionsstrategie** | Welche Funktionen die Gruppe anbietet, siehe unten. |
+| **Außerhalb-Bereich-Aktion** | *(Nur Union)* Was passiert, wenn eine Zieltemperatur außerhalb des Bereichs eines Geräts liegt, siehe unten. |
+| **Aktion bei nicht unterstütztem HVAC-Modus** | *(Nur Union)* Was mit Geräten passiert, die den gewählten Modus nicht unterstützen, siehe unten. |
 
 ### HVAC-Modus-Strategie
 
 | Strategie | Verhalten |
 |----------|----------|
-| **Normal** | Gruppe zeigt den häufigsten Modus. Nur `aus`, wenn alle aus sind. |
-| **Aus-Priorität** | Gruppe zeigt `aus`, wenn *irgendein* Gerät aus ist. |
-| **Auto** | Basierend auf dem Zielmodus der Gruppe: Verhält sich wie **Normal**, während das Ziel `aus` ist (Gruppe zeigt erst `aus`, wenn jedes Mitglied aus ist), und wie **Aus-Priorität**, während das Ziel ein aktiver Modus ist (Gruppe zeigt diesen Modus erst, wenn jedes Mitglied `aus` verlassen hat). Nützlich für externe Automationen, die den gemeldeten Modus der Gruppe brauchen, um zu bestätigen, dass ein Befehl bei jedem Mitglied vollständig angekommen ist, bevor er als abgeschlossen gilt. |
+| **Normal (Standard)** | Die Gruppe zeigt den häufigsten Modus und `aus` nur, wenn alle Geräte aus sind. |
+| **Aus-Priorität** | Die Gruppe zeigt `aus`, sobald *irgendein* Gerät aus ist. |
+| **Auto** | Die Gruppe zeigt einen neuen Modus erst, wenn alle Geräte gefolgt sind: `aus`, wenn alle aus sind, jeden anderen Modus, wenn keines mehr aus ist. Nützlich für Automationen, die warten, bis ein Befehl bei jedem Gerät angekommen ist. |
 
 ### Funktionsstrategie
 
 | Strategie | Verhalten |
 |----------|----------|
-| **Schnittmenge** | Funktionen (z. B. Lüfter), die von *allen* Geräten unterstützt werden. Sicherer Modus. Der Temperaturbereich ist das schmalste gemeinsame Fenster über alle Mitglieder. |
-| **Union** | Funktionen, die von *irgendeinem* Gerät unterstützt werden. Der Temperaturbereich umfasst den vollen Bereich über alle Mitglieder (breitestes Min/Max). Fällt eine Zieltemperatur außerhalb des von einem Mitglied unterstützten Bereichs, greift die konfigurierte **Außerhalb-Bereich-Aktion**. |
+| **Schnittmenge (Standard)** | Die Gruppe bietet nur an, was *alle* Geräte unterstützen, etwa Lüfterstufen. Ihr Temperaturbereich ist der, den alle Geräte gemeinsam haben. |
+| **Union** | Die Gruppe bietet alles an, was *irgendein* Gerät unterstützt. Ihr Temperaturbereich reicht vom niedrigsten bis zum höchsten Wert aller Geräte. |
 
 ### Außerhalb-Bereich-Aktion *(nur Union)*
 
 | Aktion | Verhalten |
 |--------|-------------|
-| **Ausschalten (Standard)** | Mitglied wird `aus` geschaltet, wenn die Zieltemperatur außerhalb seines unterstützten Bereichs liegt. Wird automatisch wiederhergestellt, sobald das Ziel wieder im Bereich liegt. |
-| **Auf Grenzwert begrenzen** | Mitglied wird auf seinen nächstgelegenen unterstützten Grenzwert gesetzt (`min_temp` oder `max_temp`). |
+| **Ausschalten (Standard)** | Das Gerät wird ausgeschaltet und wieder eingeschaltet, sobald das Ziel in seinem Bereich liegt. |
+| **Auf Grenzwert begrenzen** | Das Gerät wird auf die nächstgelegene Temperatur gesetzt, die es unterstützt. |
 
 ### Aktion bei nicht unterstütztem HVAC-Modus *(nur Union)*
 
 | Aktion | Verhalten |
 |--------|-------------|
-| **Ignorieren (Standard)** | Mitglied bleibt in seinem aktuellen Modus, wenn es den Zielmodus nicht unterstützt. Ausnahme: Steht die Gruppe auf Auto, laufen Heizkörper ohne eigenes Auto in Heat und folgen der Gruppentemperatur. |
-| **Ausschalten** | Mitglied wird `aus` geschaltet, wenn es den Zielmodus nicht unterstützt (z. B. Klimaanlage beim Heizen). |
+| **Ignorieren (Standard)** | Das Gerät bleibt in seinem aktuellen Modus. Ausnahme: Steht die Gruppe auf Auto, laufen Heizkörper ohne eigenes Auto in Heat und folgen der Gruppentemperatur. |
+| **Ausschalten** | Das Gerät wird ausgeschaltet, etwa eine Klimaanlage, während die Gruppe heizt. |
 
 ### Temperatur- & Feuchtigkeitseinstellungen
 
+So funktioniert es: [Externe Sensoren](#externe-sensoren) und [Geräte-Kalibrierung](#geräte-kalibrierung).
+
 | Option | Beschreibung |
 |--------|-------------|
-| **Externer Temperatursensor** / **Externe Feuchtigkeitssensoren** | Wähle einen oder mehrere Sensoren, um Mitgliedswerte zu überschreiben. |
-| **Master-Zieltemperatur verwenden** / **Master-Zielfeuchtigkeit verwenden** | *(Erfordert Master-Gerät)* Zeigt den Zielwert des Masters als Ziel der Gruppe an, statt des Mitglieder-Durchschnitts. Fällt auf Mittelung zurück, wenn der Master nicht verfügbar ist. Nur für die Anzeige — diese Option steuert oder synchronisiert keine Mitglieder (nutze dafür **Sync-Modus: Master/Lock**). |
-| **Zieltemperatur** / **Aktuelle Temperatur** (und entsprechend für die Feuchtigkeit) | Wie Mitgliedswerte zusammengefasst werden: Mittelwert, Median, Minimum oder Maximum — getrennt für den aktuellen und den Zielwert. |
-| **Zieltemperatur Präzision** / **Ziel-Feuchtigkeit Präzision** | Rundet an Geräte gesendete Zielwerte (z. B. 0,5° oder 1°). |
-| **Schreibe externe Temp. in Entitäten** / **Schreibe externe Feuchtigkeit in Entitäten** | Schreibt den berechneten Wert in Number-Entitäten. |
-| **Kalibrierungs-Modus** | Wie der Wert gesendet wird: **Absolut** (Standard), **Offset** (Delta) oder **Skaliert** (x100). |
-| **Invertierte Offset-Ziele** | *(Nur im Offset-Modus)* Wähle die Geräte aus, die umgekehrt arbeiten — ein höherer Offset lässt sie eine niedrigere Temperatur melden. Die Liste bietet die Geräte an, die unter **Schreibe externe Temp. in Entitäten** schon gespeichert sind — speichere diese also zuerst. |
-| **Kalibrierungs-Heartbeat** | Sendet Kalibrierungswerte periodisch erneut (in Minuten). Hilft, Timeouts bei Geräten zu vermeiden, die häufige Updates erwarten. |
-| **Ausgeschaltete Mitglieder ignorieren** | Verhindert das Senden von Kalibrierungs-Updates an aktuell `aus` geschaltete Geräte und schont so den Akku bei drahtlosen Sensoren und TRVs. |
-| **Ausgeschaltete Mitglieder von Temperatur ausschließen** | Schließt aktuell `aus` geschaltete Mitglieder von Temperaturberechnungen aus (sowohl aktuell als auch Ziel). Verhindert, dass ein kalter, ausgeschalteter Heizkörper den angezeigten Durchschnitt nach unten zieht. |
-| **Min. Temp bei 'Aus'** | Erzwingt eine Mindesttemperatur (z. B. 5 °C), selbst wenn die Gruppe `aus` ist. Stellt sicher, dass Ventile für den Frostschutz vollständig schließen (essentiell für TRVs, die im `aus`-Modus nicht vollständig schließen). Für Geräte ohne Aus-Modus siehe [Aus-Vorlage](#aus-vorlage). |
-
-Im Offset-Modus wird jede Entität, in die geschrieben wird, über das Home-Assistant-Geräteregister automatisch dem Gruppenmitglied auf demselben Gerät zugeordnet; der Offset wird dann gegen die eigene Messung dieses Geräts berechnet (ohne Zuordnung gilt der Durchschnitt der Gruppe).
+| **Zieltemperatur** / **Aktuelle Temperatur** (und entsprechend für die Luftfeuchtigkeit) | Wie die Werte der Geräte zusammengefasst werden: **Mittelwert** (Standard), **Median**, **Minimum** oder **Maximum**. |
+| **Zieltemperatur Präzision** / **Ziel-Feuchtigkeit Präzision** | Rundet den Zielwert, den die Gruppe anzeigt, auf halbe oder ganze Zahlen. Die an die Geräte gesendeten Werte bleiben, wie sie sind. Standard: keine Rundung. |
+| **Master-Zieltemperatur verwenden** / **Master-Zielfeuchtigkeit verwenden** | *(Erfordert Master-Gerät)* Die Gruppe zeigt den Zielwert des Masters statt des zusammengefassten, solange der Master verfügbar ist. Das betrifft nur die Anzeige. |
+| **Min. Temp bei 'Aus'** | Schaltet die Gruppe ein Gerät aus, stellt sie es zusätzlich auf seine eigene Minimaltemperatur. Für TRVs, die ihr Ventil im Aus nicht ganz schließen. Für Geräte ohne Aus-Modus siehe [Aus-Vorlage](#aus-vorlage). |
+| **Externe Temperatursensoren** / **Externe Feuchtigkeitssensoren** | Ein oder mehrere Sensoren, deren Messwerte die Gruppe statt der Werte ihrer Mitglieder verwendet. |
+| **Schreibe externe Temp. in Entitäten** / **Schreibe externe Feuchtigkeit in Entitäten** | Die Number-Entitäten der Geräte, die den Sensorwert bekommen. |
+| **Kalibrierungs-Modus** | **Absolut** (Standard), **Offset** oder **Skaliert**. |
+| **Invertierte Offset-Ziele** | *(Nur im Offset-Modus)* Geräte, die bei einem höheren Offset eine niedrigere Temperatur melden. Speichere die Geräte zuerst unter **Schreibe externe Temp. in Entitäten**, dann erscheinen sie in dieser Liste. |
+| **Kalibrierungs-Heartbeat** | Sendet den Kalibrierungswert im angegebenen Minutenabstand erneut. Standard: 0 (aus). |
+| **Ausgeschaltete Mitglieder ignorieren** | Sendet keine Kalibrierungswerte an ausgeschaltete Geräte. Das schont den Akku. |
+| **Ausgeschaltete Mitglieder von Temperatur ausschließen** | Lässt ausgeschaltete Geräte bei der aktuellen und der Zieltemperatur weg, damit ein kalter Heizkörper den Durchschnitt nicht nach unten zieht. |
 
 ### Sync-Modus
 
+So funktioniert es: [Sync-Modi](#erweiterte-sync-modi).
+
 | Option | Beschreibung |
 |--------|-------------|
-| **Sync-Modus** | Was zu tun ist, wenn ein Mitglied außerhalb der Gruppe geändert wird. **Deaktiviert**: alles ignorieren. **Mirror**: Änderungen spiegeln. **Lock**: Änderungen zurücksetzen. **Mirror/Lock**: ausgewählte Attribute spiegeln, nicht ausgewählte zurücksetzen. **Master/Lock** *(erfordert Master-Entität)*: nur Änderungen der **Master-Entität** spiegeln, Änderungen von Nicht-Master-Entitäten zurücksetzen. **Nur übernehmen**: die Gruppe an das geänderte Gerät anpassen, ohne die anderen anzufassen. |
-| **Sync-Attribute** | Auf welche Attribute der Modus wirkt. Bei **Mirror**: nur ausgewählte Attribute werden gespiegelt, nicht ausgewählt = keine Aktion. Bei **Lock**: nur ausgewählte Attribute werden zurückgesetzt, nicht ausgewählt = keine Aktion. Bei **Mirror/Lock**: ausgewählte Attribute werden gespiegelt, nicht ausgewählte zurückgesetzt. Bei **Master/Lock**: nur die Attribute der Master-Entität werden gespiegelt, nicht ausgewählt = keine Aktion. Bei **Nur übernehmen**: nur ausgewählte Attribute werden in die Gruppe übernommen, nicht ausgewählt = keine Aktion. |
-| **Respektiere 'Aus'-Status der Mitglieder (Sync)** | Mitglieder, die manuell `aus` geschaltet wurden, werden in Ruhe gelassen. Ihr `aus`-Zustand wird weder auf andere gespiegelt noch auf das Gruppenziel zurückgesetzt. Ausnahme: Ist es das letzte aktive Mitglied, wechselt die Gruppe selbst auf `aus` (Last Man Standing). Direkte Gruppenbefehle erreichen unabhängig von dieser Einstellung immer alle Mitglieder. |
+| **Sync-Modus** | Was passiert, wenn ein Gerät direkt geändert wird: **Deaktiviert** (Standard), **Mirror**, **Lock**, **Mirror/Lock**, **Master/Lock** *(erfordert Master-Gerät)* oder **Nur übernehmen**. |
+| **Sync-Attribute** | Die Attribute, nach denen der Modus unterscheidet, etwa HVAC-Modus oder Temperatur. Standard: alle. |
+| **Aus-Status der Mitglieder respektieren (Sync)** | Der Sync-Modus lässt ausgeschaltete Geräte in Ruhe. Siehe [Aus-Status der Mitglieder respektieren](#aus-status-der-mitglieder-respektieren). |
 
 ### Fenstersteuerung
+
+So funktioniert es: [Fenstersteuerung](#fenstersteuerung).
 
 | Option | Beschreibung |
 |--------|-------------|
 | **Fenstersteuerungs-Modus** | **Deaktiviert** (Standard) oder **Aktiviert**. |
-| **Aktion bei offenem Fenster** | **Ausschalten** (Standard) oder **Temperatur setzen**. Nützlich für Frostschutz. |
-| **Wiederherstellung beim Fensterschließen** | Was das Schließen des Fensters sendet: **Gesamter Zielzustand** (Standard) oder **Nur die geänderte Einstellung** (nur den Modus oder die Temperatur, die die Aktion bei offenem Fenster geändert hat). |
-| **Manuelle Änderungen übernehmen** | Was mit Änderungen direkt an einem Gerät bei offenem Fenster passiert (Gruppenbefehle aktualisieren den Zielzustand immer und stellen beim Schließen den gesamten Zielzustand wieder her): **Aus** (verwerfen), **Alle** (merken; beim Schließen mit **Gesamter Zielzustand** angewendet) oder **Nur Master** *(erfordert Master-Entität)*. |
-| **Zieltemperatur bei offenem Fenster** | Zieltemperatur, die bei Aktion "Temperatur setzen" gesetzt wird. |
-| **Raum-Fenstersensor** | (Optional) Binärsensor (Fenster/Tür), `input_boolean` oder Cover-Entität für schnelle Reaktion. Cover gelten in `open`/`opening`/`closing` als offen. Bei jedem Sensortyp behalten `unknown`/`unavailable` den letzten bekannten Zustand. |
-| **Zonen-Fenstersensor** | (Optional) Binärsensor, `input_boolean` oder Cover-Entität für langsame Reaktion (z. B. Wohnung oder Etage). Muss den Raum-Fenstersensor enthalten, wenn beide genutzt werden. |
-| **Verzögerung Raum** / **Verzögerung Zone** | Zeit bis zum Ausschalten der Heizung (Standard: 15s / 5min). |
-| **Verzögerung Schließen** | Zeit bis zur Wiederherstellung der Heizung nach dem Schließen der Fenster (Standard: 30s). |
+| **Manuelle Änderungen übernehmen** | Übernimmt Änderungen direkt an einem Gerät, solange Fenster offen sind. Standardmäßig deaktiviert. |
+| **Aktion bei offenem Fenster** | **Ausschalten** (Standard) oder **Temperatur setzen**. |
+| **Zieltemperatur bei offenem Fenster** | Die Temperatur für **Temperatur setzen**. |
+| **Wiederherstellung beim Fensterschließen** | Was das Schließen des Fensters sendet: **Gesamter Zielzustand** (Standard) oder **Nur die geänderte Einstellung**. |
+| **Raum-Fenstersensor** | *(Optional)* Der Sensor für eine schnelle Reaktion: ein Binärsensor, ein `input_boolean` oder ein Cover. Ein Cover gilt als offen, solange es nicht ganz geschlossen ist. Ist ein Sensor nicht verfügbar, gilt sein letzter bekannter Zustand. |
+| **Zonen-Fenstersensor** | *(Optional)* Der Sensor für eine langsame Reaktion, etwa für die ganze Etage. Er muss den Raumsensor enthalten, wenn beide genutzt werden. |
+| **Verzögerung Raum** / **Verzögerung Zone** | Wie lange ein Fenster offen sein muss, bevor die Gruppe reagiert. Standard: 15 Sekunden / 5 Minuten. |
+| **Verzögerung Schließen** | Wie lange die Fenster geschlossen sein müssen, bevor die Gruppe die Geräte wiederherstellt. Standard: 30 Sekunden. |
 
 ### Anwesenheitssteuerung
+
+So funktioniert es: [Anwesenheitssteuerung](#anwesenheitssteuerung).
 
 | Option | Beschreibung |
 |--------|-------------|
 | **Präsenzmodus** | **Deaktiviert** (Standard) oder **Aktiviert**. |
-| **Präsenz-Trigger** | Eine oder mehrere Entitäten, die Raumanwesenheit melden (`binary_sensor`, `input_boolean`, `calendar`, `device_tracker` oder `person`). Jeder `on`- oder `home`-Zustand gilt als anwesend; `not_home` und `away` gelten als abwesend. Die Gruppe gilt als belegt, wenn **irgendein** Sensor Anwesenheit meldet. |
-| **Anwesenheitszone** | *(Optional)* Eine oder mehrere `zone`-Entitäten. Ist konfiguriert, zählt ein person/device_tracker-Sensor nur als anwesend, wenn er sich in einer der ausgewählten Zonen befindet. Leer lassen, um jeden Nicht-Away-Zustand als anwesend zu behandeln. |
-| **Abwesenheits-Aktion** | Die Fallback-Aktion bei erkannter Abwesenheit: **Ausschalten**, **Abwesenheits-Versatz**, **Abwesenheits-Temperatur (fest)**, **Abwesenheits-Temperatur (Grenze)** oder **Abwesenheits-Preset**. |
-| **Abwesenheits-Temperaturversatz** | *(Aktion Abwesenheits-Versatz)* Offset vom aktuellen Ziel bei Abwesenheit (z. B. `−2,0 °C` oder `+2,0 °C`). |
-| **Abwesenheits-Temperatur** | *(beide Aktionen Abwesenheits-Temperatur)* Temperatur, die bei Abwesenheit gesetzt wird — bei **Abwesenheits-Temperatur (Grenze)** die Grenze. |
-| **Abwesenheits-Preset** | *(Aktion Abwesenheits-Preset)* Preset-Modus, der bei Abwesenheit aktiviert wird. |
-| **Abwesenheits-Verzögerung** | Wartezeit (Sekunden) nach Meldung der Abwesenheit durch den Sensor, bevor der Abwesenheitsmodus aktiviert wird. |
-| **Rückkehr-Verzögerung** | Wartezeit (Sekunden) nach Meldung der Anwesenheit durch den Sensor, bevor wiederhergestellt wird. |
-| **Aus-Zustand der Mitglieder respektieren (Anwesenheit)** | Lässt ausgeschaltete Geräte in Ruhe — **Deaktiviert** (Standard), **Beim Verlassen**, **Bei der Rückkehr** oder **Beim Verlassen und bei der Rückkehr**. Gilt nicht bei der Abwesenheits-Aktion **Ausschalten**, da die Gruppe die Geräte dort selbst ausgeschaltet hat. Anders als bei der Sync- und Zeitplan-Variante dieser Option greift sie auch, wenn *alle* Geräte aus sind. |
+| **Präsenz-Trigger** | Eine oder mehrere Entitäten, die Anwesenheit melden. `off`, `not_home` und `away` gelten als abwesend, alles andere als anwesend, auch ein nicht verfügbarer Sensor. |
+| **Anwesenheitszone** | *(Optional)* Eine Person oder ein Device Tracker gilt nur in einer dieser Zonen als anwesend. |
+| **Abwesenheits-Aktion** | **Ausschalten** (Standard), **Abwesenheits-Versatz**, **Abwesenheits-Temperatur (fest)**, **Abwesenheits-Temperatur (Grenze)** oder **Abwesenheits-Preset**. |
+| **Abwesenheits-Temperaturversatz** | Der Versatz für **Abwesenheits-Versatz**, z. B. `−2,0 °C`. |
+| **Abwesenheits-Temperatur** | Die Temperatur oder die Grenze für die beiden Aktionen **Abwesenheits-Temperatur**. |
+| **Abwesenheits-Preset** | Das Preset für **Abwesenheits-Preset**. |
+| **Abwesenheits-Verzögerung** / **Rückkehr-Verzögerung** | Wie lange alle weg oder jemand zurück sein muss, bevor die Gruppe reagiert. Standard: 0 Sekunden. |
+| **Aus-Status der Mitglieder respektieren (Anwesenheit)** | Lässt ausgeschaltete Geräte in Ruhe: **Deaktiviert** (Standard), **Beim Verlassen**, **Bei der Rückkehr** oder **Beim Verlassen und bei der Rückkehr**. Siehe [Aus-Status der Mitglieder respektieren](#aus-status-der-mitglieder-respektieren). |
 
 ### Zeitplan-Automatisierung
 
+So funktioniert es: [Zeitplan-Automatisierung](#zeitplan-automatisierung).
+
 | Option | Beschreibung |
 |--------|-------------|
-| **Haupt-Zeitplan / Kalenderentität** | Eine Home-Assistant-`schedule.*`- oder `calendar.*`-Entität zur Steuerung der Gruppe. |
-| **Fallback-Zustand bei inaktivem Haupt-Zeitplan / Kalender (YAML)** | *(Optional)* Zustand, der außerhalb der aktiven Zeitblöcke für den Haupt-Zeitplan einspringt (z. B. Nachtabsenkung oder vollständiges Ausschalten). Die Bypass-Ebene überschreibt ihn, solange sie aktiv ist. |
-| **Bypass-Zeitplan / Kalenderentität** | *(Optional)* Eine zweite `schedule.*`- oder `calendar.*`-Entität, die als Prioritätsebene fungiert. Ist ein Bypass-Zeitblock aktiv, überschreibt er den Haupt-Zeitplan. |
-| **Respektiere 'Aus'-Status der Mitglieder (Zeitplan)** | Mitglieder, die manuell `aus` geschaltet wurden, werden bei geplanten Änderungen übersprungen — sie werden nicht zurück eingeschaltet. Direkte Gruppenbefehle erreichen unabhängig von dieser Einstellung immer alle Mitglieder. |
-| **Per Dienst geänderte Werte beibehalten (Zeitplan)** | Behält Haupt-Zeitplan, Bypass-Entität, Fallback-Zustand und manuelle Haltezeit über Neustarts hinweg bei, wenn sie über einen Dienst geändert wurden. Ohne diese Option kehrt die Gruppe nach einem Neustart immer zu ihren konfigurierten Standardwerten zurück. |
-| **Manuelle Haltezeit** | Wie lange eine manuelle Änderung an der Gruppe (jede Einstellung, auch eine vom Sync-Modus übernommene) hält, bevor der Zeitplan mit dem dann aktuellen Zeitblock wieder übernimmt. `0` deaktiviert die Haltezeit. Lässt sich zur Laufzeit per Dienst überschreiben. |
+| **Haupt-Zeitplan / Kalenderentität** | Die `schedule.*`- oder `calendar.*`-Entität, die die Gruppe steuert. |
+| **Fallback-Zustand bei inaktivem Haupt-Zeitplan / Kalender (YAML)** | *(Optional)* Was außerhalb der aktiven Zeitblöcke gilt, siehe [Fallback bei inaktivem Zeitplan](#fallback-bei-inaktivem-zeitplan). |
+| **Bypass-Zeitplan / Kalenderentität** | *(Optional)* Ein zweiter Zeitplan oder Kalender, der den Haupt-Zeitplan überschreibt, solange einer seiner Zeitblöcke aktiv ist. |
+| **Per Dienst geänderte Werte beibehalten (Zeitplan)** | Behält per Dienst gesetzte Werte über einen Neustart hinweg. Siehe [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte). |
+| **Aus-Status der Mitglieder respektieren (Zeitplan)** | Der Zeitplan lässt ausgeschaltete Geräte in Ruhe. Siehe [Aus-Status der Mitglieder respektieren](#aus-status-der-mitglieder-respektieren). |
+| **Manuelle Haltezeit** | Wie lange eine manuelle Änderung an der Gruppe hält, bevor der Zeitplan wieder übernimmt. Standard: 0 (bis zum nächsten Zeitblock). |
 
 ### Gruppen-Presets
 
+So funktioniert es: [Gruppen-Presets](#gruppen-presets).
+
 | Option | Beschreibung |
 |--------|-------------|
-| **Gruppen-Presets (YAML)** | Definiert die Konfigurations-Presets der Gruppe als YAML-Mapping, jedes mit einer eigenen Reihe von Climate-Attributen (z. B. `eco:` mit `temperature: 18.0` und `hvac_mode: heat`). Die Auswahl eines Presets wendet seine Attribute auf die Gruppe und alle Mitglieder an. Stimmt ein Name mit einem Preset überein, das ein Mitgliedsgerät bereits nativ anbietet, warnt die Einstellungsseite und die eigene Definition der Gruppe wird verwendet — auch wenn ein Gerät von sich aus in dieses Preset wechselt. |
-| **Per Dienst geänderte Werte beibehalten (Presets)** | Behält die Laufzeit-Presets über einen Neustart. Ohne diese Option startet die Gruppe nur mit ihren Konfigurations-Presets. Siehe [Gruppen-Presets](#gruppen-presets). |
+| **Gruppen-Presets (YAML)** | Deine Presets, jeder Name mit den Werten, die er setzt. |
+| **Per Dienst geänderte Werte beibehalten (Presets)** | Behält per Dienst gesetzte Presets über einen Neustart hinweg. Siehe [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte). |
 
 ### Mitglieder-Offsets
 
+So funktioniert es: [Mitglieder-Offsets](#mitglieder-offsets).
+
 | Option | Beschreibung |
 |--------|-------------|
-| **Geräte-Offsets** (ein Feld pro Mitglied) | Wendet individuelle Temperaturverschiebungen (±20 °C, 0,5 °C-Schritte) an, damit bestimmte Mitglieder proportional wärmer oder kühler laufen als der Zielsollwert der Gruppe. |
-| **Mitglieds-Offset korrigieren (Standard)** | Zieht Mitglieder-Offsets vor der Mittelung ab, um den logischen Sollwert des Raums anstelle des rohen physischen Durchschnitts anzuzeigen. |
+| **Geräte-Offsets** (ein Feld pro Mitglied) | Wie viel wärmer oder kühler dieses Gerät läuft als das Ziel der Gruppe, bis ±20 °C in Schritten von 0,5 °C. |
+| **Mitglieds-Offset korrigieren** | Die Gruppe zeigt ihre Temperatur ohne die Offsets. Standardmäßig aktiviert. |
 
 ### Mitglieder-Isolation
 
+So funktioniert es: [Mitglieder-Isolation](#mitglieder-isolation).
+
 | Option | Beschreibung |
 |--------|-------------|
-| **Anzahl der Regeln** | Wie viele unabhängige Isolationsregeln konfiguriert werden (1–4). Jede Regel hat ihren eigenen Auslöser, Mitglieder, Verzögerungen und Aktion. Nach einer Änderung speichern, um zusätzliche Regelabschnitte ein- oder auszublenden. |
-| **Zu isolierende Entitäten** | Welche Gruppenmitglieder diese Regel isoliert. |
-| **Trigger-Typ** | **Binärer Sensor** (aktiviert, wenn Sensor EIN ist), **HVAC-Modus** (aktiviert, wenn Gruppenmodus übereinstimmt) oder **Mitglied aus** (isoliert jedes Mitglied einzeln, wenn es manuell ausgeschaltet wird). |
-| **Isolationssensor** | *(Sensor-Auslöser)* Binärsensor, der die Isolation auslöst, wenn aktiv. |
-| **HVAC-Modus-Trigger** | *(HVAC-Modus-Trigger)* Die Gruppenmodi, die die Isolation aktivieren. |
-| **Aktivierungsverzögerung** | Wartezeit nach Aktivierung des Auslösers, bevor Mitglieder isoliert werden. |
-| **Wiederherstellungsverzögerung** | Wartezeit nach Deaktivierung des Auslösers, bevor Mitglieder wiederhergestellt werden. |
-| **Isolationsaktion** | Was an das Mitglied gesendet wird, wenn die Isolation aktiviert: **HVAC-Modus setzen** (Standard: `off`) oder **Preset-Modus setzen** (z. B. `building_protection` für Fußbodenheizung ohne echten Aus-Modus). |
-| **HVAC-Modus** | *(Aktion HVAC-Modus)* Der HVAC-Modus, der beim isolierten Mitglied gesetzt wird (Standard: `off`). |
-| **Preset-Modus** | *(Aktion Preset-Modus)* Das Preset, das beim isolierten Mitglied gesetzt wird. Wird das Preset vom Gerät nicht unterstützt, wird das Mitglied stattdessen ausgeschaltet. |
+| **Anzahl der Regeln** | 1 bis 4 Regeln. Speichere nach einer Änderung, um die Abschnitte der Regeln ein- oder auszublenden. |
+| **Zu isolierende Entitäten** | Die Mitglieder, die diese Regel isoliert. Bei **Mitglied aus** heißt leer: alle Mitglieder. |
+| **Trigger-Typ** | **Deaktiviert** (Standard), **Binärer Sensor**, **HVAC-Modus** oder **Mitglied aus**. |
+| **Isolationssensor** | Der Sensor für **Binärer Sensor**. |
+| **HVAC-Modus-Trigger** | Die Gruppenmodi für **HVAC-Modus**. |
+| **Aktivierungsverzögerung** / **Wiederherstellungsverzögerung** | Wie lange der Auslöser aktiv oder vorbei sein muss, bevor die Regel reagiert. Standard: 0 Sekunden. |
+| **Isolationsaktion** | Was das Gerät bekommt, wenn es isoliert wird: **HVAC-Modus setzen** (Standard) oder **Preset-Modus setzen**. |
+| **HVAC-Modus** | Der Modus für **HVAC-Modus setzen**. Standard: `off`. |
+| **Preset-Modus** | Das Preset für **Preset-Modus setzen**. Ein Gerät, das es nicht unterstützt, wird stattdessen ausgeschaltet. |
 
 ### Mitglieder-Vorlage
 
+So funktioniert es: [Bereichsvorlage](#bereichsvorlage) und [Aus-Vorlage](#aus-vorlage).
+
 | Option | Beschreibung |
 |--------|-------------|
-| **Bereichsvorlage aktivieren** | Aktiviert automatische `heat_cool`-Bereichssteuerung für alle Mitglieder, die `heat_cool` nicht nativ melden. Keine manuelle Auswahl nötig — die Gruppe erkennt geeignete Mitglieder automatisch. |
-| **Geräte, die heizen dürfen** / **Geräte, die kühlen dürfen** | *(Optional)* Schränkt ein, welche Mitglieder heizen oder kühlen dürfen. Nicht gelistete Mitglieder tun, was sie können. Eine Rolle kann ein Gerät nur einschränken, nie erweitern. |
-| **Bedingtes Heizen/Kühlen** | Bietet Heizen/Kühlen und die Bereichssteuerung nur an, solange mindestens ein erreichbares Mitglied heizen und eines kühlen kann. |
-| **Deadband-Aktion** | Was zu tun ist, wenn die Raumtemperatur bereits innerhalb des Zielbandes liegt (zwischen unterem und oberem Sollwert). **Keine** (Standard — kein Moduswechsel; ein Gerät, das weiter heizt oder kühlt, wird auf dem passenden Sollwert gehalten: Heizen auf dem unteren, Kühlen auf dem oberen), **Ausschalten** oder **Nur Lüftung**. |
-| **Im Totband entfeuchten** | Schaltet im Temperatur-Totband automatisch auf Entfeuchtung oder Luftzirkulation um, wenn die Raumfeuchtigkeit die Zielfeuchtigkeit überschreitet. Setzt einen Feuchtigkeitswert von einem Mitglied oder einem Feuchtigkeitssensor voraus. |
-| **Feuchtigkeits-Aktion** | Physische Aktion bei Überschreitung des Feuchtigkeitsschwellwerts im Totband: **Trocknen** (Standard) oder **Nur Lüftung**. |
-| **Feuchtigkeits-Hysterese** | Symmetrisches Hystereseband um die Zielfeuchtigkeit zur Vermeidung schnellen Taktens (Standard: 3,0%). |
-| **Deaktivierungsverzögerung** | Verzögerung, bevor die Feuchtigkeits-Aktion nach Unterschreiten des Schwellwerts wieder beendet wird (Standard: 0s). Aktivierung erfolgt sofort — wie beim Verlassen des Temperaturbandes wird das Reagieren auf zu hohe Feuchtigkeit nicht künstlich verzögert. |
-| **Aus-Vorlage aktivieren** | Heizgeräte ohne Aus-Modus werden beim Ausschalten der Gruppe auf Heizen mit ihrer eigenen Minimaltemperatur gestellt und gelten dort als aus. Siehe [Aus-Vorlage](#aus-vorlage). |
+| **Bereichsvorlage aktivieren** | Die Gruppe bietet Heizen/Kühlen für Geräte an, die nur eine einzige Zieltemperatur kennen. |
+| **Deadband-Aktion** | Was ein Gerät bekommt, solange seine Temperatur zwischen den beiden Zieltemperaturen liegt: **Keine** (Standard), **Ausschalten** oder **Nur Lüftung**. |
+| **Geräte, die heizen dürfen** / **Geräte, die kühlen dürfen** | *(Optional)* Beschränkt die gewählten Geräte auf das Heizen bzw. Kühlen; Geräte in beiden oder in keiner Liste machen, was sie können. |
+| **Bedingtes Heizen/Kühlen** | Die Gruppe bietet Heizen/Kühlen nur an, solange mindestens ein erreichbares Mitglied heizen und eines kühlen kann. |
+| **Im Totband entfeuchten** | Senkt die Luftfeuchtigkeit, solange die Temperatur im Totband liegt. |
+| **Feuchtigkeits-Aktion** | Wie die Geräte entfeuchten: **Trocknen** (Standard) oder **Nur Lüftung**. |
+| **Feuchtigkeits-Hysterese** | Wie breit der Bereich um die Zielfeuchtigkeit ist, in dem nicht umgeschaltet wird. Standard: 3 %. |
+| **Deaktivierungsverzögerung** | Wie lange die Feuchtigkeits-Aktion weiterläuft, nachdem die Luftfeuchtigkeit weit genug gesunken ist. Standard: 0 Sekunden. |
+| **Aus-Vorlage aktivieren** | Heizgeräte ohne Aus-Modus werden statt ausgeschaltet auf ihre Minimaltemperatur gestellt. |
 
 ### Erweiterte Einstellungen
 
-Wenn das gleichzeitige Ansteuern der ganzen Gruppe dein Netzwerk oder deine
-Bridge überlastet — ein bekanntes Problem bei IR-Blastern und manchen
-Zigbee-Koordinatoren, wenn mehrere Geräte im selben Moment angesprochen
-werden — stelle eine **Verzögerung zwischen Mitglieder-Befehlen** ein, um die
-Befehle zeitlich zu strecken, statt sie alle gleichzeitig zu senden.
-
 | Option | Beschreibung |
 |--------|-------------|
-| **Aktion des Hauptschalters** | Verhalten bei ausgeschaltetem Hauptschalter: **Ausschalten** (Standard), **Temperatur setzen** (z. B. Frostschutz) oder **Geräte freigeben** (Handbetrieb direkt an den Geräten) — siehe [Hauptschalter](#hauptschalter). |
-| **Zieltemperatur des Hauptschalters** | Der Sollwert für **Temperatur setzen**, z. B. 6 °C als Frostschutz. |
-| **Entprellverzögerung** | Kurze Wartezeit vor dem Senden von Befehlen. Höhere Werte verhindern unnötig viele Einzelbefehle beim Verstellen eines Schiebereglers, verzögern aber die Reaktion leicht (Standard: 0,3s). |
-| **Wiederholungsversuche** | Anzahl der Wiederholungen bei fehlgeschlagenem Befehl. |
-| **Wiederholungsverzögerung** | Zeit zwischen Wiederholungen (z. B. 1,0s). |
-| **Wiederholung erzwingen** | Sendet Befehle immer an alle Mitglieder, auch wenn sie bereits den Zielzustand melden. Nützlich für IR-basierte Klimaanlagen oder andere Geräte, die ihren Zustand nach Erhalt eines Befehls möglicherweise nicht zuverlässig aktualisieren. |
-| **Verzögerung zwischen Mitglieder-Befehlen** | Pause zwischen Befehlen an einzelne Mitglieder, statt sie alle gleichzeitig zu senden. Hilft, wenn das gleichzeitige Ansteuern mehrerer Geräte dein Netzwerk oder deine Bridge überlastet — ein bekanntes Problem bei IR-Blastern und manchen Zigbee-Koordinatoren (Standard: 0s, deaktiviert). |
-| **Optimistische UI-Übergangszeit** | Dauer (Sekunden), für die die Gruppe den befohlenen Wert sofort nach einer UI-Aktion anzeigt, bevor langsame Mitgliedsgeräte ihren Zustand zurückmelden (Standard: 3,0 s). Verhindert visuelles Flackern im Dashboard. Gilt für alle Attribute: HVAC-Modus, Temperatur, Luftfeuchtigkeit, Lüfter-/Preset-/Schwenk-Modi. |
-| **Smarte Sensoren bereitstellen** | Erstellt zusätzliche Temperatur- und Feuchtigkeits-Sensor-Entitäten, die den aktuellen aggregierten Zustand der Gruppe widerspiegeln (nützlich für Verlaufsgraphen und Dashboards). |
-| **Mitgliederliste bereitstellen** | Fügt das Attribut `entity_id` mit der Liste aller Mitglieds-Entitäts-IDs hinzu, sodass Home Assistants More-Info-Dialog die native Mitgliederliste anzeigt (ermöglicht außerdem `expand()`-Templates). |
-| **Konfigurations-Sensor bereitstellen** | Erstellt eine diagnostische Konfigurations-Sensor-Entität (`sensor.*_configuration`), die einen portablen JSON-Schnappschuss aller Gruppeneinstellungen unter dem Attribut `settings_json` enthält. |
-| **Alle Sektionen standardmäßig aufklappen** | Hält standardmäßig alle Konfigurationsabschnitte im Optionsdialog aufgeklappt. |
+| **Aktion des Hauptschalters** | Was die Geräte bekommen, solange der Hauptschalter aus ist: **Ausschalten** (Standard), **Temperatur setzen** oder **Geräte freigeben**. Siehe [Hauptschalter](#hauptschalter). |
+| **Zieltemperatur des Hauptschalters** | Die Temperatur für **Temperatur setzen**, z. B. 6 °C als Frostschutz. |
+| **Entprellverzögerung** | Eine kurze Wartezeit vor dem Senden, damit beim Verschieben eines Reglers nicht jeder Zwischenwert gesendet wird. Standard: 0,3 Sekunden. |
+| **Wiederholungsversuche** | Wie oft ein fehlgeschlagener Befehl erneut gesendet wird. Standard: 0 (aus). |
+| **Wiederholungsverzögerung** | Die Zeit zwischen zwei Versuchen. Standard: 2,5 Sekunden. |
+| **Wiederholung erzwingen** | Sendet Befehle immer an alle Mitglieder, auch wenn sie den Zielzustand schon melden. Für Geräte, die ihren Zustand nicht zuverlässig melden, etwa per Infrarot gesteuerte Klimaanlagen. |
+| **Verzögerung zwischen Mitglieder-Befehlen** | Eine Pause zwischen den Befehlen an die einzelnen Mitglieder. Hilft, wenn es dein Netzwerk oder deine Bridge überlastet, alle Geräte auf einmal anzusteuern, etwa bei IR-Blastern und manchen Zigbee-Koordinatoren. Standard: 0 Sekunden (aus). |
+| **Optimistische UI-Übergangszeit** | Wie lange die Gruppe den von dir gesetzten Wert zeigt, solange langsame Geräte ihn noch nicht bestätigt haben. Standard: 3 Sekunden. |
+| **Smarte Sensoren bereitstellen** | Erstellt einen Temperatur- und einen Feuchtigkeitssensor mit den Werten der Gruppe, etwa für Verlaufsgraphen. |
+| **Mitgliederliste bereitstellen** | Fügt die Mitgliederliste als `entity_id` hinzu, damit Home Assistants Dialog „Mehr Infos“ die Mitglieder zeigt und Templates `expand()` nutzen können. |
+| **Konfigurations-Sensor bereitstellen** | Erstellt einen Diagnose-Sensor mit den Einstellungen der Gruppe, siehe [Sicherung & Migration](#sicherung--migration). |
+
+Der Schalter **Alle Sektionen standardmäßig aufklappen** öffnet alle Abschnitte des Optionsdialogs gleich beim Aufruf.
 
 ---
 
 ## Dienste
 
 Zusätzlich zu den Standard-Klima-Diensten von Home Assistant bietet die Integration folgende Dienste. Alle außer `climate_group_helper.apply_config` setzen voraus, dass **Erweiterte Funktionen** für die Zielgruppe aktiviert sind.
+
+### Per Dienst gesetzte Werte
+
+Haupt-Zeitplan, Bypass-Zeitplan, Fallback-Zustand, manuelle Haltezeit und Gruppen-Presets lassen sich in den Einstellungen der Gruppe oder per Dienst setzen. Für alle gelten dieselben Regeln:
+
+*   **Der per Dienst gesetzte Wert hat Vorrang.** Die Einstellungen bleiben unverändert, und die Einstellungsseite zeigt weiterhin deren Werte. Was per Dienst gesetzt ist, steht in den [Attributen der Gruppe](#was-gerade-in-kraft-ist).
+*   **Ein Aufruf des Dienstes ohne Wert** entfernt den per Dienst gesetzten Wert, und der aus den Einstellungen gilt wieder. Dasselbe macht der [Reset-Dienst](#climate_group_helperreset).
+*   **Ein Neustart oder das Speichern der Gruppeneinstellungen** verwirft den Wert, außer **Per Dienst geänderte Werte beibehalten** ist aktiviert (je eine Option für Zeitplan und Presets).
+
+Bei Gruppen-Presets gilt das pro Preset: Die Gruppe bietet die Presets aus den Einstellungen und die per Dienst gesetzten kombiniert an. Bei gleichem Namen gilt das per Dienst gesetzte. Ein Aufruf ohne Presets entfernt alle per Dienst gesetzten.
 
 ### `climate_group_helper.boost`
 
@@ -729,16 +760,27 @@ Setzt die Gruppe vorübergehend für eine feste Dauer auf eine Zieltemperatur. L
 
 | Feld | Erforderlich | Beschreibung |
 |-------|----------|-------------|
-| `hvac_mode` | Nein | Der Modus, in dem der Boost läuft: `heat`, `cool`, `dry` oder `fan_only`. Standard: der aktuelle Modus der Gruppe — eine ausgeschaltete Gruppe startet in ihrem letzten aktiven Modus; die Modi ohne Einzel-Sollwert fallen auf `heat` zurück. |
+| `hvac_mode` | Nein | Der Modus, in dem der Boost läuft: `heat`, `cool`, `dry` oder `fan_only`. Ohne Angabe läuft er im aktuellen Modus der Gruppe oder, wenn sie aus ist, in ihrem letzten aktiven Modus. Heizen/Kühlen und Auto haben keine einzelne Zieltemperatur; dort läuft der Boost in `heat`. |
 | `temperature` | Nein* | Absolute Zieltemperatur während des Boosts (z. B. `24.0`). |
 | `temperature_offset` | Nein* | Relativer Offset, der zur aktuellen Zieltemperatur addiert wird (z. B. `+3.0` oder `−2.0`). |
 | `duration` | **Ja** | Dauer in Minuten (Minimum 1). |
 
-*\*Entweder `temperature` oder `temperature_offset` muss angegeben werden. Ein Offset braucht den eigenen Einzel-Sollwert der Gruppe als Basis — er wird abgelehnt (mit dem Hinweis, `temperature` zu verwenden), wenn der Boost auf `heat` zurückfällt oder in einem abweichenden Modus läuft.*
+*\*Gib entweder `temperature` oder `temperature_offset` an. Der Offset funktioniert nur im eigenen Modus der Gruppe und nicht bei Heizen/Kühlen oder Auto; verwende dort `temperature`.*
 
-Der Boost läuft immer in einem Modus, der einen Einzel-Sollwert trägt; der Modus selbst geht nur dann an die Geräte, wenn er vom Gruppen-Modus abweicht. Mit der Funktionsstrategie **Union** erreicht der Boost nur Mitglieder, die diesen Modus anbieten; mit **Schnittmenge** wird er wie jeder andere Gruppenbefehl gesendet. Kann kein Mitglied den Boost ausführen, meldet der Dienst einen Fehler — es wird nichts gesetzt und kein Countdown gestartet. Dasselbe gilt, während eine Gruppensperre (wie ein offenes Fenster) aktiv ist.
+**Während der Boost läuft**
 
-Manuelle Änderungen (direkte Gruppenbefehle) brechen den Boost sofort ab. Eine Änderung direkt am Gerät nicht — während eines Boosts werden Meldungen der Mitglieder ignoriert (die verspätete Bestätigung des Boost-Sollwerts durch ein langsames Gerät ist von einer manuellen Änderung nicht unterscheidbar), und der Boost stellt beim Ende den vorherigen Zustand wieder her. Ein `aus` eines Mitglieds beendet den Boost genau dort, wo der Sync-Modus es übernehmen würde: in den Mirror-Modi ohne **Respektiere Aus-Status der Mitglieder (Sync)** das `aus` jedes einzelnen Mitglieds, mit der Option nur das des letzten laufenden; bei **Master/Lock** nur das des Masters; bei **Lock** nur das des letzten laufenden Mitglieds mit der Option; bei **Nur übernehmen** oder deaktiviertem Sync nie. Lock-Durchsetzung bricht den Boost nicht ab. Ein Boost rangiert **über** dem Zeitplan und der Bypass-Ebene: Zeitplan-Zeitblock-Änderungen und Bypass-Aktivierungen laufen im Hintergrund weiter, ohne die geboostete Temperatur anzufassen, und alles wird erneut angewendet, sobald der Boost endet. Schaltet der Zeitplan die Gruppe während eines Boosts aus, hält der Boost die Mitglieder in ihrem letzten aktiven Modus am Laufen.
+*   **Zeitplan und Bypass laufen im Hintergrund weiter.** Was sie setzen, gilt, sobald der Boost endet. Selbst wenn ein Zeitblock die Gruppe ausschaltet, laufen die Geräte bis dahin weiter.
+*   **Änderungen direkt an einem Gerät** werden nicht übernommen. Endet der Boost, bekommt das Gerät wieder das Ziel der Gruppe.
+
+**Was den Boost vorzeitig beendet**
+
+*   **Ein Befehl an die Gruppe**, etwa eine neue Temperatur.
+*   **Eine Sperre:** Ein Fenster wird geöffnet, die letzte Person geht oder der Hauptschalter wird ausgeschaltet. Während einer Sperre lässt sich auch kein Boost starten.
+*   **Ein Gerät ausschalten**, wenn der Sync-Modus daraufhin die ganze Gruppe ausschaltet: bei Mirror und Mirror/Lock jedes Gerät, bei Master/Lock nur der Master. Mit **Aus-Status der Mitglieder respektieren (Sync)** muss es außerdem das letzte noch laufende Gerät sein; das gilt dann auch bei Lock. In allen anderen Fällen läuft der Boost weiter.
+
+**Welche Geräte mitmachen**
+
+Mit der Funktionsstrategie **Union** machen nur Geräte mit, die den Modus des Boosts anbieten; mit **Schnittmenge** wird er wie jeder andere Gruppenbefehl gesendet. Kann kein Gerät den Boost ausführen, meldet der Dienst einen Fehler, und nichts ändert sich.
 
 **Beispiel (absolut):**
 ```yaml
@@ -762,7 +804,7 @@ data:
 
 ### `climate_group_helper.set_schedule_entity`
 
-Ändert die aktive Zeitplan-Entität einer Gruppe dynamisch. Mit aktivierter Option **Per Dienst geänderte Werte beibehalten (Zeitplan)** übersteht die hier gesetzte Entität einen Neustart.
+Stellt die Gruppe auf einen anderen Zeitplan oder Kalender um. Wie sich das zu den Gruppeneinstellungen verhält, steht unter [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte).
 
 **Dienst-Felder:**
 
@@ -770,9 +812,7 @@ data:
 |-------|----------|-------------|
 | `schedule_entity` | Nein | Die Entitäts-ID des neuen Zeitplans oder Kalenders (z. B. `schedule.*` oder `calendar.*`). Wenn weggelassen, kehrt die Gruppe zu ihrer konfigurierten Standard-Zeitplan-Entität zurück. |
 
-Wird dieser Dienst **ohne** Entität aufgerufen, kehrt die Gruppe zu ihrem konfigurierten Zeitplan zurück (eine zuvor über diesen Dienst gesetzte Entität wird dabei verworfen) und der aktuelle Zeitblock wird erneut angewendet. Um andere temporäre Überschreibungen wie Boost oder Offset zurückzusetzen, wird der Dienst `climate_group_helper.reset` verwendet.
-
-Das Zeitplan-Feld in den Einstellungen der Gruppe zeigt immer den konfigurierten Zeitplan, nicht den hier gesetzten. Der aktive steht im Statusbereich der Dashboard-Karte und in den Attributen der Gruppe. Ohne **Per Dienst geänderte Werte beibehalten (Zeitplan)** kehrt die Gruppe nach einem Neustart oder beim Speichern ihrer Einstellungen zum konfigurierten Zeitplan zurück.
+Jeder Aufruf wendet den aktuellen Zeitblock sofort an, auch einer ohne Entität — außer es läuft eine [manuelle Haltezeit](#zeitplan-automatisierung), dann wartet der Zeitblock deren Ende ab. Der aktive Zeitplan steht im Statusbereich der Dashboard-Karte.
 
 **Beispiel:**
 ```yaml
@@ -785,7 +825,7 @@ data:
 
 ### `climate_group_helper.reset`
 
-Setzt temporäre Überschreibungen und den Runtime-Zustand auf die konfigurierten Standardwerte zurück. Nützlich, um temporäre Automatisierungszustände zu beenden oder eine Gruppe auf ihren Standard zurückzubringen.
+Entfernt per Dienst gesetzte Werte und vorübergehende Änderungen wie einen Boost oder den Gruppen-Offset. Nützlich, um temporäre Automatisierungszustände zu beenden oder eine Gruppe auf ihren Standard zurückzubringen.
 
 **Dienst-Felder:**
 
@@ -796,8 +836,8 @@ Setzt temporäre Überschreibungen und den Runtime-Zustand auf die konfigurierte
 | `offset` | Nein | Setzt den globalen Temperatur-Offset der Gruppe auf 0.0 zurück. |
 | `schedule` | Nein | Setzt die aktive Zeitplan-Entität und die manuelle Haltezeit auf ihre konfigurierten Standardwerte zurück und beendet eine manuelle Haltezeit, sodass der aktuelle Zeitblock sofort gilt. |
 | `bypass` | Nein | Setzt die aktive Bypass-Entität auf den konfigurierten Standard zurück und nimmt Bypass-Anpassungen zurück. |
-| `fallback` | Nein | Setzt den Fallback-Payload des Zeitplans auf den konfigurierten Standard zurück. |
-| `presets` | Nein | Entfernt alle Laufzeit-Presets. Die Konfigurations-Presets bleiben unverändert. |
+| `fallback` | Nein | Setzt den Fallback-Zustand auf den konfigurierten Standard zurück. |
+| `presets` | Nein | Entfernt alle per Dienst gesetzten Presets. Die Presets aus den Einstellungen bleiben unverändert. |
 
 Setze mindestens einen Bereich auf `true` oder nutze `everything: true`, um alles zurückzusetzen. Ein Aufruf ohne jede Auswahl wird abgelehnt.
 
@@ -822,7 +862,9 @@ data:
 
 ### `climate_group_helper.set_schedule_bypass_entity`
 
-Ändert die aktive Bypass-Zeitplan-Entität einer Gruppe zur Laufzeit dynamisch. Der Bypass-Zeitplan fungiert als Prioritätsebene, die den Haupt-Zeitplan überschreibt. Während ein Bypass aktiv ist, verfolgt die Gruppe den Haupt-Zeitplan weiterhin im Hintergrund; endet der Bypass, wird der aktuell gültige Haupt-Zustand wiederhergestellt (Attribute, die nur der Bypass geändert hat, fallen auf ihre Werte vor dem Bypass zurück). Mit aktivierter Option **Per Dienst geänderte Werte beibehalten (Zeitplan)** übersteht die hier gesetzte Entität einen Neustart.
+Stellt die Gruppe auf einen anderen Bypass-Zeitplan oder -Kalender um. Wie sich das zu den Gruppeneinstellungen verhält, steht unter [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte).
+
+Der Bypass-Zeitplan fungiert als Prioritätsebene, die den Haupt-Zeitplan überschreibt. Während ein Bypass aktiv ist, verfolgt die Gruppe den Haupt-Zeitplan weiterhin im Hintergrund; endet der Bypass, wird der aktuell gültige Haupt-Zustand wiederhergestellt (Attribute, die nur der Bypass geändert hat, fallen auf ihre Werte vor dem Bypass zurück).
 
 **Dienst-Felder:**
 
@@ -839,11 +881,11 @@ data:
   schedule_bypass_entity: calendar.holiday_schedule
 ```
 
-Wird dieser Dienst ohne Entität aufgerufen, kehrt die Gruppe zu ihrer konfigurierten Bypass-Entität zurück — oder zu keiner, wenn keine konfiguriert ist — und der aktuelle Zeitplan-Zeitblock wird sofort erneut angewendet.
+Jeder Aufruf wendet den aktuellen Zeitblock sofort an, außer es läuft eine manuelle Haltezeit; ein bereits aktiver Bypass-Zeitblock beendet sie. Ohne Entität und ohne Bypass-Zeitplan in den Einstellungen läuft die Gruppe ohne Bypass.
 
 ### `climate_group_helper.set_schedule_fallback_payload`
 
-Setzt oder löscht den Fallback-Zustand, der angewendet wird, wenn der Zeitplan inaktiv ist (siehe „Fallback bei inaktivem Zeitplan" oben), zur Laufzeit — ohne die Gruppeneinstellungen zu bearbeiten. Nützlich für saisonale Sollwert-Änderungen oder Automatisierungen. Mit aktivierter Option „Per Dienst geänderte Werte beibehalten (Zeitplan)" bleibt der gesetzte Fallback-Zustand auch nach einem Neustart erhalten.
+Setzt den [Fallback-Zustand](#fallback-bei-inaktivem-zeitplan), der gilt, wenn der Zeitplan inaktiv ist, zum Beispiel für saisonale Sollwert-Änderungen. Ist der Zeitplan gerade inaktiv, gilt der neue Zustand sofort, außer es läuft eine manuelle Haltezeit. Wie sich das zu den Gruppeneinstellungen verhält, steht unter [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte).
 
 **Dienst-Felder:**
 
@@ -864,7 +906,7 @@ data:
 
 ### `climate_group_helper.set_schedule_hold_duration`
 
-Ändert die Dauer der **Manuellen Haltezeit** zur Laufzeit, ohne die Gruppeneinstellungen zu bearbeiten. Die Gruppeneinstellungen bleiben unverändert; der hier gesetzte Wert gilt zusätzlich darüber, bis du ihn wieder entfernst.
+Ändert die Dauer der **Manuellen Haltezeit**. Wie sich das zu den Gruppeneinstellungen verhält, steht unter [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte).
 
 **Dienst-Felder:**
 
@@ -872,8 +914,7 @@ data:
 |-------|----------|-------------|
 | `duration` | Nein | Haltezeit in Minuten, `0` bis `480`. `0` schaltet die Haltezeit aus, auch wenn in den Gruppeneinstellungen eine Dauer steht. Wenn weggelassen, kehrt die Gruppe zur Dauer aus ihren Einstellungen zurück. |
 
-*   **Eine laufende Haltezeit behält ihr Ende.** Eine neue Dauer gilt ab der nächsten manuellen Änderung. Nur `0` beendet eine laufende Haltezeit sofort, und der aktuelle Zeitblock übernimmt.
-*   **Nach einem Neustart** bleibt die gesetzte Dauer nur mit aktivierter Option **Per Dienst geänderte Werte beibehalten (Zeitplan)** erhalten. Mit dieser Option bleibt sie auch dann wirksam, wenn du die Dauer später in den Gruppeneinstellungen änderst — rufe den Dienst ohne Dauer auf oder setze den Zeitplan mit dem Reset-Dienst zurück, um zum konfigurierten Wert zurückzukehren.
+Eine laufende Haltezeit behält ihr Ende: Eine neue Dauer gilt ab der nächsten manuellen Änderung. Nur `0` beendet eine laufende Haltezeit sofort, und der aktuelle Zeitblock übernimmt.
 
 **Beispiel:**
 ```yaml
@@ -886,7 +927,7 @@ data:
 
 ### `climate_group_helper.set_group_preset`
 
-Erstellt, ändert oder entfernt die Laufzeit-Presets der Gruppe (siehe [Gruppen-Presets](#gruppen-presets)). Ein Aufruf ändert nur die Presets, die er nennt; alle anderen bleiben, wie sie sind. Wenn „Per Dienst geänderte Werte beibehalten (Presets)“ aktiviert ist, bleiben die Laufzeit-Presets auch nach einem Home-Assistant-Neustart erhalten.
+Erstellt, ändert oder entfernt [Gruppen-Presets](#gruppen-presets). Ein Aufruf ändert nur die Presets, die er nennt; alle anderen bleiben, wie sie sind. Wie sich das zu den Gruppeneinstellungen verhält, steht unter [Per Dienst gesetzte Werte](#per-dienst-gesetzte-werte).
 
 Änderst du genau das Preset, das gerade auf der Gruppe ausgewählt ist, werden dessen neue Werte sofort angewendet. Bei jedem anderen Preset ändert sich nur seine Definition.
 
@@ -894,7 +935,7 @@ Erstellt, ändert oder entfernt die Laufzeit-Presets der Gruppe (siehe [Gruppen-
 
 | Feld | Erforderlich | Beschreibung |
 |-------|----------|-------------|
-| `payload` | Nein | Die zu setzenden Laufzeit-Presets im selben YAML- oder Mapping-Format wie die Konfigurations-Presets (z. B. `party:` mit `temperature: 23.0`). Wird ein einzelnes Preset auf leer oder `null` gesetzt, wird nur dieses Laufzeit-Preset entfernt. Wird `payload` weggelassen oder leer übergeben, werden alle Laufzeit-Presets entfernt. |
+| `payload` | Nein | Die zu setzenden Presets im selben YAML-Format wie in den Gruppeneinstellungen (z. B. `guest:` mit `temperature: 21.5`). Ein leeres Preset oder `null` entfernt dieses eine Preset, ein weggelassener oder leerer `payload` entfernt alle per Dienst gesetzten Presets. Presets aus den Einstellungen werden nie entfernt. |
 
 **Beispiel — Presets hinzufügen oder aktualisieren:**
 ```yaml
@@ -903,11 +944,11 @@ target:
   entity_id: climate.my_group
 data:
   payload: |
-    party:
-      temperature: 23.5
+    evening:
+      temperature: 22.0
       hvac_mode: heat
     guest:
-      temperature: 21.0
+      temperature: 21.5
 ```
 
 **Beispiel — Einzelnes Preset entfernen:**
@@ -917,21 +958,23 @@ target:
   entity_id: climate.my_group
 data:
   payload:
-    party: null
+    guest: null
 ```
 
 ### `climate_group_helper.apply_config`
 
 Wendet eine portable JSON-Konfiguration auf eine Gruppe an. Nützlich, um Logikeinstellungen zwischen Gruppen zu kopieren oder eine Sicherung von einem Konfigurationssensor wiederherzustellen.
 
-**Öffne danach die Einstellungen der Gruppe und speichere einmal.** Der Dienst übernimmt, was du ihm übergibst, ungeprüft; erst der Einstellungsdialog prüft, ob die Kombination sinnvoll ist, und weist auf alles hin, was noch korrigiert werden muss.
+**Öffne danach die Einstellungen der Gruppe und speichere einmal.** Der Dienst prüft nur einzelne Werte; ob die Kombination sinnvoll ist, prüft erst der Einstellungsdialog und weist auf alles hin, was noch korrigiert werden muss.
+
+Ein Wert, mit dem die Gruppe nichts anfangen kann, etwa aus einer älteren Version, wird übersprungen: Die Einstellung behält ihren bisherigen Wert, alles andere wird übernommen, und eine Fehlermeldung nennt, was übersprungen wurde.
 
 **Dienst-Felder:**
 
 | Feld | Erforderlich | Beschreibung |
 |-------|----------|-------------|
 | `settings` | **Ja** | Ein JSON-Objekt mit der Konfiguration. Quelle: Attribut `settings_json` eines Konfigurationssensors. |
-| `include_member_list` | Nein | Wenn `true`, überschreibt die Mitgliederliste, die Master-Entität, die Heiz-/Kühl-Rollenzuweisung pro Gerät und die Mitgliederlisten der Isolationsregeln. Standard: `false`. |
+| `include_member_list` | Nein | Wenn `true`, überschreibt die Mitgliederliste, das Master-Gerät, die Heiz-/Kühl-Rollenzuweisung pro Gerät und die Mitgliederlisten der Isolationsregeln. Standard: `false`. |
 | `include_entity_selectors` | Nein | Wenn `true`, überschreibt verknüpfte Sensoren, die Kalibrierungs-Ziele, Offsets pro Mitglied und die Isolationssensoren. Standard: `false`. |
 
 Standardmäßig werden nur Logikeinstellungen übertragen (Sync-Modi, Fenstersteuerung, Zeitpläne usw.). Setze die beiden Einschluss-Flags auf `true`, wenn du auch die Mitgliederliste, deren verknüpfte Sensoren und die Isolationsregeln (einschließlich ihrer Mitgliederlisten und Sensoren) kopieren möchtest. Der Gruppenname bleibt immer erhalten.
@@ -965,7 +1008,7 @@ data:
 ## Fehlerbehebung
 
 ### Probleme nach einem Update?
-Falls du nach einem Update seltsames Verhalten bemerkst (z. B. Einstellungen werden nicht gespeichert), versuche zuerst, Home Assistant neu zu starten. Ein Neuerstellen der Gruppe löst in der Regel verbleibende migrationsbedingte Probleme.
+Falls du nach einem Update seltsames Verhalten bemerkst (z. B. Einstellungen werden nicht gespeichert), versuche zuerst, Home Assistant neu zu starten. Hilft das nicht, löst ein Neuerstellen der Gruppe in der Regel verbleibende migrationsbedingte Probleme. Sichere vorher ihre Einstellungen, siehe [Sicherung & Migration](#sicherung--migration).
 
 ### Debug-Protokollierung
 

@@ -102,6 +102,10 @@ async def async_reset_group(
             _LOGGER.exception("[%s] Reset failed for %s", group.entity_id, name)
             failed.append(name)
 
+    # No member reports the offset, so its reset has to be published here.
+    if ATTR_RESET_OFFSET in succeeded:
+        group.async_defer_or_update_ha_state()
+
     # Re-apply the slot once after all requested resets complete. The re-apply
     # may end up pushing nothing — no schedule entity, an inactive slot without
     # fallback, or a slot payload lacking the reset attribute.

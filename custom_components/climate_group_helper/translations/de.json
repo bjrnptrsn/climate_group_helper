@@ -19,9 +19,7 @@
       "empty_name": "Gib einen Namen für die Gruppe ein."
     },
     "abort": {
-      "already_configured": "Diese Gruppe ist bereits konfiguriert.",
-      "single_instance_allowed": "Nur eine Instanz ist erlaubt.",
-      "no_changes": "Es wurden keine Änderungen vorgenommen."
+      "already_configured": "Diese Gruppe ist bereits konfiguriert."
     }
   },
   "options": {
@@ -59,7 +57,7 @@
               "temp_target_round": "Zieltemperatur Präzision",
               "temp_current_avg": "Aktuelle Temperatur",
               "min_temp_off": "Min. Temp bei 'Aus'",
-              "temp_sensors": "Externer Temperatursensor",
+              "temp_sensors": "Externe Temperatursensoren",
               "temp_update_targets": "Schreibe externe Temp. in Entitäten",
               "temp_calibration_mode": "Kalibrierungs-Modus",
               "temp_inverted_offset_targets": "Invertierte Offset-Ziele",
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Wie die Gruppe die Sollwerte ihrer Mitglieder zusammenfasst.",
-              "temp_use_master": "Den Sollwert des Master-Geräts als Zieltemperatur der Gruppe anzeigen, statt den Durchschnitt zu berechnen. Fällt auf Mittelung zurück, falls das Master-Gerät nicht verfügbar ist. Betrifft nur die Anzeige des Gruppenstatus — steuert oder synchronisiert die Mitglieder nicht (verwende dafür Sync-Modus: Master/Lock).",
-              "temp_target_round": "Gilt nur für Werte, die an Geräte gesendet werden, nicht für aktuelle oder angezeigte Werte.",
+              "temp_use_master": "Die Gruppe zeigt die Zieltemperatur des Master-Geräts statt des Durchschnitts. Das betrifft nur die Anzeige, die Geräte werden dadurch nicht gesteuert.",
+              "temp_target_round": "Gilt nur für den Zielwert, den die Gruppe anzeigt, nicht für Werte, die an Geräte gesendet werden.",
               "temp_current_avg": "Wie die Gruppe die gemessenen Temperaturen ihrer Mitglieder zusammenfasst.",
-              "min_temp_off": "Sendet beim Ausschalten der Gruppe die Minimaltemperatur des jeweiligen Geräts (z. B. 5 °C), damit Ventile zum Frostschutz vollständig schließen.",
+              "min_temp_off": "Stellt ein Gerät zusätzlich auf seine eigene Minimaltemperatur, wenn die Gruppe es ausschaltet, damit Ventile vollständig schließen.",
               "temp_sensors": "Externe Sensoren anstelle der Messwerte der Mitglieder verwenden. Deren Werte sind dann allein maßgeblich für die Raumtemperatur der Gruppe.",
               "temp_update_targets": "Schreibt den Wert des externen Sensors in Number-Entitäten (z. B. TRV-Kalibrierung), um Thermostate mit der tatsächlichen Raumtemperatur zu versorgen.",
-              "temp_calibration_mode": "Absolut: Wert direkt senden. Offset: Differenz senden (Extern − Gerät intern). Skaliert: Als Ganzzahl ×100 senden (z. B. 21,5 → 2150).",
+              "temp_calibration_mode": "Wie der Wert des externen Sensors in die Kalibrierungs-Entitäten geschrieben wird.",
               "temp_inverted_offset_targets": "Kalibrierungs-Entitäten von Geräten, die umgekehrt arbeiten: Ein höherer Offset lässt das Gerät eine niedrigere Temperatur melden. Wird nur im Offset-Modus verwendet.",
               "calibration_heartbeat": "Sendet den Kalibrierungswert periodisch erneut, auch wenn sich die Temperatur nicht geändert hat. Auf 0 setzen zum Deaktivieren.",
               "calibration_ignore_off": "Sendet keine Kalibrierungs-Updates an Mitglieder, die aktuell ausgeschaltet sind, um Batterien zu schonen.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Wie die Gruppe die Feuchtigkeits-Sollwerte ihrer Mitglieder zusammenfasst.",
-              "humidity_use_master": "Den Sollwert des Master-Geräts als Zielfeuchtigkeit der Gruppe anzeigen, statt den Durchschnitt zu berechnen. Fällt auf Mittelung zurück, falls das Master-Gerät nicht verfügbar ist. Betrifft nur die Anzeige des Gruppenstatus — steuert oder synchronisiert die Mitglieder nicht (verwende dafür Sync-Modus: Master/Lock).",
-              "humidity_target_round": "Gilt nur für Werte, die an Geräte gesendet werden, nicht für aktuelle oder angezeigte Werte.",
+              "humidity_use_master": "Die Gruppe zeigt die Zielfeuchtigkeit des Master-Geräts statt des Durchschnitts. Das betrifft nur die Anzeige, die Geräte werden dadurch nicht gesteuert.",
+              "humidity_target_round": "Gilt nur für den Zielwert, den die Gruppe anzeigt, nicht für Werte, die an Geräte gesendet werden.",
               "humidity_current_avg": "Wie die Gruppe die gemessene Luftfeuchtigkeit ihrer Mitglieder zusammenfasst.",
               "humidity_sensors": "Externe Sensoren anstelle der Messwerte der Mitglieder verwenden. Deren Werte sind dann allein maßgeblich für die Luftfeuchtigkeit der Gruppe.",
               "humidity_update_targets": "Schreibt den Wert des externen Sensors in Number-Entitäten. Nützlich zur Kalibrierung von Luftentfeuchtern."
@@ -108,12 +106,12 @@
             "data": {
               "sync_mode": "Sync-Modus",
               "sync_attributes": "Sync-Attribute",
-              "ignore_off_members_sync": "Respektiere 'Aus'-Status der Mitglieder (Sync)"
+              "ignore_off_members_sync": "Aus-Status der Mitglieder respektieren (Sync)"
             },
             "data_description": {
-              "sync_mode": "Was geschieht, wenn ein Mitglied außerhalb der Gruppe geändert wird. Deaktiviert: Ignorieren. Mirror: Änderungen spiegeln. Lock: Änderungen zurücksetzen. Mirror/Lock: Ausgewählte spiegeln, andere zurücksetzen. Master/Lock: Master spiegeln, andere zurücksetzen. Nur übernehmen: Änderungen übernehmen, ohne sie weiterzugeben.",
+              "sync_mode": "Was passiert, wenn ein Mitgliedsgerät direkt geändert wird.",
               "sync_attributes": "Legt fest, auf welche Attribute der Sync-Modus wirkt. Wie ausgewählte und nicht ausgewählte Attribute behandelt werden (spiegeln, zurücksetzen oder ignorieren), hängt vom gewählten Modus ab.",
-              "ignore_off_members_sync": "Manuell ausgeschaltete Mitglieder werden in Ruhe gelassen: Ihr Ausschalten wird weder auf andere gespiegelt noch zurückgesetzt. Direkte Gruppenbefehle erreichen weiterhin alle Mitglieder."
+              "ignore_off_members_sync": "Der Sync-Modus lässt ausgeschaltete Geräte in Ruhe: Ihr Ausschalten wird weder auf andere gespiegelt noch zurückgesetzt."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Schaltet die Fenstersteuerung ein oder aus: Pausiert das Heizen oder senkt die Temperatur ab, sobald ein überwachtes Fenster geöffnet wird.",
-              "window_adopt_manual_changes": "Änderungen direkt an einem Gerät bei offenem Fenster merken (Befehle an die Gruppe aktualisieren den Zielzustand immer). Beim Schließen werden übernommene Geräteänderungen nur mit „Gesamter Zielzustand“ angewendet. Bis dahin gilt die Aktion bei offenem Fenster.",
+              "window_adopt_manual_changes": "Lässt den Sync-Modus direkte Änderungen am Gerät bei offenem Fenster übernehmen.",
               "window_action": "Was passieren soll, wenn ein Fenster geöffnet wird: Komplett ausschalten oder eine feste Temperatur setzen (z. B. Frostschutz).",
               "window_temperature": "Zieltemperatur, die gesetzt wird, wenn die Aktion 'Temperatur setzen' gewählt ist.",
               "window_restore_scope": "Was beim Schließen des Fensters wiederhergestellt wird: der gesamte Zielzustand oder nur die Einstellung, die die Aktion bei offenem Fenster geändert hat.",
@@ -157,51 +155,51 @@
               "presence_away_preset": "Abwesenheits-Preset",
               "presence_away_delay": "Abwesenheits-Verzögerung (Sekunden)",
               "presence_return_delay": "Rückkehr-Verzögerung (Sekunden)",
-              "ignore_off_members_presence": "Aus-Zustand der Mitglieder respektieren (Anwesenheit)"
+              "ignore_off_members_presence": "Aus-Status der Mitglieder respektieren (Anwesenheit)"
             },
             "data_description": {
               "presence_mode": "Aktiviert oder deaktiviert den automatischen Abwesenheits-Fallback bei unbelegtem Raum.",
-              "presence_sensor": "Die Entität, die die Raumpräsenz meldet. Es können mehrere Sensoren ausgewählt werden (z.B. Bewegungsmelder und Smartphone). Der Status 'Ein' oder 'home' eines beliebigen Sensors wird als anwesend gewertet.",
-              "presence_zone": "(Optional) Zonen auswählen, in denen Anwesenheit gewertet wird. Wenn definiert, gilt eine Person nur dann als 'anwesend', wenn sie sich in einer dieser Zonen befindet. Wenn leer, gilt die Person in jeder Zone als 'anwesend' (außer 'not_home').",
-              "presence_action": "Was passiert, wenn der Raum unbelegt ist. Abwesenheits-Temperatur (Grenze): Solange die Geräte heizen, wird die Abwesenheits-Temperatur nur verwendet, wenn sie unter dem aktuellen Ziel liegt, und solange sie kühlen, nur wenn sie darüber liegt. Sonst wird sie wie gewohnt gesetzt.",
-              "presence_away_offset": "Versatz zum aktuellen Zielwert bei Abwesenheit (z.B. -2° oder +2°). Änderungen am Zeitplan während der Abwesenheit werden automatisch berücksichtigt.",
+              "presence_sensor": "Eine oder mehrere Entitäten, die Anwesenheit melden (z. B. Bewegungsmelder oder Smartphone). Es reicht, wenn irgendein Sensor Anwesenheit meldet.",
+              "presence_zone": "(Optional) Eine Person oder ein Device Tracker gilt nur in einer dieser Zonen als anwesend.",
+              "presence_action": "Was passiert, wenn niemand da ist.",
+              "presence_away_offset": "Versatz zur Zieltemperatur der Gruppe bei Abwesenheit (z. B. -2° oder +2°).",
               "presence_away_temperature": "Zieltemperatur bei Abwesenheit, bei der Aktion Abwesenheits-Temperatur (Grenze) ist sie die Grenze.",
               "presence_away_preset": "Preset bei Abwesenheit (z.B. 'eco', 'away').",
               "presence_away_delay": "Wartezeit nach Abwesenheitsmeldung, bevor der Abwesenheits-Modus aktiviert wird.",
               "presence_return_delay": "Wartezeit nach Anwesenheitsmeldung, bevor der vorherige Zustand wiederhergestellt wird.",
-              "ignore_off_members_presence": "Lässt ausgeschaltete Mitglieder in Ruhe — beim Verlassen, bei der Rückkehr oder in beiden Fällen. Gilt nicht, wenn die Abwesenheits-Aktion „Ausschalten“ ist, denn dann hat die Gruppe die Mitglieder selbst ausgeschaltet."
+              "ignore_off_members_presence": "Lässt ausgeschaltete Geräte in Ruhe — beim Verlassen, bei der Rückkehr oder in beiden Fällen."
             }
           },
           "schedule_section": {
             "name": "Zeitplan-Automatisierung",
-            "description": "Verknüpfe eine Zeitplan- oder Kalender-Entität, um Klimaeinstellungen zu automatisieren. Slot-Daten können Klima-Attribute (temperature, hvac_mode) und Meta-Keys (turn_off, sync_mode, sync_attributes) enthalten, um das Gruppenverhalten pro Slot anzupassen.",
+            "description": "Verknüpfe eine Zeitplan- oder Kalender-Entität, um Klimaeinstellungen zu automatisieren. Zeitblock-Daten können Klima-Attribute (temperature, hvac_mode) und Meta-Keys (turn_off, sync_mode, sync_attributes) enthalten, um das Gruppenverhalten pro Zeitblock anzupassen.",
             "data": {
               "schedule_entity": "Haupt-Zeitplan / Kalenderentität",
               "schedule_fallback_payload": "Fallback-Zustand bei inaktivem Haupt-Zeitplan / Kalender (YAML)",
               "schedule_bypass_entity": "Bypass-Zeitplan / Kalenderentität",
               "retain_service_changes_schedule": "Per Dienst geänderte Werte beibehalten (Zeitplan)",
-              "ignore_off_members_schedule": "Respektiere 'Aus'-Status der Mitglieder (Zeitplan)",
+              "ignore_off_members_schedule": "Aus-Status der Mitglieder respektieren (Zeitplan)",
               "schedule_hold_duration": "Manuelle Haltezeit"
             },
             "data_description": {
-              "schedule_entity": "Wähle eine schedule.*- oder calendar.*-Entität. Bei Zeitplan-Entitäten werden die Slot-Daten aus den Slot-Attributen gelesen. Bei Kalender-Entitäten werden die Slot-Daten als YAML aus dem Beschreibungsfeld des Ereignisses gelesen. Unterstützte Schlüssel: Klima-Attribute und Meta-Keys.",
-              "schedule_fallback_payload": "Springt außerhalb der aktiven Zeitblöcke für den Haupt-Zeitplan ein, sodass keine lückenlosen 24/7-Zeitpläne nötig sind. Die Bypass-Ebene arbeitet unverändert weiter und überschreibt ihn, solange sie aktiv ist. Gleiches YAML-Format wie oben (z.B. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Optionale Prioritätsebene (z.B. ein Urlaubskalender). Wenn aktiv, überschreiben ihre Slot-Daten den Hauptplan. Slot-Daten werden gleich gelesen: Attribute für schedule.*-, YAML-Beschreibung für calendar.*-Entitäten.",
+              "schedule_entity": "Eine schedule.*- oder calendar.*-Entität, die die Gruppe steuert.",
+              "schedule_fallback_payload": "Gilt außerhalb der aktiven Zeitblöcke des Haupt-Zeitplans. YAML-Format, z. B. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Optional) Ein zweiter Zeitplan oder Kalender (z. B. ein Urlaubskalender), der den Haupt-Zeitplan überschreibt, solange er aktiv ist.",
               "retain_service_changes_schedule": "Behält per Dienst geänderten Haupt-Zeitplan, Bypass, Fallback-Zustand und manuelle Haltezeit nach einem Neustart bei. Andernfalls wird auf die konfigurierten Standardwerte zurückgesetzt.",
-              "ignore_off_members_schedule": "Der Zeitplan schaltet keine Mitglieder ein, die aktuell ausgeschaltet sind.",
+              "ignore_off_members_schedule": "Der Zeitplan lässt ausgeschaltete Geräte in Ruhe.",
               "schedule_hold_duration": "Wie lange eine manuelle Änderung (z.B. Temperatur oder die Gruppe von Hand ein-/ausschalten) hält, bevor der Zeitplan mit dem dann aktuellen Zeitblock wieder übernimmt. 0 deaktiviert die Haltezeit."
             }
           },
           "presets_section": {
             "name": "Gruppen-Presets",
-            "description": "Definiere eigene benannte Presets für die Gruppe (z.B. eco, guest, ventilate). Die Auswahl eines Presets wendet seine Attribute auf alle Mitglieder gleichzeitig an. Ein Gruppen-Preset überschreibt ein gleichnamiges Preset eines Mitglieds. Laufzeit-Presets, die der Dienst set_group_preset setzt, kommen zu den hier eingetragenen Presets hinzu und haben Vorrang vor einem gleichnamigen.",
+            "description": "Eigene Presets für die Gruppe (z. B. eco, guest, ventilate). Ein Preset gilt für alle Mitglieder gleichzeitig. Ein Gruppen-Preset überschreibt ein gleichnamiges Preset eines Mitglieds.",
             "data": {
               "group_presets": "Gruppen-Presets (YAML)",
               "retain_service_changes_presets": "Per Dienst geänderte Werte beibehalten (Presets)"
             },
             "data_description": {
               "group_presets": "Deine Presets in YAML: ein frei gewählter Name je Preset, jeweils mit den Attributen, die es anwenden soll (temperature, hvac_mode, fan_mode, swing_mode). Ein Preset wendet nur die Attribute an, die es aufführt. Format und fertige Beispiele findest du in der Anleitung.",
-              "retain_service_changes_presets": "Behält die per Dienst set_group_preset gesetzten Laufzeit-Presets über einen Neustart. Ohne diese Option startet die Gruppe nur mit den hier eingetragenen Presets."
+              "retain_service_changes_presets": "Behält per Dienst set_group_preset gesetzte Presets über einen Neustart hinweg. Ohne diese Option startet die Gruppe nur mit den hier eingetragenen Presets."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Mitglieder-Vorlage",
-            "description": "Stellt Mitglieder mit Fähigkeiten dar, die ihr Gerät nicht nativ bietet. Bereichsvorlage: Einzelsollwert-Mitglieder arbeiten als Heiz-/Kühlbereichsgeräte — Bereichsbefehle werden je nach aktueller Temperatur des Mitglieds zu Heizen oder Kühlen. Aus-Vorlage: Heizgeräte ohne Aus-Modus werden ausgeschaltet, indem sie auf Heizen mit ihrer eigenen Minimaltemperatur gestellt werden.",
+            "description": "Erweitert Geräte um Funktionen, die sie selbst nicht anbieten: Heizen/Kühlen mit unterer und oberer Temperatur (Bereichsvorlage) oder einen Aus-Modus (Aus-Vorlage).",
             "data": {
               "range_template_enabled": "Bereichsvorlage aktivieren",
               "range_template_deadband_action": "Deadband-Aktion",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Aus-Vorlage aktivieren"
             },
             "data_description": {
-              "range_template_enabled": "Stellt alle Einzelsollwert-Mitglieder (ohne natives Heizen/Kühlen) automatisch als virtuelle Bereichsgeräte dar.",
-              "range_template_deadband_action": "Aktion, die ausgeführt wird, wenn die aktuelle Temperatur bereits innerhalb des Zielbereichs (Totband) liegt. 'Keine' schaltet keinen Modus um, hält aber ein Gerät, das weiter heizt oder kühlt, auf dem passenden Grenzwert.",
-              "range_template_heat_entities": "Mitglieder, die heizen dürfen. Nicht gelistete Mitglieder sind uneingeschränkt (die physische Fähigkeit entscheidet). Eine Rolle kann eine Fähigkeit nur einschränken, nie erweitern.",
-              "range_template_cool_entities": "Mitglieder, die kühlen dürfen. Nicht gelistete Mitglieder sind uneingeschränkt (die physische Fähigkeit entscheidet). Eine Rolle kann eine Fähigkeit nur einschränken, nie erweitern.",
+              "range_template_enabled": "Bietet Heizen/Kühlen mit unterer und oberer Temperatur für Geräte, die nur eine einzelne Zieltemperatur haben.",
+              "range_template_deadband_action": "Was passiert, solange die Temperatur eines Geräts zwischen der unteren und oberen Zieltemperatur (Totband) liegt.",
+              "range_template_heat_entities": "(Optional) Beschränkt Geräte auf das Heizen. Geräte in beiden oder in keiner Liste machen, was sie können.",
+              "range_template_cool_entities": "(Optional) Beschränkt Geräte auf das Kühlen. Geräte in beiden oder in keiner Liste machen, was sie können.",
               "range_template_conditional": "Heizen/Kühlen und den Temperaturbereich nur anbieten, solange mindestens ein erreichbares Mitglied heizen und eines kühlen kann.",
               "range_template_humidity_enabled": "Schaltet innerhalb des Ziel-Temperaturbereichs auf die Feuchtigkeits-Aktion um, wenn die Feuchtigkeit die Zielfeuchtigkeit überschreitet.",
               "range_template_humidity_action": "Aktion, die ausgeführt wird, wenn die aktuelle Feuchtigkeit im Totband die Zielfeuchtigkeit überschreitet.",
-              "range_template_humidity_hysteresis": "Schmitt-Trigger-Hystereseband um die Zielfeuchtigkeit, um schnelles Takten zu verhindern.",
+              "range_template_humidity_hysteresis": "Bereich um die Zielfeuchtigkeit, in dem nicht umgeschaltet wird, um schnelles Hin- und Herschalten zu verhindern.",
               "range_template_humidity_deactivation_delay": "Verzögerung vor Deaktivierung der Feuchtigkeits-Aktion nach Unterschreiten des Schwellwerts.",
-              "off_template_enabled": "Heizgeräte ohne Aus-Modus werden beim Ausschalten der Gruppe auf Heizen mit ihrer eigenen Minimaltemperatur gestellt. Ein Heizgerät auf seiner Minimaltemperatur gilt dann als aus. Für Geräte mit Aus-Modus stattdessen „Min. Temp bei 'Aus'“ verwenden."
+              "off_template_enabled": "Stellt Heizgeräte ohne Aus-Modus beim Ausschalten der Gruppe auf Heizen mit ihrer eigenen Minimaltemperatur. Ein Heizgerät auf seiner Minimaltemperatur gilt dann als aus."
             }
           },
           "advanced_section": {
@@ -365,16 +363,16 @@
               "expose_config": "Konfigurations-Sensor bereitstellen"
             },
             "data_description": {
-              "switch_action": "Was passiert, wenn der Hauptschalter ausgeschaltet ist: Ausschalten, Temperatur setzen (fester Sollwert, z. B. Frostschutz – ändert nur den Sollwert laufender Geräte) oder Geräte freigeben (die Gruppe greift nicht ein und du steuerst die Geräte direkt).",
+              "switch_action": "Was passiert, solange der Hauptschalter ausgeschaltet ist.",
               "switch_temperature": "Zieltemperatur, die gesetzt wird, wenn die Aktion 'Temperatur setzen' gewählt ist.",
               "debounce_delay": "Kurze Wartezeit vor dem Senden von Befehlen. Höhere Werte verhindern unnötig viele Einzelbefehle beim Verstellen eines Schiebereglers, verzögern aber die Reaktion leicht.",
               "retry_attempts": "Wie oft Befehle erneut gesendet werden, falls ein Gerät nicht antwortet. Auf 0 setzen zum Deaktivieren.",
               "retry_delay": "Pause zwischen Wiederholungsversuchen. Gibt Geräten einen Moment zur Erholung.",
               "force_retry": "Sendet Befehle immer an alle Mitglieder, auch wenn diese den Zielzustand bereits melden.",
               "member_command_delay": "Pause zwischen Befehlen an einzelne Mitglieder. Hilft, wenn das gleichzeitige Ansteuern mehrerer Geräte dein Netzwerk oder deine Bridge überlastet (z. B. IR-Blaster, manche Zigbee-Koordinatoren). 0 zum Deaktivieren.",
-              "grace_period": "Wie lange die Gruppe den gesendeten Wert anzeigt, bevor sie zum Mitgliederdurchschnitt wechselt. Verhindert UI-Flackern, wenn langsame Geräte (Cloud-Bridges, Zigbee) ihren alten Zustand zurückmelden. Auf 0 setzen zum Deaktivieren.",
+              "grace_period": "Wie lange die Gruppe einen neu gesetzten Wert zeigt, solange langsame Geräte ihn noch nicht bestätigt haben. Auf 0 setzen zum Deaktivieren.",
               "expose_smart_sensors": "Erstellt zusätzliche Sensor-Entitäten für Temperatur und Feuchtigkeit der Gruppe (nützlich für Verlaufsdiagramme).",
-              "expose_member_entities": "Fügt das Attribut 'entity_id' mit allen Mitgliedern hinzu, damit der More-Info-Dialog die Mitgliederliste anzeigt.",
+              "expose_member_entities": "Fügt das Attribut 'entity_id' mit allen Mitgliedern hinzu, damit der Dialog „Mehr Infos“ die Mitgliederliste anzeigt.",
               "expose_config": "Erstellt einen Diagnose-Sensor (sensor.*_configuration), der die übertragbaren Einstellungen als JSON-Attribut bereitstellt. Nützlich, um Einstellungen per Automation zwischen Gruppen zu kopieren."
             }
           }
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Ungültiges YAML-Format in den Gruppen-Presets. Es muss ein gültiges Schlüssel-Wert-Mapping sein.",
       "preset_name_collision_notice": "Ein oder mehrere Gruppen-Presets tragen denselben Namen wie native Preset-Modi der Mitglieder. Die Definition des Gruppen-Presets hat Vorrang.",
       "sensor_loop_protection": "Eine Climate Group Helper-Entität kann nicht als externer Sensor oder Kalibrierungsziel verwendet werden — dies würde eine Rückkopplungsschleife erzeugen."
-    },
-    "abort": {
-      "no_changes": "Keine Änderungen erkannt."
     }
   },
   "selector": {
@@ -432,7 +427,7 @@
     "temp_target_round": {
       "options": {
         "none": "Keine Rundung (Exakt)",
-        "half": "Halbes Grad (0.5°)",
+        "half": "Halbes Grad (0,5°)",
         "integer": "Ganze Zahl (1°)"
       }
     },
@@ -462,7 +457,7 @@
     "humidity_target_round": {
       "options": {
         "none": "Keine Rundung (Exakt)",
-        "half": "Halbes Prozent (0.5%)",
+        "half": "Halbes Prozent (0,5%)",
         "integer": "Ganze Zahl (1%)"
       }
     },
@@ -480,7 +475,7 @@
         "mirror": "Mirror – Manuelle Änderungen an einem Gerät werden auf alle Mitglieder übertragen",
         "lock": "Lock – Manuelle Änderungen werden auf den Gruppenstand zurückgesetzt",
         "mirror_lock": "Mirror/Lock – Gewählte Attribute werden übernommen, alle anderen streng erzwungen",
-        "master_lock": "Master/Lock – Nur das Master-Gerät kann den Sollwert der Gruppe ändern",
+        "master_lock": "Master/Lock – Nur das Master-Gerät kann den Zielzustand der Gruppe ändern",
         "adopt_only": "Nur übernehmen – Die Gruppe übernimmt manuelle Änderungen eines Geräts, ohne sie an die anderen weiterzugeben"
       }
     },
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Deaktiviert – Fenstersteuerung ist inaktiv",
         "enabled": "Aktiviert – Fenstersteuerung ist aktiv"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Aus – Geräteänderungen verwerfen",
-        "all": "Alle – Geräteänderungen bis zum Schließen der Fenster merken",
-        "master_only": "Nur Master – Nur Änderungen am Master-Gerät merken"
       }
     },
     "window_action": {
@@ -654,7 +642,7 @@
   "services": {
     "set_schedule_entity": {
       "name": "Zeitplan-Entität setzen",
-      "description": "Wechselt die aktive Zeitplan- oder Kalender-Entität zur Laufzeit. Wenn weggelassen oder auf null gesetzt, kehrt die Gruppe zur konfigurierten Standard-Entität zurück und wendet den aktuellen Slot neu an.",
+      "description": "Wechselt die aktive Zeitplan- oder Kalender-Entität zur Laufzeit. Wenn weggelassen oder auf null gesetzt, kehrt die Gruppe zur konfigurierten Standard-Entität zurück und wendet den aktuellen Zeitblock neu an.",
       "fields": {
         "schedule_entity": {
           "name": "Zeitplan- / Kalender-Entität",
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Gruppen-Preset setzen",
-      "description": "Setzt, ändert oder entfernt die Laufzeit-Presets der Gruppe. Sie kommen zu den Konfigurations-Presets aus den Gruppeneinstellungen hinzu und haben Vorrang vor einem gleichnamigen.",
+      "description": "Setzt, ändert oder entfernt Gruppen-Presets. Die Presets aus den Gruppeneinstellungen bleiben unverändert; bei gleichem Namen gilt das per Dienst gesetzte.",
       "fields": {
         "payload": {
           "name": "Payload",
-          "description": "Die zu setzenden Laufzeit-Presets als YAML oder Mapping. Ein auf null oder leer gesetztes Preset wird entfernt. Ein leerer Payload entfernt alle Laufzeit-Presets. Format und Beispiele siehe Dokumentation."
+          "description": "Die zu setzenden Presets als YAML oder Mapping. Ein auf null oder leer gesetztes Preset wird entfernt. Ein leerer Payload entfernt alle per Dienst gesetzten Presets. Format und Beispiele siehe Dokumentation."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Gruppen-Presets",
-          "description": "Entfernt alle Laufzeit-Presets. Die Konfigurations-Presets bleiben unverändert."
+          "description": "Entfernt alle per Dienst gesetzten Presets. Die Presets aus den Gruppeneinstellungen bleiben unverändert."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC-Modus geändert",
-      "temperature_target_changed": "Zieltemperatur geändert",
-      "current_temperature_changed": "Aktuelle Temperatur geändert",
-      "group_turned_on": "Gruppe eingeschaltet",
-      "group_turned_off": "Gruppe ausgeschaltet"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC-Modus ist",
-      "is_temperature_above": "Temperatur ist über",
-      "is_temperature_below": "Temperatur ist unter",
-      "is_group_available": "Gruppe ist verfügbar"
-    },
-    "action_type": {
-      "set_hvac_mode": "HVAC-Modus setzen",
-      "set_temperature": "Temperatur setzen",
-      "turn_on": "Einschalten",
-      "turn_off": "Ausschalten"
     }
   }
 }

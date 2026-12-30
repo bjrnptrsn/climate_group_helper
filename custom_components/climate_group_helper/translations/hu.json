@@ -19,9 +19,7 @@
       "empty_name": "Adj meg egy nevet a csoportnak."
     },
     "abort": {
-      "already_configured": "Ez a csoport már be van állítva.",
-      "single_instance_allowed": "Csak egy példány engedélyezett.",
-      "no_changes": "Nem történt változtatás."
+      "already_configured": "Ez a csoport már be van állítva."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Hogyan összesíti a csoport a tagok célértékeit.",
-              "temp_use_master": "A csoport célhőmérsékleteként a fő entitás célértékét mutatja a tagok átlaga helyett. Ha a fő entitás nem érhető el, visszaáll az átlagra. Csak a csoport állapotának megjelenítését befolyásolja — nem vezérli és nem szinkronizálja a tagokat (ehhez használd a Szinkronizálási mód: Fő/Zárolás beállítást).",
-              "temp_target_round": "Csak az eszközöknek küldött értékekre vonatkozik, az aktuális/megjelenített értékekre nem.",
+              "temp_use_master": "A csoport a fő entitás célhőmérsékletét mutatja az átlag helyett. Ez csak a megjelenítést érinti, az eszközöket nem vezérli.",
+              "temp_target_round": "Csak a csoport által megjelenített célértékre vonatkozik, az eszközöknek küldött értékekre nem.",
               "temp_current_avg": "Hogyan összesíti a csoport a tagok érzékelőinek méréseit.",
-              "min_temp_off": "A csoport kikapcsolásakor az eszköz minimális hőmérsékletét küldi (pl. 5°C). Így a szelepek fagyvédelem céljából teljesen zárva maradnak.",
+              "min_temp_off": "Amikor a csoport kikapcsol egy eszközt, a saját minimális hőmérsékletére is beállítja, hogy a szelepek teljesen bezáródjanak.",
               "temp_sensors": "Külső érzékelők használata a tagok mérései helyett. Ezek lesznek a csoport hőmérsékletének egyetlen forrásai.",
               "temp_update_targets": "A külső érzékelő értékének írása szám entitásokba (pl. termosztátfejek kalibrációs eltolásai). Hasznos, hogy a termosztátok ismerjék a tényleges szobahőmérsékletet.",
-              "temp_calibration_mode": "Abszolút: az érték közvetlen küldése. Eltolás: a különbség küldése (külső - termosztátfej belső). Skálázott: egész számként x100 (pl. 21.5 -> 2150).",
+              "temp_calibration_mode": "Hogyan íródik be a külső érzékelő értéke a kalibrációs entitásokba.",
               "temp_inverted_offset_targets": "Fordítva működő eszközök kalibrációs entitásai: nagyobb eltolásnál alacsonyabb hőmérsékletet jelentenek. Csak Eltolás módban használatos.",
               "calibration_heartbeat": "A kalibráció rendszeres, kényszerített szinkronizálása az entitásokba akkor is, ha a hőmérséklet nem változott. 0 esetén kikapcsolva.",
               "calibration_ignore_off": "Ne küldjön kalibrációs frissítést a jelenleg kikapcsolt tagoknak.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Hogyan összesíti a csoport a tagok cél páratartalom-értékeit.",
-              "humidity_use_master": "A csoport cél páratartalmaként a fő entitás célértékét mutatja a tagok átlaga helyett. Ha a fő entitás nem érhető el, visszaáll az átlagra. Csak a csoport állapotának megjelenítését befolyásolja — nem vezérli és nem szinkronizálja a tagokat (ehhez használd a Szinkronizálási mód: Fő/Zárolás beállítást).",
-              "humidity_target_round": "Csak az eszközöknek küldött értékekre vonatkozik, az aktuális/megjelenített értékekre nem.",
+              "humidity_use_master": "A csoport a fő entitás cél páratartalmát mutatja az átlag helyett. Ez csak a megjelenítést érinti, az eszközöket nem vezérli.",
+              "humidity_target_round": "Csak a csoport által megjelenített célértékre vonatkozik, az eszközöknek küldött értékekre nem.",
               "humidity_current_avg": "Hogyan összesíti a csoport a tagok érzékelőinek méréseit.",
               "humidity_sensors": "Külső érzékelők használata a tagok mérései helyett. Ezek lesznek a csoport páratartalmának egyetlen forrásai.",
               "humidity_update_targets": "A külső érzékelő értékének írása szám entitásokba. Hasznos párátlanítók kalibrálásához."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Kikapcsolt tagok tiszteletben tartása (szinkronizálás)"
             },
             "data_description": {
-              "sync_mode": "Mi történjen, ha egy tagot a csoporton kívül módosítanak. Kikapcsolva: figyelmen kívül hagyja. Tükrözés: tükrözi a változásokat. Zárolás: visszavonja a változásokat. Tükrözés/Zárolás: a kiválasztott attribútumokat tükrözi, a többit visszavonja. Fő/Zárolás: a fő entitást tükrözi, a többit visszavonja. Csak átvétel: átveszi a változásokat, de nem adja tovább.",
+              "sync_mode": "Mi történik, ha egy tageszközt közvetlenül módosítanak.",
               "sync_attributes": "Meghatározza, mely attribútumokra hat a Szinkronizálási mód. A kiválasztott és nem kiválasztott attribútumok kezelése (tükrözés, visszavonás vagy figyelmen kívül hagyás) a választott módtól függ.",
-              "ignore_off_members_sync": "A kézzel kikapcsolt tagokhoz nem nyúl. Állapotukat sem nem tükrözi, sem nem vonja vissza. Megjegyzés: a csoportnak adott közvetlen parancsok ettől a beállítástól függetlenül mindig minden taghoz eljutnak."
+              "ignore_off_members_sync": "A szinkronizálási mód békén hagyja a kikapcsolt eszközöket: a kikapcsolásukat sem nem tükrözi, sem nem vonja vissza."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Az ablakvezérlés be- vagy kikapcsolása: a fűtés szüneteltetése vagy a hőmérséklet csökkentése, ha egy figyelt ablak kinyílik.",
-              "window_adopt_manual_changes": "A nyitott ablak alatt közvetlenül egy eszközön végzett változtatások megtartása (a csoportnak küldött parancsok mindig frissítik a célállapotot). Ablakzáráskor az átvett eszközváltoztatások csak Teljes cél esetén kerülnek alkalmazásra. Addig a Művelet ablaknyitáskor érvényes.",
+              "window_adopt_manual_changes": "Engedi, hogy a szinkronizálási mód átvegye a nyitott ablak mellett közvetlenül egy eszközön végzett változtatásokat.",
               "window_action": "Mi történjen ablaknyitáskor: teljes kikapcsolás vagy egy adott hőmérséklet beállítása (pl. fagyvédelem).",
               "window_temperature": "A beállítandó célhőmérséklet, ha a 'Hőmérséklet' művelet van kiválasztva.",
               "window_restore_scope": "Mit állít vissza az ablak bezárása: a teljes célt, vagy csak azt a beállítást, amelyet a Művelet ablaknyitáskor megváltoztatott.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Automatikus távolléti mód be- vagy kikapcsolása távollét észlelésekor.",
-              "presence_sensor": "A szobai jelenlétet jelző entitás. Több érzékelőt is kiválaszthatsz (pl. mozgásérzékelő és telefon). Bármely 'be' vagy 'otthon' állapot jelenlétnek számít.",
-              "presence_zone": "(Opcionális) Válaszd ki azokat a zónákat, ahol a jelenlét számít. Ha meg vannak adva, egy személy csak akkor 'jelen van', ha valamelyik ilyen zónában tartózkodik. Ha üres, a személy bármely zónában 'jelen van' (kivéve 'not_home').",
-              "presence_action": "A tartalék művelet, amely távollét észlelésekor fut le. Távolléti hőmérséklet (korlát): amíg az eszközök fűtenek, a távolléti hőmérséklet csak akkor érvényes, ha az aktuális célérték alatt van, és amíg hűtenek, csak ha felette van. Egyébként a szokásos módon állítódik be.",
-              "presence_away_offset": "Eltolás az aktuális célhoz képest távollétkor (pl. -2° vagy +2°). A távollét alatti ütemezés-változások automatikusan érvényesülnek.",
+              "presence_sensor": "Egy vagy több jelenlétet jelző entitás (pl. mozgásérzékelő vagy telefon). Elég, ha bármelyik érzékelő jelenlétet jelez.",
+              "presence_zone": "(Opcionális) Egy személy vagy eszközkövető csak akkor számít jelenlévőnek, ha ezen zónák valamelyikében van.",
+              "presence_action": "Mi történik, amikor senki sincs jelen.",
+              "presence_away_offset": "Eltolás a csoport célhőmérsékletéhez képest távollétkor (pl. -2° vagy +2°).",
               "presence_away_temperature": "Távolléti célhőmérséklet, a Távolléti hőmérséklet (korlát) műveletnél ez a korlát.",
               "presence_away_preset": "Távollétkor aktiválandó profil.",
               "presence_away_delay": "Várakozási idő, miután az érzékelő távollétet jelez, a távolléti mód aktiválásáig.",
               "presence_return_delay": "Várakozási idő, miután az érzékelő jelenlétet jelez, a visszaállításig.",
-              "ignore_off_members_presence": "A kikapcsolt tagokhoz nem nyúl — távozáskor, visszatéréskor vagy mindkettőkor. Nem érvényes, ha a Távolléti művelet \"Kikapcsolás\", mert ilyenkor maga a csoport kapcsolta ki a tagokat."
+              "ignore_off_members_presence": "Békén hagyja a kikapcsolt eszközöket — távozáskor, visszatéréskor vagy mindkettőkor."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Kézi tartás időtartama"
             },
             "data_description": {
-              "schedule_entity": "Válassz egy schedule.* vagy calendar.* entitást. Ütemezés entitásoknál az idősáv adatai az idősáv attribútumaiból származnak. Naptár entitásoknál az idősáv adatai az esemény leírásmezőjéből, YAML-ként olvasódnak be. Támogatott kulcsok: klíma-attribútumok és meta-kulcsok.",
-              "schedule_fallback_payload": "A fő ütemezés helyett lép érvénybe annak aktív idősávjain kívül, így nincs szükség hézagmentes 24/7 ütemezésekre. A kivételréteg a megszokott módon működik tovább, és aktív állapotban felülírja. Ugyanaz a YAML formátum, mint fent (pl. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Opcionális, magasabb prioritású réteg (pl. szabadságnaptár). Aktív állapotban az idősávja felülírja a fő ütemezést. Az idősáv adatai ugyanígy olvasódnak be: attribútumok schedule.* entitásoknál, YAML leírás calendar.* entitásoknál.",
+              "schedule_entity": "A csoportot vezérlő schedule.* vagy calendar.* entitás.",
+              "schedule_fallback_payload": "A fő ütemezés aktív idősávjain kívül érvényes. YAML formátum, pl. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Opcionális) Egy második ütemezés vagy naptár (pl. szabadságnaptár), amely aktív állapotban felülírja a fő ütemezést.",
               "retain_service_changes_schedule": "A fő ütemezés, a kivételütemezés, a tartalék állapot és a kézi tartás időtartamának szolgáltatással végzett változtatásai újraindítás után is megmaradnak. Különben visszaállnak a beállított alapértékekre.",
-              "ignore_off_members_schedule": "Az ütemezés NEM kapcsolja be a jelenleg kikapcsolt tagokat.",
+              "ignore_off_members_schedule": "Az ütemezés békén hagyja a kikapcsolt eszközöket.",
               "schedule_hold_duration": "Mennyi ideig marad érvényben egy kézi változtatás (pl. hőmérséklet, vagy a csoport be-/kikapcsolása), mielőtt az ütemezés az akkor érvényes idősávval folytatódik. 0 esetén nincs tartás."
             }
           },
           "presets_section": {
             "name": "Csoportprofilok",
-            "description": "Saját, névvel ellátott profilok a csoporthoz (pl. eco, vendég, szellőztetés). Kiválasztáskor az attribútumai egyszerre minden tagra érvényesülnek. Egy csoportprofil felülírja a tag azonos nevű saját profilját. A set_group_preset szolgáltatással beállított futásidejű profilok kiegészítik az itt megadottakat, és elsőbbséget élveznek az azonos nevűvel szemben.",
+            "description": "Saját profilok a csoporthoz (pl. eco, vendég, szellőztetés). Egy profil egyszerre minden tagra érvényes. Egy csoportprofil felülírja a tag azonos nevű saját profilját.",
             "data": {
               "group_presets": "Csoportprofilok (YAML)",
               "retain_service_changes_presets": "Szolgáltatással végzett változtatások megtartása (profilok)"
             },
             "data_description": {
               "group_presets": "A profiljaid YAML-ben: profilonként egy szabadon választott név, mindegyik azokkal az attribútumokkal, amelyeket alkalmaznia kell (temperature, hvac_mode, fan_mode, swing_mode). Egy profil csak a felsorolt attribútumokat alkalmazza. A formátumot és a másolható példákat a dokumentációban találod.",
-              "retain_service_changes_presets": "A set_group_preset szolgáltatással beállított futásidejű profilok megtartása újraindítás után. Enélkül a csoport csak az itt megadott profilokkal indul."
+              "retain_service_changes_presets": "A set_group_preset szolgáltatással beállított profilok megtartása újraindítás után. Enélkül a csoport csak az itt megadott profilokkal indul."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Tagsablon",
-            "description": "Olyan képességekkel jeleníti meg a tagokat, amelyeket az eszközük natívan nem kínál. Tartománysablon: az egyetlen célértékű tagok fűtés/hűtés tartományos eszközként működnek — a tartományparancsok minden tag aktuális hőmérséklete szerint fűtéssé vagy hűtéssé válnak. Kikapcsolási sablon: a kikapcsolt mód nélküli fűtőtesteket úgy kapcsolja ki, hogy fűtésre állítja őket a saját minimális hőmérsékletükön.",
+            "description": "Olyan funkciókkal bővíti az eszközöket, amelyeket maguk nem kínálnak: Fűtés/Hűtés alsó és felső hőmérséklettel (tartománysablon) vagy kikapcsolt mód (kikapcsolási sablon).",
             "data": {
               "range_template_enabled": "Tartománysablon engedélyezése",
               "range_template_deadband_action": "Holtsáv művelet",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Kikapcsolási sablon engedélyezése"
             },
             "data_description": {
-              "range_template_enabled": "Az összes egyetlen célértékű tag (natív fűtés/hűtés nélkül) automatikus megjelenítése virtuális tartományos eszközként.",
-              "range_template_deadband_action": "A végrehajtandó művelet, ha az aktuális hőmérséklet a céltartományon (holtsávon) belül van. A 'Nincs' nem vált módot, de a megfelelő határon tartja azt az eszközt, amely tovább fűt vagy hűt.",
-              "range_template_heat_entities": "Fűtésre jogosult tagok. A nem felsorolt tagok korlátozás nélküliek (a fizikai képesség dönt). Egy szerep csak korlátozhatja, de soha nem bővítheti egy eszköz képességeit.",
-              "range_template_cool_entities": "Hűtésre jogosult tagok. A nem felsorolt tagok korlátozás nélküliek (a fizikai képesség dönt). Egy szerep csak korlátozhatja, de soha nem bővítheti egy eszköz képességeit.",
+              "range_template_enabled": "Fűtés/Hűtés módot kínál alsó és felső hőmérséklettel az olyan eszközökhöz, amelyek csak egyetlen célhőmérsékletet fogadnak.",
+              "range_template_deadband_action": "Mi történik, amíg egy eszköz hőmérséklete az alsó és a felső célhőmérséklet között van (holtsáv).",
+              "range_template_heat_entities": "(Opcionális) Fűtésre korlátozza az eszközöket. A mindkét listában szereplő, illetve egyikben sem lévő eszközök minden képességüket használják.",
+              "range_template_cool_entities": "(Opcionális) Hűtésre korlátozza az eszközöket. A mindkét listában szereplő, illetve egyikben sem lévő eszközök minden képességüket használják.",
               "range_template_conditional": "A Fűtés/Hűtés és a hőmérséklet-tartomány csak akkor érhető el, ha legalább egy elérhető tag tud fűteni és egy tud hűteni.",
               "range_template_humidity_enabled": "A céltartományon belül váltás a páratartalom műveletre, ha az aktuális páratartalom meghaladja a cél páratartalmat.",
               "range_template_humidity_action": "A végrehajtandó művelet, ha a holtsávon belül az aktuális páratartalom meghaladja a cél páratartalmat.",
-              "range_template_humidity_hysteresis": "Schmitt-trigger hiszterézissáv a cél páratartalom körül a gyakori ki-be kapcsolgatás elkerülésére.",
+              "range_template_humidity_hysteresis": "Sáv a cél páratartalom körül, amelyben nem történik kapcsolás a gyakori ki-be kapcsolgatás elkerülésére.",
               "range_template_humidity_deactivation_delay": "Késleltetés a páratartalom művelet kikapcsolása előtt, miután a páratartalom a küszöb alá esett.",
-              "off_template_enabled": "A kikapcsolt mód nélküli fűtőtestek a csoport kikapcsolásakor fűtésre állnak a saját minimális hőmérsékletükön. A minimális hőmérsékleten álló fűtőtest ezután kikapcsoltnak számít. Kikapcsolt móddal rendelkező eszközöknél inkább a 'Minimális hőmérséklet kikapcsoláskor' beállítást használd."
+              "off_template_enabled": "A csoport kikapcsolásakor a kikapcsolt mód nélküli fűtőtesteket fűtésre állítja a saját minimális hőmérsékletükön. A minimális hőmérsékleten álló fűtőtest ezután kikapcsoltnak számít."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Konfigurációs érzékelő közzététele"
             },
             "data_description": {
-              "switch_action": "Mit kapnak az eszközök, amíg a főkapcsoló ki van kapcsolva: Kikapcsolás, Hőmérséklet beállítása (rögzített célérték, pl. fagyvédelem — csak a működő eszközök célértékét módosítja) vagy Eszközök elengedése (a csoport nem nyúl az eszközökhöz, és te vezérled őket közvetlenül).",
+              "switch_action": "Mi történik, amíg a főkapcsoló ki van kapcsolva.",
               "switch_temperature": "A beállítandó célhőmérséklet, ha a 'Hőmérséklet beállítása' művelet van kiválasztva.",
               "debounce_delay": "Várakozási idő a parancsok elküldése előtt. Nagyobb érték megakadályozza a csúszkák húzásakor a gyors egymásutánban küldött parancsokat, de lassabbnak tűnik.",
               "retry_attempts": "Hányszor küldje el újra a parancsot, ha egy eszköz nem válaszol. 0 esetén kikapcsolva.",
               "retry_delay": "Szünet az újrapróbálkozások között. Ha az eszközök kapnak egy kis időt a helyreállásra, az javíthatja a megbízhatóságot.",
               "force_retry": "Mindig újraküldi a parancsokat minden tagnak, akkor is, ha már a célállapotot jelentik.",
               "member_command_delay": "Szünet az egyes tagoknak küldött parancsok között. Segít, ha több eszköz egyidejű vezérlése túlterheli a hálózatot vagy a hidat (pl. IR-adók, egyes Zigbee koordinátorok). 0 esetén kikapcsolva.",
-              "grace_period": "Mennyi ideig mutatja a csoport a kiküldött értéket, mielőtt a tagok átlagára vált. Megakadályozza a felület villogását, ha lassú eszközök (felhős hidak, Zigbee) visszaküldik a régi állapotukat. 0 esetén kikapcsolva.",
+              "grace_period": "Mennyi ideig mutatja a csoport az újonnan beállított értéket, amíg a lassú eszközök még nem igazolták vissza. 0 esetén kikapcsolva.",
               "expose_smart_sensors": "Külön érzékelő entitásokat hoz létre a csoport hőmérsékletéhez és páratartalmához (hasznos grafikonokhoz).",
               "expose_member_entities": "Hozzáadja az összes tagot felsoroló 'entity_id' attribútumot, így a részletek párbeszédablak megjeleníti a taglistát.",
               "expose_config": "Diagnosztikai érzékelőt hoz létre (sensor.*_configuration), amely JSON attribútumként teszi közzé a hordozható beállításokat. Hasznos a beállítások csoportok közötti másolásához automatizálásokkal."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Érvénytelen YAML formátum a csoportprofilokban. Érvényes kulcs-érték leképezésnek kell lennie.",
       "preset_name_collision_notice": "Egy vagy több csoportprofil neve megegyezik a tagok saját profiljainak nevével. A csoport definíciója felülírja őket.",
       "sensor_loop_protection": "Climate Group Helper entitás nem használható külső érzékelőként vagy kalibrációs célként — ez visszacsatolási hurkot hozna létre."
-    },
-    "abort": {
-      "no_changes": "Nem észlelhető változás."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Kikapcsolva – Az ablakvezérlés inaktív",
         "enabled": "Bekapcsolva – Az ablakvezérlés aktív"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Ki – Eszközváltoztatások elvetése",
-        "all": "Mind – Eszközváltoztatások megtartása az ablakok bezárásáig",
-        "master_only": "Csak fő – Csak a fő eszközön végzett változtatások megtartása"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Csoportprofil beállítása",
-      "description": "Beállítja, módosítja vagy eltávolítja a csoport futásidejű profiljait. Ezek kiegészítik a csoportbeállításokban megadott profilokat, és elsőbbséget élveznek az azonos nevűvel szemben.",
+      "description": "Beállítja, módosítja vagy eltávolítja a csoportprofilokat. A csoportbeállításokban megadott profilok változatlanok maradnak; azonos név esetén a szolgáltatással beállított érvényes.",
       "fields": {
         "payload": {
           "name": "Adatok",
-          "description": "A beállítandó futásidejű profilok YAML-ként vagy leképezésként. A null vagy üres értékű profil törlődik. Üres adat az összes futásidejű profilt törli. A formátumot és a példákat a dokumentációban találod."
+          "description": "A beállítandó profilok YAML-ként vagy leképezésként. A null vagy üres értékű profil törlődik. Üres adat az összes szolgáltatással beállított profilt törli. A formátumot és a példákat a dokumentációban találod."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Csoportprofilok",
-          "description": "Eltávolítja az összes futásidejű profilt. A beállításokban megadott profilok változatlanok maradnak."
+          "description": "Eltávolítja az összes szolgáltatással beállított profilt. A csoportbeállításokban megadott profilok változatlanok maradnak."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC mód megváltozott",
-      "temperature_target_changed": "Célhőmérséklet megváltozott",
-      "current_temperature_changed": "Aktuális hőmérséklet megváltozott",
-      "group_turned_on": "Csoport bekapcsolt",
-      "group_turned_off": "Csoport kikapcsolt"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC mód",
-      "is_temperature_above": "Hőmérséklet nagyobb mint",
-      "is_temperature_below": "Hőmérséklet kisebb mint",
-      "is_group_available": "Csoport elérhető"
-    },
-    "action_type": {
-      "set_hvac_mode": "HVAC mód beállítása",
-      "set_temperature": "Hőmérséklet beállítása",
-      "turn_on": "Bekapcsolás",
-      "turn_off": "Kikapcsolás"
     }
   }
 }

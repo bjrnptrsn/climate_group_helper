@@ -43,24 +43,22 @@ Praxisnahe Szenarien, nach Komplexität geordnet. Jedes Beispiel beschreibt die 
 
 ### 1. Präzision der Zieltemperatur
 
-Zwei Heizkörper im selben Raum, zu einer Entität gruppiert. Einer akzeptiert nur ganzzahlige Sollwerte (1°-Schritte); der andere unterstützt Halbgrad-Schritte. Die Gruppe auf 21,3 °C zu setzen würde beim gröberen Gerät stillschweigend anders gerundet — oder abgelehnt.
+Drei Heizkörper im selben Raum, zu einer Entität gruppiert. Jemand hat einen davon direkt am Gerät höher gedreht, zwei stehen also auf 21 °C und einer auf 22 °C. Die Gruppe zeigt den Durchschnitt als Zieltemperatur an: 21,3 °C, ein Wert, den niemand eingestellt hat.
 
-**Entitäten:** `climate.living_room_trv1` (0,5°-Schritte), `climate.living_room_trv2` (nur 1°-Schritte)
+**Entitäten:** `climate.living_room_trv1`, `climate.living_room_trv2`, `climate.living_room_trv3`
 
 | Einstellung | Wert |
 |---|---|
-| Mitglieder | `climate.living_room_trv1`, `climate.living_room_trv2` |
-| Zieltemperatur Präzision | 1° |
+| Mitglieder | `climate.living_room_trv1`, `climate.living_room_trv2`, `climate.living_room_trv3` |
+| Zieltemperatur Präzision | 0,5° |
 
-**Ergebnis:** Jeder an Mitglieder gesendete Sollwert wird vor dem Versand auf ganze Grade gerundet — 21,3 °C wird für beide Geräte zu 21 °C, sodass der gröbere TRV immer einen Wert erhält, den er tatsächlich unterstützt, statt ihn stillschweigend zu klemmen oder abzulehnen.
-
-> **Tipp:** Das funktioniert auch mit einem einzelnen Mitglied — CGH ist nicht nur für Gruppen.
+**Ergebnis:** Die Gruppe zeigt 21,5 °C statt 21,3 °C an. Gerundet wird nur die Anzeige: Die Heizkörper behalten ihre eigene Einstellung, und eine Temperatur, die du an der Gruppe setzt, kommt unverändert bei ihnen an.
 
 ---
 
 ### 2. HVAC-Modus-Strategie: Auto
 
-Zwei Heizkörper zu einer Entität gruppiert, gesteuert von einer externen Automation (nicht CGHs eigener Fenstersteuerung), die die Gruppe ein- und ausschaltet und anhand des gemeldeten `hvac_mode` der Gruppe wissen muss, ob ihr Befehl vollständig angekommen ist, um ihn andernfalls erneut zu senden.
+Zwei Heizkörper zu einer Entität gruppiert, gesteuert von einer externen Automation (nicht CGHs eigener Fenstersteuerung), die die Gruppe ein- und ausschaltet und anhand des gemeldeten HVAC-Modus der Gruppe wissen muss, ob ihr Befehl vollständig angekommen ist, um ihn andernfalls erneut zu senden.
 
 **Entitäten:** `climate.living_room_trv1`, `climate.living_room_trv2`
 
@@ -123,7 +121,7 @@ Ein Thermostat, aber die Heizung soll automatisch pausieren, während ein Fenste
 | Einstellung | Wert |
 |---|---|
 | Mitglieder | `climate.living_room_trv` |
-| Fenstersteuerung | an |
+| Fenstersteuerungs-Modus | Aktiviert |
 | Raum-Fenstersensor | `binary_sensor.living_room_window` |
 | Aktion bei offenem Fenster | Ausschalten |
 
@@ -144,7 +142,7 @@ Gleiche Idee wie Beispiel 4, aber der "Fenstersensor" ist ein Rollladen, und sta
 | Einstellung | Wert |
 |---|---|
 | Mitglieder | `climate.bedroom_trv` |
-| Fenstersteuerung | an |
+| Fenstersteuerungs-Modus | Aktiviert |
 | Raum-Fenstersensor | `cover.bedroom_shutter` |
 | Aktion bei offenem Fenster | Temperatur setzen |
 | Zieltemperatur bei offenem Fenster | 16.0 |
@@ -162,7 +160,7 @@ Spart automatisch Energie basierend auf Anwesenheit, ohne eine separate Automati
 | Einstellung | Wert |
 |---|---|
 | Mitglieder | `climate.living_room_trv` |
-| Präsenzerkennung | an |
+| Präsenzmodus | Aktiviert |
 | Präsenz-Trigger | `person.wife`, `person.husband` |
 | Abwesenheits-Aktion | Ausschalten |
 | Abwesenheits-Verzögerung | 300 (Sekunden) |
@@ -170,7 +168,7 @@ Spart automatisch Energie basierend auf Anwesenheit, ohne eine separate Automati
 
 **Ergebnis:** Sobald *alle* Trigger-Entitäten für 5 Minuten "abwesend" melden, schaltet die Heizung aus. Sobald jemand zurückkehrt, wird nach einer 1-minütigen Bestätigungsverzögerung wiederhergestellt.
 
-> **Variante:** Setze **Abwesenheits-Aktion: Abwesenheits-Versatz** mit **Abwesenheits-Temperaturversatz: -3.0** statt komplett auszuschalten — nützlich, wenn der Raum nicht vollständig auskühlen soll (z. B. ein Raum mit Pflanzen oder Haustieren). Bei dieser Aktion sorgt **Aus-Zustand der Mitglieder respektieren (Anwesenheit)** zusätzlich dafür, dass ein selbst ausgeschalteter Heizkörper bei der Rückkehr nicht wieder angeht.
+> **Variante:** Setze **Abwesenheits-Aktion: Abwesenheits-Versatz** mit **Abwesenheits-Temperaturversatz: -3.0** statt komplett auszuschalten — nützlich, wenn der Raum nicht vollständig auskühlen soll (z. B. ein Raum mit Pflanzen oder Haustieren). Bei dieser Aktion sorgt **Aus-Status der Mitglieder respektieren (Anwesenheit)** zusätzlich dafür, dass ein selbst ausgeschalteter Heizkörper bei der Rückkehr nicht wieder angeht.
 
 > **Variante — Gruppen-Preset als Abwesenheits-Aktion:** Wenn du Gruppen-Presets definiert hast (Beispiel 8), kannst du auch **Abwesenheits-Aktion: Abwesenheits-Preset** wählen und eines deiner Gruppen-Presets (z. B. `eco`) aktivieren lassen, sobald niemand zu Hause ist.
 
@@ -220,7 +218,7 @@ ventilate:
 
 Benennst du ein Gruppen-Preset genauso wie eines, das ein Mitgliedsgerät bereits anbietet (z. B. beide heißen `eco`), gewinnt die eigene Definition der Gruppe — die Version des Geräts wird nie gesendet. Die Einstellungsseite warnt dich beim Speichern, damit du eines von beiden umbenennen kannst, falls das nicht beabsichtigt war.
 
-> **Tipp:** Auch eine Automation kann Presets setzen, als Laufzeit-Presets neben den Konfigurations-Presets oben — siehe Beispiel 10.
+> **Tipp:** Auch eine Automation kann Presets setzen, zum Beispiel mit Temperaturen von einem Dashboard-Schieberegler — siehe Beispiel 10.
 
 ---
 
@@ -244,7 +242,7 @@ Konfiguriere die Away-/Home-Presets des `generic_thermostat` mit den gewünschte
 
 ### 10. Sollwerte über einen Dashboard-Schieberegler
 
-Halte die Temperaturen in einem Laufzeit-Preset, das eine Automation schreibt — so können die Werte aus beliebigen Quellen in Home Assistant kommen: ein `input_number` auf dem Dashboard, ein berechneter Sensor, eine Preisprognose. Wie Laufzeit-Presets mit den Presets in den Gruppeneinstellungen zusammenhängen, steht in [LIESMICH § Gruppen-Presets](LIESMICH.md#gruppen-presets).
+Lass eine Automation die Temperaturen in ein Gruppen-Preset schreiben — so können die Werte aus beliebigen Quellen in Home Assistant kommen: ein `input_number` auf dem Dashboard, ein berechneter Sensor, eine Preisprognose. Das Preset erscheint dann nicht in den Gruppeneinstellungen; wie beides zusammenhängt, steht in [LIESMICH § Per Dienst gesetzte Werte](LIESMICH.md#per-dienst-gesetzte-werte).
 
 **Entitäten:** die Gruppe sowie `input_number.comfort_temperature` als Schieberegler
 
@@ -270,7 +268,7 @@ action:
 
 Aktiviere **Per Dienst geänderte Werte beibehalten (Presets)**, damit die Werte einen Neustart auch von sich aus überstehen.
 
-> **Tipp:** Zeitplan-Slots können ein Preset über seinen Namen anfordern, statt selbst Temperaturen zu tragen — siehe Beispiel 11 für diese Kombination.
+> **Tipp:** Zeitblöcke können ein Preset über seinen Namen anfordern, statt selbst Temperaturen zu tragen — siehe Beispiel 11 für diese Kombination.
 
 ---
 
@@ -292,7 +290,7 @@ Der Zeitplan bestimmt das *Wann*, zwei Schieberegler das *Wie warm*. Der Zeitpla
 preset_mode: comfort
 ```
 
-**Fallback bei inaktivem Zeitplan** (Options-Flow → Zeitplan-Bereich, YAML):
+**Fallback bei inaktivem Zeitplan** (Gruppeneinstellungen → **Zeitplan-Automatisierung**, YAML):
 ```yaml
 preset_mode: eco
 ```
@@ -338,7 +336,7 @@ Der eingebaute Sensor eines TRVs sitzt direkt neben einem heißen Rohr und misst
 | Einstellung | Wert |
 |---|---|
 | Mitglieder | `climate.living_room_trv` |
-| Externer Temperatursensor | `sensor.living_room_temperature` |
+| Externe Temperatursensoren | `sensor.living_room_temperature` |
 | Schreibe externe Temp. in Entitäten | `number.living_room_trv_calibration` |
 | Kalibrierungs-Modus | Offset |
 | Kalibrierungs-Heartbeat | 5 (Minuten) |
@@ -356,7 +354,7 @@ Neuere TRVZB-Firmware regelt die Ventilöffnung selbst (*Adaptive Mode* / *Smart
 | Einstellung | Wert |
 |---|---|
 | Mitglieder | `climate.living_room_trv` |
-| Externer Temperatursensor | `sensor.living_room_temperature` |
+| Externe Temperatursensoren | `sensor.living_room_temperature` |
 | Schreibe externe Temp. in Entitäten | `number.living_room_trv_external_temperature_input` |
 | Kalibrierungs-Modus | Absolut |
 | Kalibrierungs-Heartbeat | 5 (Minuten) |
@@ -380,11 +378,11 @@ Jeder Raum behält seinen eigenen Sollwert, eingestellt an seinem eigenen gerege
 | Mitglieder | `climate.living_room_regulated`, `climate.bedroom_regulated` |
 | Sync-Modus | Deaktiviert |
 | Haupt-Zeitplan / Kalenderentität | `schedule.house_weekly`, in den Zeitblöcken nur `hvac_mode` |
-| Fenstersteuerung | an — hier zentralisieren statt pro Gerät zu konfigurieren |
+| Fenstersteuerungs-Modus | Aktiviert — hier zentralisieren statt pro Gerät zu konfigurieren |
 | Aktion bei offenem Fenster | Ausschalten |
 | Wiederherstellung beim Fensterschließen | Nur die geänderte Einstellung |
-| Kalibrierung | aus — die Regelungs-Integration übernimmt das |
-| Externer Temperatursensor | aus — die Regelungs-Integration nutzt ihre eigenen |
+| Schreibe externe Temp. in Entitäten | leer lassen — die Regelungs-Integration übernimmt das |
+| Externe Temperatursensoren | leer lassen — die Regelungs-Integration nutzt ihre eigenen |
 
 **Ergebnis:** Jedes geregelte Thermostat regelt sein eigenes Gerät weiterhin unabhängig. CGH überträgt nur den `hvac_mode` des Zeitplans an jeden Raum und schaltet die Räume mit den Fenstern aus und wieder ein — ihre Sollwerte lässt es in Ruhe.
 
@@ -400,7 +398,7 @@ Ein Raum hat ein gut geregeltes Thermostat (guter externer Sensor, saubere Regel
 | Master-Gerät | `climate.living_room_regulated` |
 | Sync-Modus | Master/Lock |
 
-**Ergebnis:** Das geregelte Thermostat regelt sein eigenes Gerät weiterhin über seinen eigenen Algorithmus; seine resultierende Zieltemperatur wird auch an `climate.bedroom_trv` und `climate.hallway_trv` übertragen, die sie direkt übernehmen. Manuelle Änderungen an den einfachen TRVs werden zurückgesetzt. Vermeide hier `Mirror`/`Mirror-Lock` — sie übernehmen *jede* Änderung von `hvac_mode`/Temperatur eines Mitglieds, als wäre sie beabsichtigte Nutzereingabe, und die eigene Fenster-, Sicherheits- oder Leistungslogik einer Regelungs-Integration kann diese Attribute selbstständig ändern, was dann auf jedes andere Mitglied gespiegelt würde.
+**Ergebnis:** Das geregelte Thermostat regelt sein eigenes Gerät weiterhin über seinen eigenen Algorithmus; seine resultierende Zieltemperatur wird auch an `climate.bedroom_trv` und `climate.hallway_trv` übertragen, die sie direkt übernehmen. Manuelle Änderungen an den einfachen TRVs werden zurückgesetzt. Vermeide hier **Mirror** und **Mirror/Lock** — sie übernehmen *jede* Änderung von HVAC-Modus oder Temperatur eines Mitglieds, als wäre sie beabsichtigte Nutzereingabe, und die eigene Fenster-, Sicherheits- oder Leistungslogik einer Regelungs-Integration kann diese Attribute selbstständig ändern, was dann auf jedes andere Mitglied gespiegelt würde.
 
 **In beiden Varianten:** Eine Funktion, die die Regelungs-Integration selbst anbietet — Fenstererkennung, Anwesenheit, ein Timer, der ins vorige Preset zurückkehrt —, gehört entweder dorthin oder in CGH, nicht in beide; sonst steuern zwei dieselbe Sache.
 
@@ -424,7 +422,7 @@ Während bestimmter Zeitblöcke (z. B. ein "Comfort"-Zeitblock am Abend) sollen 
 preset_mode: comfort
 sync_mode: disabled
 
-# Boost-Zeitblock — erhöhter Sollwert, keine Sync-Einmischung
+# Wärmerer Zeitblock — 1,5 °C über Comfort, lokale Anpassungen erlaubt
 preset_mode: comfort
 group_offset: 1.5
 sync_mode: disabled
@@ -492,25 +490,7 @@ isolation_bypass: 2
 calibration_mode: disabled
 ```
 
-**Ergebnis:** Jeder Schlüssel pausiert seine Funktion für die Dauer des Termins,
-und der Ausgangszustand spielt keine Rolle: Steht die Tür beim Beginn der Feier
-bereits offen, geht die Heizung wieder an. Endet der Termin, werden die Sensoren
-frisch gelesen und übernehmen wieder — steht die Tür weiterhin offen, geht die
-Heizung erneut aus; ist der Raum weiterhin leer, startet das
-Abwesenheitsverhalten.
-
-Zwei Details sind wichtig:
-
-- **Diese Schlüssel pausieren eine Funktion nur, sie schalten nie eine ein.** Eine
-  in den Einstellungen ausgeschaltete Funktion hat nichts laufen, was ein Zeitplan
-  übernehmen könnte — deshalb wird nur `disabled` akzeptiert, bei der Anwesenheit
-  zusätzlich `away`, das für die Dauer des Termins das Abwesenheitsverhalten
-  erzwingt.
-- **Isolationsregeln werden über ihre Position in den Einstellungen angesprochen** —
-  `1` bis `4`, in der Reihenfolge, in der die Regeln dort erscheinen.
-  `isolation_bypass: all` pausiert alle Regeln, eine Liste wie `[1, 3]` mehrere.
-  Ein Gerät, das von zwei Regeln erfasst wird, bleibt aus, solange die *nicht*
-  pausierte Regel weiterhin greift.
+**Ergebnis:** Jeder Key pausiert seine Funktion, solange der Termin läuft, auch wenn die Tür zu Beginn schon offen steht. Danach gelten wieder die Sensoren. Alle Keys und ihre Werte stehen unter [Zeitplan-Konfiguration & Meta-Keys](LIESMICH.md#zeitplan-konfiguration--meta-keys).
 
 ---
 
@@ -556,7 +536,7 @@ temperature: 22.0
 | Haupt-Zeitplan / Kalenderentität | `schedule.house_weekly` |
 | Fallback-Zustand bei inaktivem Haupt-Zeitplan / Kalender | siehe unten |
 
-**Fallback bei inaktivem Zeitplan** (Options-Flow → Zeitplan-Bereich, YAML):
+**Fallback bei inaktivem Zeitplan** (Gruppeneinstellungen → **Zeitplan-Automatisierung**, YAML):
 ```yaml
 temperature: 17.0
 hvac_mode: heat
@@ -570,9 +550,9 @@ temperature: 21.0
 
 **Ergebnis:** Während des aktiven Zeitblocks wird der Raum auf 21 °C beheizt. Sobald der Zeitblock endet, wendet die Gruppe automatisch den Fallback an und senkt den Sollwert auf 17 °C — keine 24/7-Blöcke nötig.
 
-> **Hinweis — die Gruppe vollständig ausschalten:** Für eine komplette Abschaltung außerhalb der aktiven Stunden verwende `hvac_mode: off` als Fallback, nicht den `turn_off`-Meta-Key. `turn_off: true` ist ein einmaliger Auslöser für die Hauptschalter-Sperre, die aktiv bleibt, bis ein Zeitblock sie explizit mit `turn_off: false` freigibt — im Fallback platziert, würde der nächste Heiz-Zeitblock blockiert bleiben.
+> **Die Gruppe außerhalb der aktiven Stunden ausschalten:** Verwende `hvac_mode: off` als Fallback, nicht `turn_off`, siehe [Fallback bei inaktivem Zeitplan](LIESMICH.md#fallback-bei-inaktivem-zeitplan).
 
-**Den Fallback saisonal ändern, ohne den Options-Flow zu öffnen:** Rufe `climate_group_helper.set_schedule_fallback_payload` aus einer Automatisierung auf (z. B. ein jährlicher Sommer/Winter-Trigger), statt die Gruppe jedes Mal neu zu konfigurieren:
+**Den Fallback saisonal ändern, ohne die Gruppeneinstellungen zu öffnen:** Rufe `climate_group_helper.set_schedule_fallback_payload` aus einer Automatisierung auf (z. B. ein jährlicher Sommer/Winter-Trigger), statt die Gruppe jedes Mal neu zu konfigurieren:
 ```yaml
 service: climate_group_helper.set_schedule_fallback_payload
 target:
@@ -582,7 +562,7 @@ data:
     temperature: 19.0
     hvac_mode: heat
 ```
-Die Änderung wirkt sofort (falls der Zeitblock gerade inaktiv ist). Aktiviere die Option **Per Dienst geänderte Werte beibehalten (Zeitplan)**, wenn sie auch einen Neustart überstehen soll. Rufe den Dienst erneut ohne bzw. mit leerem `fallback_payload:` auf, um zum konfigurierten Standardwert zurückzukehren.
+Die Änderung wirkt sofort (falls der Zeitblock gerade inaktiv ist). Aktiviere die Option **Per Dienst geänderte Werte beibehalten (Zeitplan)**, wenn sie auch einen Neustart überstehen soll; siehe [LIESMICH § Per Dienst gesetzte Werte](LIESMICH.md#per-dienst-gesetzte-werte).
 
 ---
 
@@ -600,7 +580,7 @@ Ein Raum hat einen reinen Heizkörper (Wiser) und eine Heiz-/Kühl-Klimaanlage (
 | Funktionsstrategie | Union |
 | Aktion bei nicht unterstütztem HVAC-Modus | Ausschalten |
 | Sync-Modus | Deaktiviert |
-| Mitglieder-Isolation | an |
+| Anzahl der Regeln | 2 |
 | **Isolationsregel 1** | Trigger: HVAC-Modus `heat` → Isoliere `climate.daikin_ac` (HVAC-Modus setzen: `off`) |
 | **Isolationsregel 2** | Trigger: HVAC-Modus `cool` → Isoliere `climate.wiser_radiator` (HVAC-Modus setzen: `off`) |
 
@@ -618,7 +598,6 @@ Eine wasserbasierte Fußbodenheizung hat keinen `off`-Modus — sie unterstützt
 |---|---|
 | Mitglieder | `climate.floor_heating`, `climate.bedroom_ac` |
 | Funktionsstrategie | Union |
-| Mitglieder-Isolation | an |
 | Isolationsregel 1 | Trigger: HVAC-Modus `cool`, `dry`, `fan_only` → Isoliere `climate.floor_heating` (Preset-Modus setzen: `building_protection`) |
 
 **Ergebnis:** Das Umschalten der Gruppe auf `cool` isoliert die Fußbodenheizung in ein niedriges, sicheres Preset, statt ihr ein nicht unterstütztes `off` zu senden. Das Zurückschalten auf `heat` stellt sie wieder in der Gruppe her.
@@ -653,9 +632,9 @@ Ein 4-Kopf-Klimasplit-System (z. B. Daikin über Faikin) benötigt, dass alle K�
 |---|---|
 | Mitglieder | alle vier Köpfe |
 | Sync-Modus | Mirror |
-| Sync-Attribute | nur `hvac_mode` |
+| Sync-Attribute | nur HVAC-Modus |
 
-**Ergebnis:** Das Ändern von `hvac_mode` an einem Kopf (z. B. Umschalten auf `cool`) spiegelt diesen Modus auf den Rest der Gruppe. Temperatur und Lüfterstufe sind *nicht* in `sync_attributes` enthalten, sodass jeder Kopf seinen eigenen, unabhängigen Sollwert behält — Mirror ignoriert nicht ausgewählte Attribute vollständig.
+**Ergebnis:** Änderst du den HVAC-Modus an einem Kopf, z. B. auf Kühlen, übernehmen ihn alle anderen. Temperatur und Lüfterstufe sind *nicht* als Sync-Attribute ausgewählt, deshalb behält jeder Kopf seine eigenen.
 
 ---
 
@@ -673,7 +652,7 @@ Ein HRV (Wärmerückgewinnungslüftung) mit heat/cool/auto fungiert als "Dirigen
 | Funktionsstrategie | Union |
 | Aktion bei nicht unterstütztem HVAC-Modus | Ausschalten |
 
-**Ergebnis:** Der HRV steuert den `hvac_mode` der Gruppe. Wechselt er in `cool` (manuell oder über `auto`), werden die Fußbodenzonen — die `cool` nicht unterstützen — automatisch über die Union-Behandlung für nicht unterstützte Modi ausgeschaltet. Das Zurückschalten des HRV auf `heat` stellt sie wieder her.
+**Ergebnis:** Der HRV steuert den HVAC-Modus der Gruppe. Wechselt er in `cool` (manuell oder über `auto`), werden die Fußbodenzonen — die `cool` nicht unterstützen — automatisch über die Union-Behandlung für nicht unterstützte Modi ausgeschaltet. Das Zurückschalten des HRV auf `heat` stellt sie wieder her.
 
 ---
 
@@ -683,7 +662,7 @@ Batteriebetriebene Thermostate verpassen gelegentlich einen Befehl — die Grupp
 
 **Entitäten:** eine beliebige Gruppe mit mindestens zwei Mitgliedern, z. B. `climate.wohnzimmer`
 
-Die Verzögerung ist der eigentliche Kniff: Eine kurze Abweichung ist normal — Befehle gehen nacheinander raus, Geräte melden sich in ihrem eigenen Tempo zurück, und ein Zeitplan-Slot braucht einen Moment, bis er alle erreicht. Nur eine Abweichung, die *bleibt*, ist eine Meldung wert.
+Die Verzögerung ist der eigentliche Kniff: Eine kurze Abweichung ist normal — Befehle gehen nacheinander raus, Geräte melden sich in ihrem eigenen Tempo zurück, und ein Zeitblock braucht einen Moment, bis er alle erreicht. Nur eine Abweichung, die *bleibt*, ist eine Meldung wert.
 
 ```yaml
 automation:
@@ -712,9 +691,11 @@ Zwei Fälle lösen bewusst *nicht* aus: ein isoliertes Gerät (es soll ja abweic
 
 > Als Dashboard-Variante derselben Idee: eine Bedingungs-Karte, die nur erscheint, solange `member_divergence` nicht leer ist — bei einer einigen Gruppe zeigt sie gar nichts.
 
+---
+
 ### 25. Heizen/Kühlen für Thermostate mit nur einem Sollwert
 
-Manche Thermostate (z.B. Honeywell Lyric T5) beherrschen physisch eine automatische Umschaltung, ihre Integration gibt aber nur eine einzelne Zieltemperatur nach außen — die Gruppe erbt das und kann nie einen Bereich anbieten. Die Bereichsvorlage erzeugt `heat_cool`, indem sie den physischen Modus jedes Geräts anhand von dessen eigener Ist-Temperatur gegen das vorgegebene Band umschaltet. (Basierend auf einem realen Setup mit Einzel-Sollwert-Thermostaten.)
+Einige Thermostate (z. B. Honeywell Lyric T5) können zwischen Heizen und Kühlen wechseln, ihre Integration bietet aber nur eine einzige Zieltemperatur an — also kann auch die Gruppe kein Heizen/Kühlen anbieten. Mit der Bereichsvorlage geht es: Die Gruppe schaltet jedes Gerät nach der Temperatur, die es selbst meldet, auf Heizen oder Kühlen. (Basiert auf einem echten Setup mit Einzel-Sollwert-Thermostaten.)
 
 **Entitäten:** `climate.lyric_wohnzimmer`, `climate.lyric_schlafzimmer` (beide heat/cool/off, nur ein Sollwert)
 
@@ -724,9 +705,7 @@ Manche Thermostate (z.B. Honeywell Lyric T5) beherrschen physisch eine automatis
 | Bereichsvorlage aktivieren | an |
 | Deadband-Aktion | Nur Lüftung |
 
-**Ergebnis:** Die Gruppe bietet `heat_cool` mit unterem und oberem Sollwert an, obwohl kein Mitglied Bereichsunterstützung meldet. Unterhalb des Bandes bekommt ein Gerät `heat` mit dem unteren Sollwert, oberhalb `cool` mit dem oberen, innerhalb die Totzonen-Aktion. Die Mitglieder werden automatisch erkannt — wer `heat_cool` bereits nativ meldet, bleibt unangetastet.
-
-**Die Deadband-Aktion "Keine"** schaltet innerhalb des Bandes keinen Modus um: Jedes Gerät regelt sich selbst, und eines, das weiter heizt oder kühlt, wird auf dem passenden Sollwert gehalten (Heizen auf dem unteren, Kühlen auf dem oberen) und folgt so einer Änderung des Bandes. Sinnvoll für Geräte, die sich selbst regeln; "Ausschalten" oder "Nur Lüftung" nutzen, wenn die Gruppe sie aktiv ruhigstellen soll.
+**Ergebnis:** Die Gruppe bietet Heizen/Kühlen mit einer unteren und einer oberen Temperatur an, obwohl kein Mitglied das selbst kann. Meldet ein Gerät weniger als die untere Temperatur, heizt es, eingestellt auf die untere. Meldet es mehr als die obere, kühlt es, eingestellt auf die obere. Dazwischen bekommt es die Deadband-Aktion. Geräte, die Heizen/Kühlen selbst können, bleiben, wie sie sind.
 
 ---
 
@@ -749,7 +728,7 @@ Eine von der Bereichsvorlage erfasste Klimaanlage läuft innerhalb des Bandes au
 
 **Ergebnis:** Innerhalb des Temperaturbandes läuft die Klimaanlage auf Nur Lüftung, solange die Feuchtigkeit im Soll ist, und wechselt auf Trocknen, sobald sie die Zielfeuchtigkeit überschreitet. Das Verlassen des Bandes hat immer Vorrang — Heizen und Kühlen gehen dem Entfeuchten vor. Die Verzögerung verhindert, dass Duschen oder ein Topf Nudeln das Gerät sofort wieder zurückschalten.
 
-Ein Feuchtigkeitswert ist Voraussetzung: entweder ein Sensor wie oben oder ein Mitglied, das ihn meldet. Ohne ihn bietet die Gruppe keine Zielfeuchtigkeit an und die Option bleibt wirkungslos. Geräte ohne Trocknen-Modus fallen auf die Totzonen-Aktion zurück, und bei zugewiesenen Heiz-/Kühlrollen zählt Trocknen als Kühlen — ein reines Heizgerät bekommt es nie.
+Die Gruppe braucht dafür einen Feuchtigkeitssensor wie oben oder ein Mitglied, das die Luftfeuchtigkeit misst. Ohne beides bietet sie keine Zielfeuchtigkeit an, und die Option bleibt wirkungslos. Geräte ohne Trocknen-Modus bekommen die Deadband-Aktion, und bei zugewiesenen Heiz-/Kühlrollen zählt Trocknen als Kühlen — ein reines Heizgerät bekommt es nie.
 
 ---
 
@@ -825,8 +804,6 @@ Ein Thermostat auf seiner Minimaltemperatur gilt als aus, egal wie es dorthin ka
 
 - **Einfach anfangen:** Zuerst die grundlegende Gruppierung zum Laufen bringen (nur Mitglieder, keine weiteren Einstellungen), dann Funktionen nach und nach hinzufügen.
 - **Erweiterte Funktionen:** In der Gruppenkonfiguration aktivieren, um alles jenseits der Basic-Stufe freizuschalten — jedes Beispiel nach dem Basic-Abschnitt benötigt sie.
-- **Sync-Modus:** Nutze `Lock`, wenn allein die Vorgabe der Gruppe gelten soll; nutze `Mirror`, wenn manuelle Mitgliedsänderungen übernommen und an alle gespiegelt werden sollen; nutze `Adopt Only` (bzw. *Nur übernehmen*), wenn Änderungen an einem Mitglied das Gruppenziel anpassen sollen, ohne die anderen Geräte anzusteuern; nutze `Mirror` mit eingeschränkten **Sync-Attributen**, wenn nur einige Attribute synchronisiert werden sollen und der Rest in Ruhe gelassen wird (Beispiel 22).
-- **Sperr-Priorität:** Hauptschalter > Fenstersteuerung > Anwesenheitssteuerung — sind mehrere gleichzeitig aktiv, wird nur die Aktion der höchstrangigen an Mitglieder gesendet.
-- **Zeitplan + Boost:** Boost rangiert über dem Zeitplan. Zeitplan-Zeitblock-Änderungen laufen während eines Boosts weiterhin im Hintergrund.
+- **Sync-Modus:** Nutze `Lock`, wenn allein die Vorgabe der Gruppe gelten soll; nutze `Mirror`, wenn manuelle Mitgliedsänderungen übernommen und an alle gespiegelt werden sollen; nutze `Nur übernehmen`, wenn Änderungen an einem Mitglied das Gruppenziel anpassen sollen, ohne die anderen Geräte anzusteuern; nutze `Mirror` mit eingeschränkten **Sync-Attributen**, wenn nur einige Attribute synchronisiert werden sollen und der Rest in Ruhe gelassen wird (Beispiel 22).
 - **Kalibrierung:** Nutze CGHs eigene Kalibrierung nur, wenn nicht bereits eine Regelungs-Integration das Gerät kalibriert — die hat ihre eigene (Beispiel 13).
 - **Mehrere Isolationsregeln:** Wenn verschiedene Mitgliedsgeräte unterschiedlich auf denselben Trigger (oder ganz unterschiedliche Trigger) reagieren müssen, füge eine Isolationsregel pro Gerät hinzu — siehe Beispiele 19 und 20.

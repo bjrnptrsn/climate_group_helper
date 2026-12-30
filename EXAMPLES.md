@@ -43,24 +43,22 @@ Real-world scenarios, ordered by complexity. Each example describes the situatio
 
 ### 1. Target Temperature Precision
 
-Two radiators in the same room, grouped as one entity. One only accepts whole-degree setpoints (1° steps); the other supports half-degree steps. Setting the group to 21.3°C would silently round differently — or fail — on the coarser device.
+Three radiators in the same room, grouped as one entity. Someone has turned one of them up at the device itself, so two are set to 21 °C and one to 22 °C. The group shows the average as its target temperature: 21.3 °C, a value nobody has set.
 
-**Entities:** `climate.living_room_trv1` (0.5° steps), `climate.living_room_trv2` (1° steps only)
+**Entities:** `climate.living_room_trv1`, `climate.living_room_trv2`, `climate.living_room_trv3`
 
 | Setting | Value |
 |---|---|
-| Members | `climate.living_room_trv1`, `climate.living_room_trv2` |
-| Target Temperature Precision | 1° |
+| Members | `climate.living_room_trv1`, `climate.living_room_trv2`, `climate.living_room_trv3` |
+| Target Temperature Precision | 0.5° |
 
-**Result:** Every setpoint sent to members is rounded to whole degrees before dispatch — 21.3°C becomes 21°C for both devices, so the coarser TRV always receives a value it actually supports instead of silently clamping or rejecting it.
-
-> **Tip:** This works with a single member too — CGH isn't just for groups.
+**Result:** The group shows 21.5 °C instead of 21.3 °C. Only the display is rounded: the radiators keep their own settings, and a temperature you set on the group reaches them unchanged.
 
 ---
 
 ### 2. HVAC Mode Strategy: Auto
 
-Two radiators grouped as one entity, controlled by an external automation (not CGH's own Window Control) that turns the group off and on and needs to know from the group's reported `hvac_mode` whether its command has fully landed yet, so it can re-send if not.
+Two radiators grouped as one entity, controlled by an external automation (not CGH's own Window Control) that turns the group off and on and needs to know from the group's reported HVAC mode whether its command has fully landed yet, so it can re-send if not.
 
 **Entities:** `climate.living_room_trv1`, `climate.living_room_trv2`
 
@@ -123,7 +121,7 @@ One thermostat, but heating should pause automatically while a window is open �
 | Setting | Value |
 |---|---|
 | Members | `climate.living_room_trv` |
-| Window Control | on |
+| Window Control Mode | Enabled |
 | Room Window Sensor | `binary_sensor.living_room_window` |
 | Window Open Action | Turn Off |
 
@@ -144,7 +142,7 @@ Same idea as Example 4, but the "window sensor" is a roller shutter, and instead
 | Setting | Value |
 |---|---|
 | Members | `climate.bedroom_trv` |
-| Window Control | on |
+| Window Control Mode | Enabled |
 | Room Window Sensor | `cover.bedroom_shutter` |
 | Window Open Action | Set Temperature |
 | Window Open Temperature | 16.0 |
@@ -162,7 +160,7 @@ Save energy automatically based on presence, without writing a separate automati
 | Setting | Value |
 |---|---|
 | Members | `climate.living_room_trv` |
-| Presence Control | on |
+| Presence Control Mode | Enabled |
 | Presence Trigger | `person.wife`, `person.husband` |
 | Away Action | Turn Off |
 | Away Delay | 300 (seconds) |
@@ -220,7 +218,7 @@ Adjusting something the active preset defines (here: the temperature) returns th
 
 If you name a group preset the same as one a member device already offers (e.g. both call it `eco`), the group's own definition wins and the device's version is never sent. The settings page warns you when you save, so you can rename one of them if that wasn't intended.
 
-> **Tip:** An automation can also set presets, as runtime presets alongside the config presets above — see Example 10.
+> **Tip:** An automation can also set presets, for example with temperatures from a dashboard slider — see Example 10.
 
 ---
 
@@ -244,7 +242,7 @@ Configure the `generic_thermostat`'s away/home presets with the temperatures you
 
 ### 10. Setpoints from a Dashboard Slider
 
-Keep the temperatures in a runtime preset that an automation writes, so the values can come from anywhere in Home Assistant — an `input_number` on your dashboard, a calculated sensor, a price forecast. How runtime presets relate to the presets in the group's settings is explained in [README § Group Presets](README.md#group-presets).
+Let an automation write the temperatures into a group preset, so the values can come from anywhere in Home Assistant — an `input_number` on your dashboard, a calculated sensor, a price forecast. The preset then does not appear in the group's settings; [README § Values Set via Service](README.md#values-set-via-service) explains how the two relate.
 
 **Entities:** the group, plus `input_number.comfort_temperature` as the slider
 
@@ -292,7 +290,7 @@ The schedule decides *when* to heat, two sliders decide *how warm*. The schedule
 preset_mode: comfort
 ```
 
-**Inactive Schedule Fallback** (options flow → Schedule section, YAML):
+**Inactive Schedule Fallback** (group settings → **Schedule Automation**, YAML):
 ```yaml
 preset_mode: eco
 ```
@@ -380,11 +378,11 @@ Each room keeps its own setpoint, set on its own regulated thermostat. CGH only 
 | Members | `climate.living_room_regulated`, `climate.bedroom_regulated` |
 | Sync Mode | Disabled |
 | Main Schedule / Calendar Entity | `schedule.house_weekly`, with `hvac_mode` only in its slots |
-| Window Control | on — centralize this in CGH instead of configuring it per-device |
+| Window Control Mode | Enabled — centralize this in CGH instead of configuring it per-device |
 | Window Open Action | Turn Off |
 | Restore When Window Closes | Only the Changed Setting |
-| Calibration | off — the regulation integration handles this |
-| External Temperature Sensors | off — the regulation integration uses its own |
+| Write External Temp to Entities | leave empty — the regulation integration handles this |
+| External Temperature Sensors | leave empty — the regulation integration uses its own |
 
 **Result:** Each regulated thermostat keeps regulating its own device independently. CGH only pushes the schedule's `hvac_mode` to each room and switches the rooms off and back on with the windows — it leaves their setpoints alone.
 
@@ -400,7 +398,7 @@ A room has one well-regulated thermostat (good external sensor, proper regulatio
 | Master Entity | `climate.living_room_regulated` |
 | Sync Mode | Master/Lock |
 
-**Result:** The regulated thermostat keeps regulating its own device via its own algorithm; its resulting target temperature is also pushed to `climate.bedroom_trv` and `climate.hallway_trv`, which just apply it directly. Manual changes on the plain TRVs are reverted. Avoid `Mirror`/`Mirror-Lock` here — they adopt *any* member's `hvac_mode`/temperature change as if it were deliberate user input, and a regulation integration's own window, safety or power handling can change those attributes on its own, which would get mirrored to every other member.
+**Result:** The regulated thermostat keeps regulating its own device via its own algorithm; its resulting target temperature is also pushed to `climate.bedroom_trv` and `climate.hallway_trv`, which just apply it directly. Manual changes on the plain TRVs are reverted. Avoid **Mirror** and **Mirror/Lock** here — they adopt *any* member's HVAC mode or temperature change as if it were deliberate user input, and a regulation integration's own window, safety or power handling can change those attributes on its own, which would get mirrored to every other member.
 
 **In both variants:** a feature the regulation integration offers itself — window detection, presence, a timer that returns to the previous preset — belongs either there or in CGH, not in both; otherwise two controls steer the same thing.
 
@@ -424,7 +422,7 @@ During certain slots (e.g. a "comfort" evening slot), occupants should be able t
 preset_mode: comfort
 sync_mode: disabled
 
-# Boost slot — elevated setpoint, no sync interference
+# Warmer slot — 1.5 °C above comfort, local adjustments allowed
 preset_mode: comfort
 group_offset: 1.5
 sync_mode: disabled
@@ -492,22 +490,7 @@ isolation_bypass: 2
 calibration_mode: disabled
 ```
 
-**Result:** Each key pauses its feature for as long as the event runs, and the
-starting state does not matter: if the door is already open when the party begins,
-the heating comes back on. When the event ends, the sensors are read fresh and take
-over again — the door still open means the heating goes back off, the room still
-empty means the away behaviour starts.
-
-Two details worth knowing:
-
-- **These keys only ever pause a feature, never switch one on.** A feature that is
-  switched off in the settings has nothing running that a schedule could take over,
-  so only `disabled` is accepted — plus `away` for presence, which forces the away
-  behaviour for the duration of the event.
-- **Isolation rules are addressed by their position in the settings** — `1` to `4`,
-  the order the rules appear in. `isolation_bypass: all` pauses every rule, and a
-  list such as `[1, 3]` pauses several. A device covered by two rules stays off as
-  long as the rule you did *not* pause still applies.
+**Result:** Each key pauses its feature for as long as the event runs, even if the door is already open when it starts. After that, the sensors apply again. All keys and their values are listed under [Schedule Configuration & Meta-Keys](README.md#schedule-configuration--meta-keys).
 
 ---
 
@@ -553,7 +536,7 @@ temperature: 22.0
 | Main Schedule / Calendar Entity | `schedule.house_weekly` |
 | Fallback State for Inactive Main Schedule / Calendar | see below |
 
-**Inactive Schedule Fallback** (options flow → Schedule section, YAML):
+**Inactive Schedule Fallback** (group settings → **Schedule Automation**, YAML):
 ```yaml
 temperature: 17.0
 hvac_mode: heat
@@ -567,9 +550,9 @@ temperature: 21.0
 
 **Result:** During the active slot the room is heated to 21 °C. The moment the slot ends, the group automatically applies the fallback and lowers the setpoint to 17 °C — no 24/7 blocks needed.
 
-> **Note — turning the group fully off:** for a complete shutdown outside active hours, use `hvac_mode: off` as the fallback, not the `turn_off` meta-key. `turn_off: true` is a one-shot trigger for the Main Switch block that stays active until a slot explicitly releases it with `turn_off: false` — put it in the fallback, and the next heating slot would remain blocked.
+> **Turning the group off outside active hours:** use `hvac_mode: off` as the fallback, not `turn_off`, see [Inactive Schedule Fallback](README.md#inactive-schedule-fallback).
 
-**Changing the fallback seasonally without touching the options flow:** call `climate_group_helper.set_schedule_fallback_payload` from an automation (e.g. a yearly summer/winter trigger) instead of reconfiguring the group each time:
+**Changing the fallback seasonally without opening the group settings:** call `climate_group_helper.set_schedule_fallback_payload` from an automation (e.g. a yearly summer/winter trigger) instead of reconfiguring the group each time:
 ```yaml
 service: climate_group_helper.set_schedule_fallback_payload
 target:
@@ -579,7 +562,7 @@ data:
     temperature: 19.0
     hvac_mode: heat
 ```
-The override takes effect immediately (if the slot is currently inactive). Enable **Retain Changes Made via Service (Schedule)** if it should also survive a restart. Call the service again with `fallback_payload:` omitted or empty to revert to the configured default.
+The override takes effect immediately (if the slot is currently inactive). Enable **Retain Changes Made via Service (Schedule)** if it should also survive a restart; see [README § Values Set via Service](README.md#values-set-via-service).
 
 ---
 
@@ -597,7 +580,7 @@ A room has a heat-only radiator (Wiser) and a heat/cool AC (Daikin/Faikin). The 
 | Feature Strategy | Union |
 | Unsupported HVAC Mode Action | Turn Off |
 | Sync Mode | Disabled |
-| Member Isolation | on |
+| Number of Rules | 2 |
 | **Isolation Rule 1** | Trigger: HVAC Mode `heat` → Isolate `climate.daikin_ac` (Set HVAC Mode `off`) |
 | **Isolation Rule 2** | Trigger: HVAC Mode `cool` → Isolate `climate.wiser_radiator` (Set HVAC Mode `off`) |
 
@@ -615,7 +598,6 @@ Water-based underfloor heating has no `off` mode — it only supports `heat`. Wh
 |---|---|
 | Members | `climate.floor_heating`, `climate.bedroom_ac` |
 | Feature Strategy | Union |
-| Member Isolation | on |
 | Isolation Rule 1 | Trigger: HVAC Mode `cool`, `dry`, `fan_only` → Isolate `climate.floor_heating` (Set Preset Mode `building_protection`) |
 
 **Result:** Switching the group to `cool` isolates the floor heating into a low, safe preset instead of sending it an unsupported `off`. Switching back to `heat` restores it to the group.
@@ -650,9 +632,9 @@ A 4-head mini-split system (e.g. Daikin via Faikin) requires all heads to share 
 |---|---|
 | Members | all four heads |
 | Sync Mode | Mirror |
-| Sync Attributes | `hvac_mode` only |
+| Sync Attributes | HVAC Mode only |
 
-**Result:** Changing `hvac_mode` on any head (e.g. switching one to `cool`) mirrors that mode to the rest of the group. Temperature and fan speed are *not* in `sync_attributes`, so each head keeps its own independent setpoint — Mirror ignores unselected attributes entirely.
+**Result:** Change the HVAC mode on one head, e.g. to cooling, and all the others follow. Temperature and fan speed are *not* selected as Sync Attributes, so each head keeps its own.
 
 ---
 
@@ -670,7 +652,7 @@ An HRV (heat recovery ventilator) with heat/cool/auto acts as the "conductor". S
 | Feature Strategy | Union |
 | Unsupported HVAC Mode Action | Turn Off |
 
-**Result:** The HRV drives the group's `hvac_mode`. When it enters `cool` (manually or via `auto`), the floor zones — which don't support `cool` — are automatically turned off via Union's unsupported-mode handling. Switching the HRV back to `heat` restores them.
+**Result:** The HRV drives the group's HVAC mode. When it enters `cool` (manually or via `auto`), the floor zones — which don't support `cool` — are automatically turned off via Union's unsupported-mode handling. Switching the HRV back to `heat` restores them.
 
 ---
 
@@ -709,9 +691,11 @@ Two things this deliberately does *not* fire on: an isolated device (it is meant
 
 > A dashboard variant of the same idea: a conditional card that appears only while `member_divergence` is non-empty, so an agreeing group shows nothing at all.
 
+---
+
 ### 25. Heat/Cool for Thermostats That Only Have One Setpoint
 
-Several thermostats (e.g. Honeywell Lyric T5) physically support auto-changeover, but their integration only exposes a single target temperature — so the group inherits that and can never offer a range. The Range Template synthesizes `heat_cool` by switching each device's physical mode from its own `current_temperature` against the commanded band. (Based on a real single-setpoint thermostat setup.)
+Several thermostats (e.g. Honeywell Lyric T5) can switch between heating and cooling, but their integration only offers a single target temperature — so the group has no Heat/Cool to offer either. With the Range Template it does: the group switches each device to heating or cooling according to the temperature the device reports. (Based on a real single-setpoint thermostat setup.)
 
 **Entities:** `climate.lyric_living`, `climate.lyric_bedroom` (both heat/cool/off, single setpoint only)
 
@@ -721,9 +705,7 @@ Several thermostats (e.g. Honeywell Lyric T5) physically support auto-changeover
 | Enable Range Template | on |
 | Deadband Action | Fan Only |
 
-**Result:** The group offers `heat_cool` with a low/high band even though no member advertises range support. Below the band a device gets `heat` with the low setpoint, above it `cool` with the high one, and inside it the Deadband Action. Members are detected automatically — anything already advertising `heat_cool` natively is left alone.
-
-**Deadband Action "None"** changes no mode inside the band: each device regulates itself, and one that keeps heating or cooling is held on the matching setpoint (heating on the low one, cooling on the high one), so it follows when you change the band. Use it for devices that regulate themselves; use "Turn Off" or "Fan Only" when the group should actively idle them.
+**Result:** The group offers Heat/Cool with a lower and an upper temperature, even though no member can do that itself. If a device reports less than the lower temperature, it heats, set to the lower one. If it reports more than the upper temperature, it cools, set to the upper one. In between it gets the Deadband Action. Devices that can do Heat/Cool themselves stay as they are.
 
 ---
 
@@ -746,7 +728,7 @@ An AC covered by the Range Template idles on Fan Only inside the band — but on
 
 **Result:** Inside the temperature band the AC runs Fan Only while humidity is on target, and switches to Dry once it climbs above the target humidity. Leaving the band always wins — heating and cooling take priority over dehumidifying. The delay keeps a shower or a pot of pasta from cycling the unit straight back.
 
-A humidity reading is required: either a sensor as above, or a member that reports one. Without it the group offers no target humidity, and the option stays inactive. Devices that can't do Dry fall back to the Deadband Action, and if heating/cooling roles are assigned, Dry counts as cooling — a heat-only device never gets it.
+For this the group needs a humidity sensor as above, or a member that measures humidity. Without either, it offers no target humidity, and the option has no effect. Devices that can't do Dry get the Deadband Action, and if heating/cooling roles are assigned, Dry counts as cooling — a heat-only device never gets it.
 
 ---
 
@@ -823,7 +805,5 @@ A thermostat standing at its minimum temperature counts as off no matter how it 
 - **Start simple:** get basic grouping working first (just Members, no other settings), then layer on features one at a time.
 - **Advanced Features:** toggle it on in the group's configuration to unlock everything beyond Basic-tier settings — every example past the Basic section needs it.
 - **Sync Mode:** use `Lock` if the group should be the single source of truth; use `Mirror` if manual member changes should be adopted and mirrored to peers; use `Adopt Only` if member changes should update the group target without touching other devices; use `Mirror` with limited **Sync Attributes** when only some attributes should sync and the rest be left alone (Example 22).
-- **Blocking priority:** Main Switch > Window Control > Presence Control — if several are active at once, only the highest-ranked one's action is sent to members.
-- **Schedule + Boost:** Boost outranks the schedule. Schedule slot changes still run in the background during a boost.
 - **Calibration:** only use CGH's own calibration if no regulation integration already calibrates the device — it handles its own (Example 13).
 - **Multiple Isolation Rules:** when different member devices need different reactions to the same trigger (or different triggers entirely), add one isolation rule per device — see Examples 19 and 20.

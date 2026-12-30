@@ -62,25 +62,17 @@ class MemberIsolationHandler:
       3. Syncs each entity back to the current target_state (unless globally blocked).
     """
 
-    def __init__(
-        self, group: ClimateGroupHelper, rule: dict[str, Any], position: int = 1
-    ) -> None:
+    def __init__(self, group: ClimateGroupHelper, rule: dict[str, Any]) -> None:
         """Initialize the member isolation handler from a single rule dict.
 
         The advanced_mode guard lives in climate.py — the handler list is only
         populated when advanced mode is on, so each rule is always active here.
-
-        position is the rule's 1-based place in the configured list, used only as
-        the fallback slot number below.
         """
         self._group = group
         self._hass = group.hass
 
         # UI slot this rule occupies (1-4) — how isolation_bypass addresses it.
-        # Absent only for a rule that predates the field, where the list position
-        # is what the slot number meant; the same fallback the other read sites
-        # use, so a rule cannot end up addressable under two different numbers.
-        self._slot: int = rule.get(CONF_ISOLATION_SLOT, position)
+        self._slot: int = rule[CONF_ISOLATION_SLOT]
 
         self._trigger: IsolationTrigger = IsolationTrigger(
             rule.get(CONF_ISOLATION_TRIGGER, IsolationTrigger.DISABLED)

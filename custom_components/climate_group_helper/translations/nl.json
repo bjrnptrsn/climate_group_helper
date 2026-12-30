@@ -19,9 +19,7 @@
       "empty_name": "Voer een naam in voor de groep."
     },
     "abort": {
-      "already_configured": "Deze groep is al geconfigureerd.",
-      "single_instance_allowed": "Slechts één instantie is toegestaan.",
-      "no_changes": "Er zijn geen wijzigingen aangebracht."
+      "already_configured": "Deze groep is al geconfigureerd."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Hoe de groep de doeltemperaturen van haar leden samenvat.",
-              "temp_use_master": "Toont het instelpunt van de masterentiteit als de doeltemperatuur van de groep in plaats van het lidgemiddelde. Valt terug op gemiddelde indien de masterentiteit niet beschikbaar is. Beïnvloedt alleen hoe de groepsstatus wordt weergegeven — het bestuurt of synchroniseert de leden niet (gebruik daarvoor Synchronisatiemodus: Master/Lock).",
-              "temp_target_round": "Geldt alleen voor waarden die naar apparaten worden gestuurd, niet voor huidige/weergegeven waarden.",
+              "temp_use_master": "De groep toont de doeltemperatuur van de masterentiteit in plaats van het gemiddelde. Dit betreft alleen de weergave, de apparaten worden er niet door aangestuurd.",
+              "temp_target_round": "Geldt alleen voor de doelwaarde die de groep weergeeft, niet voor waarden die naar apparaten worden gestuurd.",
               "temp_current_avg": "Hoe de groep sensorwaarden van zijn leden samenvat.",
-              "min_temp_off": "Verzendt de minimumtemperatuur van het apparaat (bijv. 5°C) bij het uitschakelen van de groep. Dit zorgt ervoor dat kranen volledig gesloten zijn voor vorstbescherming.",
+              "min_temp_off": "Zet een apparaat ook op zijn eigen minimumtemperatuur wanneer de groep het uitschakelt, zodat kranen volledig sluiten.",
               "temp_sensors": "Gebruik externe sensoren in plaats van metingen van leden. Deze worden de enige bron van waarheid voor de temperatuur van de groep.",
               "temp_update_targets": "Schrijf de waarde van de externe sensor naar nummerentiteiten (bijv. TRV kalibratie-offsets). Handig om thermostaten bewust te houden van de werkelijke kamertemperatuur.",
-              "temp_calibration_mode": "Absoluut: Verzend waarde direct. Offset: Verzend verschil (Extern - TRV Intern). Geschaald: Verzend als geheel getal x100 (bijv. 21.5 -> 2150).",
+              "temp_calibration_mode": "Hoe de waarde van de externe sensor naar de kalibratie-entiteiten wordt geschreven.",
               "temp_inverted_offset_targets": "Kalibratie-entiteiten van apparaten die omgekeerd werken: een hogere offset laat het apparaat een lagere temperatuur melden. Wordt alleen gebruikt in de Offset-modus.",
               "calibration_heartbeat": "Forceer periodiek kalibratiesynchronisatie naar entiteiten, zelfs als de temperatuur niet is gewijzigd. Stel in op 0 om uit te schakelen.",
               "calibration_ignore_off": "Stuur geen kalibratie-updates naar leden die momenteel uitgeschakeld zijn.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Hoe de groep de doelvochtigheden van haar leden samenvat.",
-              "humidity_use_master": "Toont het instelpunt van de masterentiteit als de doelvochtigheid van de groep in plaats van het lidgemiddelde. Valt terug op gemiddelde indien de masterentiteit niet beschikbaar is. Beïnvloedt alleen hoe de groepsstatus wordt weergegeven — het bestuurt of synchroniseert de leden niet (gebruik daarvoor Synchronisatiemodus: Master/Lock).",
-              "humidity_target_round": "Geldt alleen voor waarden die naar apparaten worden gestuurd, niet voor huidige/weergegeven waarden.",
+              "humidity_use_master": "De groep toont de doelvochtigheid van de masterentiteit in plaats van het gemiddelde. Dit betreft alleen de weergave, de apparaten worden er niet door aangestuurd.",
+              "humidity_target_round": "Geldt alleen voor de doelwaarde die de groep weergeeft, niet voor waarden die naar apparaten worden gestuurd.",
               "humidity_current_avg": "Hoe de groep sensorwaarden van zijn leden samenvat.",
               "humidity_sensors": "Gebruik externe sensoren in plaats van metingen van leden. Deze worden de enige bron van waarheid voor de luchtvochtigheid van de groep.",
               "humidity_update_targets": "Schrijf de waarde van de externe sensor naar nummerentiteiten. Handig voor kalibratie van luchtontvochtigers."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Respecteer de UIT-status van leden (Synchronisatie)"
             },
             "data_description": {
-              "sync_mode": "Wat te doen wanneer een lid buiten de groep om wordt gewijzigd. Uitgeschakeld: negeren. Spiegelen: wijzigingen overnemen. Vergrendelen: wijzigingen terugdraaien. Spiegelen/Vergrendelen: geselecteerde attributen spiegelen, overige terugdraaien. Master/Vergrendelen: master spiegelen, andere terugdraaien. Alleen overnemen: wijzigingen overnemen zonder ze door te geven.",
+              "sync_mode": "Wat er gebeurt wanneer een lidapparaat direct wordt gewijzigd.",
               "sync_attributes": "Bepaalt op welke attributen de synchronisatiemodus werkt. De behandeling van geselecteerde en niet-geselecteerde attributen (spiegelen, terugdraaien of negeren) hangt af van de gekozen modus.",
-              "ignore_off_members_sync": "Handmatig uitgeschakelde leden worden met rust gelaten. Hun status wordt niet gespiegelt of herstelt. Opmerking: directe groepsopdrachten bereiken altijd alle leden."
+              "ignore_off_members_sync": "De synchronisatiemodus laat uitgeschakelde apparaten met rust: hun uitschakeling wordt noch gespiegeld noch teruggedraaid."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Schakelt de raambesturing in of uit: pauzeert het verwarmen of verlaagt de temperatuur zodra een bewaakt raam wordt geopend.",
-              "window_adopt_manual_changes": "Bewaar wijzigingen die rechtstreeks op een apparaat worden gemaakt terwijl ramen open staan (opdrachten aan de groep werken de doelstatus altijd bij). Bij het sluiten van de ramen worden overgenomen apparaatwijzigingen alleen toegepast met ‘Volledige doelstatus’. Tot dan geldt de actie bij open raam.",
+              "window_adopt_manual_changes": "Laat de synchronisatiemodus wijzigingen overnemen die bij een open raam rechtstreeks op een apparaat worden gemaakt.",
               "window_action": "Wat te doen als een raam opent: Volledig uitschakelen of een specifieke temperatuur instellen (bijv. vorstbeveiliging).",
               "window_temperature": "Doeltemperatuur wanneer de actie 'Temperatuur instellen' is geselecteerd.",
               "window_restore_scope": "Wat wordt hersteld als het raam sluit: de volledige doelstatus of alleen de instelling die de Actie bij open raam heeft gewijzigd.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Automatische afwezigheids-fallback in- of uitschakelen wanneer afwezigheid wordt gedetecteerd.",
-              "presence_sensor": "De entiteit die aanwezigheid in de kamer rapporteert. U kunt meerdere sensoren selecteren (bijv. bewegingssensor en telefoon). De status 'on' of 'home' van een willekeurige sensor wordt behandeld als aanwezig.",
-              "presence_zone": "(Optioneel) Selecteer zones waarin aanwezigheid wordt geteld. Indien gedefinieerd, is een persoon alleen 'aanwezig' wanneer hij/zij zich in een van deze zones bevindt. Indien leeg, is de persoon 'aanwezig' in elke zone (behalve 'not_home').",
-              "presence_action": "De fallback-actie die moet worden uitgevoerd wanneer afwezigheid wordt gedetecteerd. Afwezigheids-temperatuur (grens): zolang de apparaten verwarmen, wordt de afwezigheidstemperatuur alleen gebruikt als die onder het huidige doel ligt, en zolang ze koelen, alleen als die erboven ligt. Anders wordt die zoals gewoonlijk ingesteld.",
-              "presence_away_offset": "Verschil ten opzichte van het huidige doel bij afwezigheid (bijv. -2° of +2°). Schemawijzigingen tijdens afwezigheid worden automatisch toegepast.",
+              "presence_sensor": "Een of meer entiteiten die aanwezigheid melden (bijv. bewegingssensor of telefoon). Het volstaat als een van de sensoren aanwezigheid meldt.",
+              "presence_zone": "(Optioneel) Een persoon of apparaattracker telt alleen als aanwezig in een van deze zones.",
+              "presence_action": "Wat er gebeurt wanneer er niemand is.",
+              "presence_away_offset": "Verschil ten opzichte van de doeltemperatuur van de groep bij afwezigheid (bijv. -2° of +2°).",
               "presence_away_temperature": "Doeltemperatuur bij afwezigheid, bij de actie Afwezigheids-temperatuur (grens) is dit de grens.",
               "presence_away_preset": "Voorinstelling bij afwezigheid (bijv. 'eco', 'away').",
               "presence_away_delay": "Wachttijd na afwezigheidsmelding voordat afwezigheidsmodus wordt geactiveerd.",
               "presence_return_delay": "Wachttijd na aanwezigheidsmelding voordat de vorige toestand wordt hersteld.",
-              "ignore_off_members_presence": "Laat uitgeschakelde leden met rust — bij vertrek, bij terugkomst of beide. Geldt niet wanneer de afwezigheidsactie \"Uitschakelen\" is, want dan heeft de groep de leden zelf uitgeschakeld."
+              "ignore_off_members_presence": "Laat uitgeschakelde apparaten met rust — bij vertrek, bij terugkomst of beide."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Duur handmatige vasthoudperiode"
             },
             "data_description": {
-              "schedule_entity": "Selecteer een schedule.*- of calendar.*-entiteit. Voor schema-entiteiten worden slot-gegevens gelezen uit de slot-attributen. Voor kalender-entiteiten worden slot-gegevens als YAML gelezen uit het beschrijvingsveld van de gebeurtenis. Ondersteunde sleutels: klimaatkenmerken en meta-sleutels.",
-              "schedule_fallback_payload": "Neemt de plaats in van het hoofdschema buiten de actieve blokken, zodat sluitende 24/7-schema's niet nodig zijn. De bypass-laag werkt gewoon door en overschrijft het zolang die actief is. Zelfde YAML-formaat als hierboven (bijv. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Optionele prioriteitslaag (bijv. een vakantiekalender). Wanneer actief overschrijven de slot-gegevens het hoofdschema. Slot-gegevens worden op dezelfde manier gelezen: attributen voor schedule.*-, YAML-beschrijving voor calendar.*-entiteiten.",
+              "schedule_entity": "Een schedule.*- of calendar.*-entiteit die de groep aanstuurt.",
+              "schedule_fallback_payload": "Geldt buiten de actieve blokken van het hoofdschema. YAML-formaat, bijv. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Optioneel) Een tweede schema of kalender (bijv. een vakantiekalender) die het hoofdschema overschrijft zolang deze actief is.",
               "retain_service_changes_schedule": "Behoudt het hoofdschema, de bypass, de terugvalstatus en de handmatige vasthoudperiode die via de service zijn gewijzigd na een herstart. Anders worden ze hersteld naar de geconfigureerde standaardwaarden.",
-              "ignore_off_members_schedule": "De Planning zal GEEN leden inschakelen die momenteel UIT staan.",
+              "ignore_off_members_schedule": "Het schema laat uitgeschakelde apparaten met rust.",
               "schedule_hold_duration": "Hoe lang een handmatige wijziging (bijv. temperatuur, of de groep handmatig aan/uit zetten) vastgehouden wordt voordat het schema weer overneemt met het dan geldende tijdvak. 0 schakelt de vasthoudperiode uit."
             }
           },
           "presets_section": {
             "name": "Groepsvoorinstellingen",
-            "description": "Definieer je eigen benoemde presets voor de groep (bijv. eco, guest, ventilate). Als je er een selecteert, worden de attributen in één keer op alle leden toegepast. Een groepspreset gaat vóór een gelijknamige preset van een lid. Runtime-voorinstellingen die via de service set_group_preset worden ingesteld, komen bij de hier ingevoerde voorinstellingen en gaan vóór een gelijknamige.",
+            "description": "Je eigen presets voor de groep (bijv. eco, guest, ventilate). Een preset geldt voor alle leden tegelijk. Een groepspreset gaat vóór een gelijknamige preset van een lid.",
             "data": {
               "group_presets": "Groepsvoorinstellingen (YAML)",
               "retain_service_changes_presets": "Wijzigingen via service behouden (Voorinstellingen)"
             },
             "data_description": {
               "group_presets": "Je presets in YAML: een vrij gekozen naam per preset, elk met de attributen die het moet toepassen (temperature, hvac_mode, fan_mode, swing_mode). Een preset past alleen de attributen toe die het vermeldt. Zie de documentatie voor het formaat en kant-en-klare voorbeelden.",
-              "retain_service_changes_presets": "Behoudt de via de service set_group_preset ingestelde runtime-voorinstellingen na een herstart. Zonder deze optie start de groep alleen met de hier ingevoerde voorinstellingen."
+              "retain_service_changes_presets": "Behoudt de via de service set_group_preset ingestelde voorinstellingen na een herstart. Zonder deze optie start de groep alleen met de hier ingevoerde voorinstellingen."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Ledensjabloon",
-            "description": "Toont leden met mogelijkheden die hun apparaat zelf niet biedt. Bereiksjabloon: leden met één setpoint werken als verwarmen/koelen-bereikapparaten — bereikopdrachten worden verwarmen of koelen op basis van de huidige temperatuur van elk lid. Uit-sjabloon: verwarmingen zonder uit-modus worden uitgeschakeld door ze op verwarmen op hun eigen minimumtemperatuur te zetten.",
+            "description": "Breidt apparaten uit met functies die ze zelf niet bieden: Verwarmen/Koelen met een onderste en een bovenste temperatuur (bereiksjabloon) of een uit-modus (uit-sjabloon).",
             "data": {
               "range_template_enabled": "Bereiksjabloon inschakelen",
               "range_template_deadband_action": "Deadband-actie",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Uit-sjabloon inschakelen"
             },
             "data_description": {
-              "range_template_enabled": "Geeft automatisch alle leden met één instelpunt (zonder native verwarming/koeling) weer als virtuele apparaten in bereikmodus.",
-              "range_template_deadband_action": "Actie die wordt uitgevoerd wanneer de huidige temperatuur zich binnen het doelbereik (deadband) bevindt. 'Geen' schakelt geen modus om, maar houdt een apparaat dat blijft verwarmen of koelen op de bijbehorende grens.",
-              "range_template_heat_entities": "Leden die mogen verwarmen. Niet-geliste leden zijn onbeperkt (fysieke mogelijkheid bepaalt). Een rol kan een mogelijkheid alleen beperken, nooit uitbreiden.",
-              "range_template_cool_entities": "Leden die mogen koelen. Niet-geliste leden zijn onbeperkt (fysieke mogelijkheid bepaalt). Een rol kan een mogelijkheid alleen beperken, nooit uitbreiden.",
+              "range_template_enabled": "Biedt Verwarmen/Koelen met een onderste en bovenste temperatuur voor apparaten die maar één doeltemperatuur hebben.",
+              "range_template_deadband_action": "Wat er gebeurt zolang de temperatuur van een apparaat tussen de onderste en bovenste doeltemperatuur (deadband) ligt.",
+              "range_template_heat_entities": "(Optioneel) Beperkt apparaten tot verwarmen. Apparaten in beide lijsten, of in geen van beide, doen wat ze kunnen.",
+              "range_template_cool_entities": "(Optioneel) Beperkt apparaten tot koelen. Apparaten in beide lijsten, of in geen van beide, doen wat ze kunnen.",
               "range_template_conditional": "Verwarmen/Koelen en het temperatuurbereik alleen aanbieden zolang ten minste één bereikbaar lid mag verwarmen en één mag koelen.",
               "range_template_humidity_enabled": "Binnen het doeltemperatuurbereik overschakelen naar de vochtigheidsactie als de vochtigheid de doelwaarde overschrijdt.",
               "range_template_humidity_action": "Actie die wordt uitgevoerd wanneer de huidige vochtigheid de doelvochtigheid overschrijdt in de dode zone.",
-              "range_template_humidity_hysteresis": "Schmitt-trigger hystereseband rond de doelvochtigheid om snel schakelen te voorkomen.",
+              "range_template_humidity_hysteresis": "Band rond de doelvochtigheid waarin niets wordt geschakeld, om snel schakelen te voorkomen.",
               "range_template_humidity_deactivation_delay": "Vertraging voor deactivatie van de vochtigheidsactie na daling onder de drempelwaarde.",
-              "off_template_enabled": "Verwarmingen zonder uit-modus worden bij het uitschakelen van de groep op verwarmen op hun eigen minimumtemperatuur gezet. Een verwarming op zijn minimumtemperatuur geldt dan als uit. Gebruik voor apparaten met een uit-modus in plaats daarvan 'Minimumtemperatuur bij uit'."
+              "off_template_enabled": "Zet verwarmingen zonder uit-modus op verwarmen op hun eigen minimumtemperatuur wanneer de groep uitschakelt. Een verwarming op zijn minimumtemperatuur telt dan als uit."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Configuratiesensor beschikbaar stellen"
             },
             "data_description": {
-              "switch_action": "Wat de apparaten krijgen terwijl de hoofdschakelaar uit staat: Uitschakelen, Temperatuur instellen (een vast setpoint, bijv. vorstbeveiliging – wijzigt alleen het setpoint van draaiende apparaten) of Apparaten vrijgeven (de groep laat de apparaten met rust en je bedient ze rechtstreeks).",
+              "switch_action": "Wat er gebeurt zolang de hoofdschakelaar uit staat.",
               "switch_temperature": "Doeltemperatuur wanneer de actie 'Temperatuur instellen' is geselecteerd.",
               "debounce_delay": "Wachttijd voor het verzenden van opdrachten. Hogere waarden voorkomen 'snelvuur'-opdrachten bij het schuiven van regelaars.",
               "retry_attempts": "Hoe vaak een commando opnieuw verzenden als een apparaat niet reageert. Zet op 0 om uit te schakelen.",
               "retry_delay": "Pauze tussen herhaalpogingen. Apparaten een moment geven om te herstellen kan de betrouwbaarheid verbeteren.",
               "force_retry": "Stuurt altijd opnieuw opdrachten naar alle leden, ook als ze de doeltoestand al melden.",
               "member_command_delay": "Pauze tussen commando's naar individuele leden. Handig wanneer het tegelijk aansturen van meerdere apparaten je netwerk of bridge overbelast (bijv. IR-blasters, sommige Zigbee-coördinatoren). Zet op 0 om uit te schakelen.",
-              "grace_period": "Hoe lang de groep de verzonden waarde toont voordat wordt overgeschakeld naar het ledengemiddelde. Voorkomt UI-flikkering wanneer trage apparaten (Cloud-bridges, Zigbee) hun oude toestand terugsturen. Stel in op 0 om te deactiveren.",
+              "grace_period": "Hoe lang de groep een nieuw ingestelde waarde toont zolang trage apparaten deze nog niet hebben bevestigd. Stel in op 0 om te deactiveren.",
               "expose_smart_sensors": "Maakt extra sensorentiteiten voor de temperatuur en vochtigheid van de groep (handig voor grafieken).",
               "expose_member_entities": "Voegt het attribuut 'entity_id' toe met alle leden, zodat het meer-info-venster de ledenlijst weergeeft.",
               "expose_config": "Maakt een diagnostische sensor (sensor.*_configuration) aan die overdraagbare instellingen als JSON-attribuut aanbiedt. Handig om instellingen via automatiseringen tussen groepen te kopiëren."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Ongeldige YAML-indeling in groepsvoorinstellingen. Moet een geldige sleutel-waarde-koppeling zijn.",
       "preset_name_collision_notice": "Een of meer groepsvoorinstellingen delen namen met native voorinstellingen van leden. De groepsdefinitie overschrijft deze.",
       "sensor_loop_protection": "Een Climate Group Helper-entiteit kan niet worden gebruikt als externe sensor of kalibratiedoel — dit zou een feedbacklus veroorzaken."
-    },
-    "abort": {
-      "no_changes": "Geen wijzigingen gedetecteerd."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Uitgeschakeld – Raambediening is inactief",
         "enabled": "Ingeschakeld – Raambediening is actief"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Uit – Apparaatwijzigingen verwerpen",
-        "all": "Alle – Apparaatwijzigingen bewaren tot de ramen sluiten",
-        "master_only": "Alleen hoofd – Alleen wijzigingen op het hoofdapparaat bewaren"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Groepsvoorinstelling instellen",
-      "description": "Stelt de runtime-voorinstellingen van de groep in, wijzigt of verwijdert ze. Ze komen bij de configuratie-voorinstellingen uit de groepsinstellingen en gaan vóór een gelijknamige.",
+      "description": "Stelt groepsvoorinstellingen in, wijzigt of verwijdert ze. De voorinstellingen uit de groepsinstellingen blijven ongewijzigd; bij dezelfde naam geldt de via de service ingestelde.",
       "fields": {
         "payload": {
           "name": "Payload",
-          "description": "De in te stellen runtime-voorinstellingen als YAML of mapping. Een voorinstelling die op null of leeg wordt gezet, wordt verwijderd. Een lege payload verwijdert alle runtime-voorinstellingen. Zie de documentatie voor het formaat en voorbeelden."
+          "description": "De in te stellen voorinstellingen als YAML of mapping. Een voorinstelling die op null of leeg wordt gezet, wordt verwijderd. Een lege payload verwijdert alle via de service ingestelde voorinstellingen. Zie de documentatie voor het formaat en voorbeelden."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Groepsvoorinstellingen",
-          "description": "Verwijdert alle runtime-voorinstellingen. De configuratie-voorinstellingen blijven ongewijzigd."
+          "description": "Verwijdert alle via de service ingestelde voorinstellingen. De voorinstellingen uit de groepsinstellingen blijven ongewijzigd."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC-modus gewijzigd",
-      "temperature_target_changed": "Doeltemperatuur gewijzigd",
-      "current_temperature_changed": "Huidige temperatuur gewijzigd",
-      "group_turned_on": "Groep ingeschakeld",
-      "group_turned_off": "Groep uitgeschakeld"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC-modus is",
-      "is_temperature_above": "Temperatuur is boven",
-      "is_temperature_below": "Temperatuur is onder",
-      "is_group_available": "Groep is beschikbaar"
-    },
-    "action_type": {
-      "set_hvac_mode": "Stel HVAC-modus in",
-      "set_temperature": "Stel temperatuur in",
-      "turn_on": "Inschakelen",
-      "turn_off": "Uitschakelen"
     }
   }
 }

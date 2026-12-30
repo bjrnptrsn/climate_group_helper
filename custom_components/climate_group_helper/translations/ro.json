@@ -19,9 +19,7 @@
       "empty_name": "Introduceți un nume pentru grup."
     },
     "abort": {
-      "already_configured": "Acest grup este deja configurat.",
-      "single_instance_allowed": "Este permisă o singură instanță.",
-      "no_changes": "Nu s-a făcut nicio modificare."
+      "already_configured": "Acest grup este deja configurat."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Cum rezumă grupul temperaturile țintă ale membrilor săi.",
-              "temp_use_master": "Afișează valoarea țintă a entității principale ca temperatură țintă a grupului, în locul mediei membrilor. Revine la medie dacă entitatea principală nu este disponibilă. Afectează doar modul în care este afișată starea grupului — nu controlează și nu sincronizează membrii (pentru aceasta folosiți Modul de sincronizare: Principal/Blocare).",
-              "temp_target_round": "Se aplică doar valorilor trimise către dispozitive, nu valorilor curente/afișate.",
+              "temp_use_master": "Grupul afișează temperatura țintă a entității principale în locul mediei. Aceasta afectează doar afișarea, nu controlează dispozitivele.",
+              "temp_target_round": "Se aplică doar valorii țintă afișate de grup, nu valorilor trimise către dispozitive.",
               "temp_current_avg": "Cum rezumă grupul citirile senzorilor membrilor săi.",
-              "min_temp_off": "Trimite temperatura minimă a dispozitivului (de ex. 5°C) la oprirea grupului. Astfel, robinetele se închid complet pentru protecție împotriva înghețului.",
+              "min_temp_off": "Setează un dispozitiv și la propria temperatură minimă atunci când grupul îl oprește, astfel încât robinetele să se închidă complet.",
               "temp_sensors": "Folosiți senzori externi în locul citirilor membrilor. Aceștia devin singura sursă pentru temperatura grupului.",
               "temp_update_targets": "Scrie valoarea senzorului extern în entități numerice (de ex. decalaje de calibrare ale capetelor termostatice). Util pentru ca termostatele să cunoască temperatura reală din cameră.",
-              "temp_calibration_mode": "Absolut: trimite valoarea direct. Decalaj: trimite diferența (extern - intern cap termostatic). Scalat: trimite ca întreg x100 (de ex. 21.5 -> 2150).",
+              "temp_calibration_mode": "Cum este scrisă valoarea senzorului extern în entitățile de calibrare.",
               "temp_inverted_offset_targets": "Entitățile de calibrare ale dispozitivelor care funcționează invers: un decalaj mai mare le face să raporteze o temperatură mai mică. Folosit doar în modul Decalaj.",
               "calibration_heartbeat": "Forțează periodic sincronizarea calibrării în entități, chiar dacă temperatura nu s-a schimbat. Setați 0 pentru dezactivare.",
               "calibration_ignore_off": "Nu trimite actualizări de calibrare membrilor care sunt opriți.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Cum rezumă grupul umiditățile țintă ale membrilor săi.",
-              "humidity_use_master": "Afișează valoarea țintă a entității principale ca umiditate țintă a grupului, în locul mediei membrilor. Revine la medie dacă entitatea principală nu este disponibilă. Afectează doar modul în care este afișată starea grupului — nu controlează și nu sincronizează membrii (pentru aceasta folosiți Modul de sincronizare: Principal/Blocare).",
-              "humidity_target_round": "Se aplică doar valorilor trimise către dispozitive, nu valorilor curente/afișate.",
+              "humidity_use_master": "Grupul afișează umiditatea țintă a entității principale în locul mediei. Aceasta afectează doar afișarea, nu controlează dispozitivele.",
+              "humidity_target_round": "Se aplică doar valorii țintă afișate de grup, nu valorilor trimise către dispozitive.",
               "humidity_current_avg": "Cum rezumă grupul citirile senzorilor membrilor săi.",
               "humidity_sensors": "Folosiți senzori externi în locul citirilor membrilor. Aceștia devin singura sursă pentru umiditatea grupului.",
               "humidity_update_targets": "Scrie valoarea senzorului extern în entități numerice. Util pentru calibrarea dezumidificatoarelor."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Respectă membrii opriți (sincronizare)"
             },
             "data_description": {
-              "sync_mode": "Ce se face când un membru este modificat în afara grupului. Dezactivat: se ignoră. Oglindire: modificările sunt oglindite. Blocare: modificările sunt anulate. Oglindire/Blocare: atributele selectate sunt oglindite, celelalte anulate. Principal/Blocare: entitatea principală este oglindită, ceilalți anulați. Doar preluare: modificările sunt preluate fără a fi transmise mai departe.",
+              "sync_mode": "Ce se întâmplă atunci când un dispozitiv membru este modificat direct.",
               "sync_attributes": "Stabilește asupra căror atribute acționează Modul de sincronizare. Tratarea atributelor selectate și neselectate (oglindire, anulare sau ignorare) depinde de modul ales.",
-              "ignore_off_members_sync": "Membrii opriți manual sunt lăsați în pace. Starea lor nu este nici oglindită, nici anulată. Notă: comenzile directe către grup ajung întotdeauna la toți membrii, indiferent de această setare."
+              "ignore_off_members_sync": "Modul de sincronizare lasă dispozitivele oprite în pace: oprirea lor nu este nici oglindită, nici anulată."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Activați sau dezactivați controlul ferestrelor: încălzirea se întrerupe sau temperatura scade când se deschide o fereastră monitorizată.",
-              "window_adopt_manual_changes": "Păstrează modificările făcute direct pe un dispozitiv cât timp ferestrele sunt deschise (comenzile trimise grupului actualizează întotdeauna ținta). La închiderea ferestrelor, modificările preluate de pe dispozitive se aplică doar cu Ținta completă. Până atunci se aplică Acțiunea la deschiderea ferestrei.",
+              "window_adopt_manual_changes": "Permite modului de sincronizare să preia modificările făcute direct pe un dispozitiv cât timp o fereastră este deschisă.",
               "window_action": "Ce se face când fereastra se deschide: oprire completă sau setarea unei temperaturi anume (de ex. protecție împotriva înghețului).",
               "window_temperature": "Temperatura țintă setată când este selectată acțiunea 'Temperatură'.",
               "window_restore_scope": "Ce restabilește închiderea ferestrei: întreaga țintă sau doar setarea modificată de Acțiunea la deschiderea ferestrei.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Activați sau dezactivați trecerea automată în modul de absență când este detectată absența.",
-              "presence_sensor": "Entitatea care raportează prezența în cameră. Puteți selecta mai mulți senzori (de ex. senzor de mișcare și telefon). Orice stare 'pornit' sau 'acasă' este considerată prezență.",
-              "presence_zone": "(Opțional) Selectați zonele în care se ia în calcul prezența. Dacă sunt definite, o persoană este 'prezentă' doar când se află într-una dintre aceste zone. Dacă lista este goală, persoana este 'prezentă' în orice zonă (cu excepția 'not_home').",
-              "presence_action": "Acțiunea de rezervă executată când este detectată absența. Temperatură la absență (limită): cât timp dispozitivele încălzesc, temperatura la absență se folosește doar dacă este sub ținta curentă, iar cât timp răcesc, doar dacă este peste. Altfel se setează ca de obicei.",
-              "presence_away_offset": "Decalaj față de ținta curentă în timpul absenței (de ex. -2° sau +2°). Schimbările din program din timpul absenței se aplică automat.",
+              "presence_sensor": "Una sau mai multe entități care raportează prezența (de ex. senzor de mișcare sau telefon). Este suficient ca orice senzor să raporteze prezență.",
+              "presence_zone": "(Opțional) O persoană sau un dispozitiv de urmărire contează ca prezent doar atunci când se află într-una dintre aceste zone.",
+              "presence_action": "Ce se întâmplă când nu este nimeni.",
+              "presence_away_offset": "Decalaj față de temperatura țintă a grupului în timpul absenței (de ex. -2° sau +2°).",
               "presence_away_temperature": "Temperatura setată în timpul absenței, cu acțiunea Temperatură la absență (limită), este limita.",
               "presence_away_preset": "Presetarea activată în timpul absenței.",
               "presence_away_delay": "Timpul de așteptare după ce senzorul raportează absența, înainte de activarea modului de absență.",
               "presence_return_delay": "Timpul de așteptare după ce senzorul raportează prezența, înainte de restabilire.",
-              "ignore_off_members_presence": "Lasă în pace membrii care sunt opriți — la plecare, la întoarcere sau în ambele cazuri. Nu se aplică dacă Acțiunea la absență este \"Oprire\", deoarece grupul însuși a oprit membrii."
+              "ignore_off_members_presence": "Lasă dispozitivele oprite în pace — la plecare, la întoarcere sau în ambele cazuri."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Durata menținerii manuale"
             },
             "data_description": {
-              "schedule_entity": "Selectați o entitate schedule.* sau calendar.*. Pentru entitățile de program, datele intervalului sunt citite din atributele intervalului. Pentru entitățile de calendar, datele intervalului sunt citite ca YAML din câmpul de descriere al evenimentului. Chei suportate: atribute de climatizare și meta-chei.",
-              "schedule_fallback_payload": "Ține locul programului principal în afara intervalelor sale active, ca să nu fie nevoie de programe continue 24/7. Stratul de excepție funcționează în continuare ca de obicei și are prioritate cât timp este activ. Același format YAML ca mai sus (de ex. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Strat opțional cu prioritate mai mare (de ex. un calendar de vacanță). Când este activ, datele intervalului său înlocuiesc programul principal. Datele intervalului sunt citite la fel: atribute pentru entitățile schedule.*, descriere YAML pentru entitățile calendar.*.",
+              "schedule_entity": "O entitate schedule.* sau calendar.* care controlează grupul.",
+              "schedule_fallback_payload": "Se aplică în afara intervalelor active ale programului principal. Format YAML, de ex. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Opțional) Un al doilea program sau calendar (de ex. un calendar de vacanță) care înlocuiește programul principal cât timp este activ.",
               "retain_service_changes_schedule": "Păstrează după o repornire modificările făcute prin serviciu la programul principal, programul de excepție, starea de rezervă și durata menținerii manuale. Altfel, revin la valorile implicite configurate.",
-              "ignore_off_members_schedule": "Programul NU pornește membrii care sunt opriți.",
+              "ignore_off_members_schedule": "Programul lasă dispozitivele oprite în pace.",
               "schedule_hold_duration": "Cât timp se menține o modificare manuală (de ex. temperatura sau pornirea/oprirea grupului) înainte ca programul să continue cu intervalul valabil în acel moment. 0 dezactivează menținerea."
             }
           },
           "presets_section": {
             "name": "Presetări de grup",
-            "description": "Definiți presetări proprii cu nume pentru grup (de ex. eco, oaspeți, aerisire). La selectare, atributele ei se aplică tuturor membrilor deodată. O presetare de grup înlocuiește presetarea cu același nume a unui membru. Presetările de rulare setate prin serviciul set_group_preset se adaugă la cele introduse aici și au prioritate față de una cu același nume.",
+            "description": "Presetări proprii pentru grup (de ex. eco, oaspeți, aerisire). O presetare se aplică tuturor membrilor deodată. O presetare de grup înlocuiește presetarea cu același nume a unui membru.",
             "data": {
               "group_presets": "Presetări de grup (YAML)",
               "retain_service_changes_presets": "Păstrează modificările făcute prin serviciu (presetări)"
             },
             "data_description": {
               "group_presets": "Presetările dumneavoastră în YAML: un nume ales liber pentru fiecare presetare, fiecare cu atributele pe care trebuie să le aplice (temperature, hvac_mode, fan_mode, swing_mode). O presetare aplică doar atributele pe care le enumeră. Formatul și exemple gata de copiat găsiți în documentație.",
-              "retain_service_changes_presets": "Păstrează după o repornire presetările de rulare setate prin serviciul set_group_preset. Fără aceasta, grupul pornește doar cu presetările introduse aici."
+              "retain_service_changes_presets": "Păstrează după o repornire presetările setate prin serviciul set_group_preset. Fără aceasta, grupul pornește doar cu presetările introduse aici."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Șablon membri",
-            "description": "Prezintă membrii cu capacități pe care dispozitivul lor nu le oferă nativ. Șablon de interval: membrii cu o singură valoare țintă funcționează ca dispozitive cu interval încălzire/răcire — comenzile de interval devin încălzire sau răcire în funcție de temperatura curentă a fiecărui membru. Șablon de oprire: caloriferele fără mod oprit sunt oprite prin setarea lor pe încălzire la propria temperatură minimă.",
+            "description": "Extinde dispozitivele cu funcții pe care nu le oferă ele însele: Încălzire/Răcire cu o temperatură inferioară și una superioară (șablon de interval) sau un mod oprit (șablon de oprire).",
             "data": {
               "range_template_enabled": "Activează șablonul de interval",
               "range_template_deadband_action": "Acțiune în banda moartă",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Activează șablonul de oprire"
             },
             "data_description": {
-              "range_template_enabled": "Prezintă automat toți membrii cu o singură valoare țintă (fără încălzire/răcire nativă) ca dispozitive virtuale cu interval.",
-              "range_template_deadband_action": "Acțiunea executată când temperatura curentă se află în intervalul țintă (banda moartă). 'Niciuna' nu schimbă modul, dar ține la limita corespunzătoare un dispozitiv care continuă să încălzească sau să răcească.",
-              "range_template_heat_entities": "Membrii care au voie să încălzească. Membrii nelistați nu sunt restricționați (decide capacitatea fizică). Un rol poate doar restrânge, niciodată extinde capacitățile unui dispozitiv.",
-              "range_template_cool_entities": "Membrii care au voie să răcească. Membrii nelistați nu sunt restricționați (decide capacitatea fizică). Un rol poate doar restrânge, niciodată extinde capacitățile unui dispozitiv.",
+              "range_template_enabled": "Oferă Încălzire/Răcire cu o temperatură inferioară și una superioară pentru dispozitivele care acceptă o singură temperatură țintă.",
+              "range_template_deadband_action": "Ce se întâmplă cât timp temperatura unui dispozitiv este între temperatura țintă inferioară și cea superioară (banda moartă).",
+              "range_template_heat_entities": "(Opțional) Limitează dispozitivele la încălzire. Dispozitivele aflate în ambele liste, sau în niciuna, fac tot ce pot.",
+              "range_template_cool_entities": "(Opțional) Limitează dispozitivele la răcire. Dispozitivele aflate în ambele liste, sau în niciuna, fac tot ce pot.",
               "range_template_conditional": "Oferă Încălzire/Răcire și intervalul de temperatură doar cât timp cel puțin un membru accesibil poate încălzi și unul poate răci.",
               "range_template_humidity_enabled": "În intervalul de temperatură țintă, trece la acțiunea de umiditate dacă umiditatea curentă depășește umiditatea țintă.",
               "range_template_humidity_action": "Acțiunea executată când umiditatea curentă depășește umiditatea țintă în banda moartă.",
-              "range_template_humidity_hysteresis": "Bandă de histerezis (trigger Schmitt) în jurul umidității țintă, pentru a evita porniri și opriri dese.",
+              "range_template_humidity_hysteresis": "Interval în jurul umidității țintă în care nu se comută nimic, pentru a evita porniri și opriri dese.",
               "range_template_humidity_deactivation_delay": "Întârziere înainte de dezactivarea acțiunii de umiditate după ce umiditatea scade sub prag.",
-              "off_template_enabled": "Caloriferele fără mod oprit sunt setate pe încălzire la propria temperatură minimă când grupul se oprește. Un calorifer aflat la temperatura minimă este apoi considerat oprit. Pentru dispozitivele cu mod oprit, folosiți în schimb 'Temperatură minimă la oprire'."
+              "off_template_enabled": "Setează caloriferele fără mod oprit pe încălzire la propria temperatură minimă când grupul se oprește. Un calorifer aflat la temperatura minimă este atunci considerat oprit."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Expune senzorul de configurare"
             },
             "data_description": {
-              "switch_action": "Ce primesc dispozitivele cât timp comutatorul principal este oprit: Oprire, Setare temperatură (o valoare fixă, de ex. protecție împotriva înghețului — modifică doar valoarea țintă a dispozitivelor care funcționează) sau Eliberare dispozitive (grupul lasă dispozitivele în pace și le controlați direct).",
+              "switch_action": "Ce se întâmplă cât timp comutatorul principal este oprit.",
               "switch_temperature": "Temperatura țintă setată când este selectată acțiunea 'Setare temperatură'.",
               "debounce_delay": "Timpul de așteptare înainte de trimiterea comenzilor. Valorile mai mari previn rafalele de comenzi la mișcarea glisoarelor, dar răspunsul pare mai lent.",
               "retry_attempts": "De câte ori se retrimite o comandă dacă un dispozitiv nu răspunde. Setați 0 pentru dezactivare.",
               "retry_delay": "Pauză între reîncercări. Un scurt răgaz pentru dispozitive poate îmbunătăți fiabilitatea.",
               "force_retry": "Retrimite întotdeauna comenzile către toți membrii, chiar dacă raportează deja starea țintă.",
               "member_command_delay": "Pauză între comenzile către fiecare membru. Ajută când comandarea mai multor dispozitive deodată supraîncarcă rețeaua sau puntea (de ex. emițătoare IR, unele coordonatoare Zigbee). Setați 0 pentru dezactivare.",
-              "grace_period": "Cât timp afișează grupul valoarea comandată înainte de a trece la media membrilor. Previne pâlpâirea interfeței când dispozitivele lente (punți cloud, Zigbee) trimit înapoi starea veche. Setați 0 pentru dezactivare.",
+              "grace_period": "Cât timp afișează grupul o valoare nou setată cât timp dispozitivele lente nu au confirmat-o încă. Setați 0 pentru dezactivare.",
               "expose_smart_sensors": "Creează entități senzor suplimentare pentru temperatura și umiditatea grupului (utile pentru grafice).",
               "expose_member_entities": "Adaugă atributul 'entity_id' cu toți membrii, astfel încât fereastra de detalii afișează lista membrilor.",
               "expose_config": "Creează un senzor de diagnosticare (sensor.*_configuration) care expune setările portabile ca atribut JSON. Util pentru copierea setărilor între grupuri prin automatizări."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Format YAML nevalid în presetările de grup. Trebuie să fie o mapare cheie-valoare validă.",
       "preset_name_collision_notice": "Una sau mai multe presetări de grup au același nume ca presetările proprii ale membrilor. Definiția grupului le va înlocui.",
       "sensor_loop_protection": "Nu se poate folosi o entitate Climate Group Helper ca senzor extern sau țintă de calibrare — s-ar crea o buclă de reacție."
-    },
-    "abort": {
-      "no_changes": "Nu s-au detectat modificări."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Dezactivat – Controlul ferestrelor este inactiv",
         "enabled": "Activat – Controlul ferestrelor este activ"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Oprit – Se renunță la modificările de pe dispozitive",
-        "all": "Toate – Modificările de pe dispozitive se păstrează până la închiderea ferestrelor",
-        "master_only": "Doar principal – Se păstrează doar modificările de pe dispozitivul principal"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Setare presetare de grup",
-      "description": "Setează, modifică sau elimină presetările de rulare ale grupului. Acestea se adaugă la presetările din setările grupului și au prioritate față de una cu același nume.",
+      "description": "Setează, modifică sau elimină presetări ale grupului. Presetările din setările grupului rămân neschimbate; dacă două au același nume, se aplică cea setată prin serviciu.",
       "fields": {
         "payload": {
           "name": "Date",
-          "description": "Presetările de rulare de setat, ca YAML sau mapare. O presetare setată pe null sau gol este eliminată. Datele goale elimină toate presetările de rulare. Formatul și exemple găsiți în documentație."
+          "description": "Presetările de setat, ca YAML sau mapare. O presetare setată pe null sau gol este eliminată. Datele goale elimină toate presetările setate prin serviciu. Formatul și exemple găsiți în documentație."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Presetări de grup",
-          "description": "Elimină toate presetările de rulare. Presetările din configurație rămân neschimbate."
+          "description": "Elimină toate presetările setate prin serviciu. Presetările din setările grupului rămân neschimbate."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "Modul HVAC s-a schimbat",
-      "temperature_target_changed": "Temperatura țintă s-a schimbat",
-      "current_temperature_changed": "Temperatura curentă s-a schimbat",
-      "group_turned_on": "Grupul a pornit",
-      "group_turned_off": "Grupul s-a oprit"
-    },
-    "condition_type": {
-      "is_hvac_mode": "Modul HVAC este",
-      "is_temperature_above": "Temperatura este peste",
-      "is_temperature_below": "Temperatura este sub",
-      "is_group_available": "Grupul este disponibil"
-    },
-    "action_type": {
-      "set_hvac_mode": "Setare mod HVAC",
-      "set_temperature": "Setare temperatură",
-      "turn_on": "Pornire",
-      "turn_off": "Oprire"
     }
   }
 }

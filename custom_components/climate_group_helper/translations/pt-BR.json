@@ -19,9 +19,7 @@
       "empty_name": "Insira um nome para o grupo."
     },
     "abort": {
-      "already_configured": "Este grupo já está configurado.",
-      "single_instance_allowed": "Apenas uma instância é permitida.",
-      "no_changes": "Nenhuma alteração foi feita."
+      "already_configured": "Este grupo já está configurado."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Como o grupo resume as temperaturas alvo dos seus membros.",
-              "temp_use_master": "Exibe a temperatura alvo da entidade mestre como temperatura alvo do grupo, em vez da média dos membros. Volta à média se a entidade mestre estiver indisponível. Afeta apenas a exibição do estado do grupo — não controla nem sincroniza os membros (para isso, use o Modo de sincronização: Mestre/Bloqueio).",
-              "temp_target_round": "Aplica-se apenas aos valores enviados aos dispositivos, não aos valores atuais/exibidos.",
+              "temp_use_master": "O grupo mostra a temperatura alvo da entidade mestre em vez da média. Isso afeta apenas a exibição, não controla os dispositivos.",
+              "temp_target_round": "Aplica-se apenas ao valor alvo exibido pelo grupo, não aos valores enviados aos dispositivos.",
               "temp_current_avg": "Como o grupo resume as leituras dos sensores dos seus membros.",
-              "min_temp_off": "Envia a temperatura mínima do dispositivo (ex.: 5°C) ao desligar o grupo. Isso garante que as válvulas fiquem totalmente fechadas para proteção contra congelamento.",
+              "min_temp_off": "Também define um dispositivo para sua própria temperatura mínima quando o grupo o desliga, para que as válvulas fechem completamente.",
               "temp_sensors": "Use sensores externos em vez das leituras dos membros. Eles passam a ser a única referência para a temperatura do grupo.",
               "temp_update_targets": "Grava o valor do sensor externo em entidades numéricas (ex.: deslocamentos de calibração de válvulas termostáticas). Útil para que os termostatos conheçam a temperatura real do ambiente.",
-              "temp_calibration_mode": "Absoluto: envia o valor diretamente. Deslocamento: envia a diferença (externa - interna da válvula). Escalado: envia como inteiro x100 (ex.: 21.5 -> 2150).",
+              "temp_calibration_mode": "Como o valor do sensor externo é gravado nas entidades de calibração.",
               "temp_inverted_offset_targets": "Entidades de calibração de dispositivos que funcionam ao contrário: um deslocamento maior faz com que informem uma temperatura menor. Usado apenas no modo Deslocamento.",
               "calibration_heartbeat": "Força periodicamente a sincronização da calibração nas entidades, mesmo que a temperatura não tenha mudado. Defina 0 para desativar.",
               "calibration_ignore_off": "Não envia atualizações de calibração para membros que estão desligados.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Como o grupo resume as umidades alvo dos seus membros.",
-              "humidity_use_master": "Exibe o valor alvo da entidade mestre como umidade alvo do grupo, em vez da média dos membros. Volta à média se a entidade mestre estiver indisponível. Afeta apenas a exibição do estado do grupo — não controla nem sincroniza os membros (para isso, use o Modo de sincronização: Mestre/Bloqueio).",
-              "humidity_target_round": "Aplica-se apenas aos valores enviados aos dispositivos, não aos valores atuais/exibidos.",
+              "humidity_use_master": "O grupo mostra a umidade alvo da entidade mestre em vez da média. Isso afeta apenas a exibição, não controla os dispositivos.",
+              "humidity_target_round": "Aplica-se apenas ao valor alvo exibido pelo grupo, não aos valores enviados aos dispositivos.",
               "humidity_current_avg": "Como o grupo resume as leituras dos sensores dos seus membros.",
               "humidity_sensors": "Use sensores externos em vez das leituras dos membros. Eles passam a ser a única referência para a umidade do grupo.",
               "humidity_update_targets": "Grava o valor do sensor externo em entidades numéricas. Útil para calibrar desumidificadores."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Respeitar membros desligados (sincronização)"
             },
             "data_description": {
-              "sync_mode": "O que fazer quando um membro é alterado fora do grupo. Desativado: ignorar. Espelhar: espelhar as alterações. Bloquear: reverter as alterações. Espelhar/Bloquear: espelhar os atributos selecionados, reverter os não selecionados. Mestre/Bloqueio: espelhar a entidade mestre, reverter os demais. Apenas adotar: adotar as alterações sem repassá-las.",
+              "sync_mode": "O que acontece quando um dispositivo membro é alterado diretamente.",
               "sync_attributes": "Define sobre quais atributos o Modo de sincronização atua. O tratamento dos atributos selecionados e não selecionados (espelhar, reverter ou ignorar) depende do modo escolhido.",
-              "ignore_off_members_sync": "Membros desligados manualmente são deixados como estão. O estado deles não é espelhado nem revertido. Observação: comandos diretos ao grupo sempre chegam a todos os membros, independentemente desta configuração."
+              "ignore_off_members_sync": "O modo de sincronização deixa os dispositivos desligados em paz: o desligamento deles não é espelhado nem revertido."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Ativa ou desativa o controle de janelas: pausa o aquecimento ou reduz a temperatura quando uma janela monitorada abre.",
-              "window_adopt_manual_changes": "Mantém as alterações feitas diretamente em um dispositivo com as janelas abertas (comandos enviados ao grupo sempre atualizam o alvo). Ao fechar as janelas, as alterações de dispositivo adotadas só são aplicadas com Alvo completo. Até lá, vale a Ação ao abrir a janela.",
+              "window_adopt_manual_changes": "Permite que o modo de sincronização adote as alterações feitas diretamente em um dispositivo com uma janela aberta.",
               "window_action": "O que fazer quando a janela abre: desligar completamente ou definir uma temperatura específica (ex.: proteção contra congelamento).",
               "window_temperature": "Temperatura alvo a definir quando a ação 'Temperatura' está selecionada.",
               "window_restore_scope": "O que é restaurado ao fechar a janela: o alvo completo ou apenas a configuração que a Ação ao abrir a janela alterou.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Ativa ou desativa o modo de ausência automático quando a ausência é detectada.",
-              "presence_sensor": "A entidade que informa a presença no cômodo. Você pode selecionar vários sensores (ex.: sensor de movimento e celular). Qualquer estado 'ligado' ou 'em casa' conta como presente.",
-              "presence_zone": "(Opcional) Selecione as zonas em que a presença é contada. Se definidas, uma pessoa só está 'presente' quando estiver em uma dessas zonas. Se vazio, a pessoa está 'presente' em qualquer zona (exceto 'not_home').",
-              "presence_action": "A ação alternativa a executar quando a ausência é detectada. Temperatura na ausência (limite): enquanto os dispositivos aquecem, a temperatura na ausência só é usada se estiver abaixo da meta atual, e enquanto resfriam, só se estiver acima. Caso contrário, é definida normalmente.",
-              "presence_away_offset": "Deslocamento em relação ao alvo atual durante a ausência (ex.: -2° ou +2°). Mudanças da agenda durante a ausência são aplicadas automaticamente.",
+              "presence_sensor": "Uma ou mais entidades que informam presença (ex.: sensor de movimento ou celular). Basta que qualquer sensor informe presença.",
+              "presence_zone": "(Opcional) Uma pessoa ou rastreador de dispositivo só conta como presente quando estiver em uma dessas zonas.",
+              "presence_action": "O que acontece quando não há ninguém.",
+              "presence_away_offset": "Deslocamento em relação à temperatura-alvo do grupo durante a ausência (ex.: -2° ou +2°).",
               "presence_away_temperature": "Temperatura a definir durante a ausência, com a ação Temperatura na ausência (limite), é o limite.",
               "presence_away_preset": "Predefinição a ativar durante a ausência.",
               "presence_away_delay": "Tempo de espera após o sensor informar ausência antes de ativar o modo de ausência.",
               "presence_return_delay": "Tempo de espera após o sensor informar presença antes de restaurar.",
-              "ignore_off_members_presence": "Deixa como estão os membros que estão desligados — ao sair, ao voltar ou em ambos os casos. Não se aplica quando a Ação de ausência é \"Desligar\", pois foi o próprio grupo que desligou os membros."
+              "ignore_off_members_presence": "Deixa os dispositivos desligados em paz — ao sair, ao voltar ou em ambos os casos."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Duração da retenção manual"
             },
             "data_description": {
-              "schedule_entity": "Selecione uma entidade schedule.* ou calendar.*. Em entidades de agenda, os dados do intervalo são lidos dos atributos do intervalo. Em entidades de calendário, os dados do intervalo são lidos como YAML do campo de descrição do evento. Chaves suportadas: atributos de climatização e meta-chaves.",
-              "schedule_fallback_payload": "Substitui a agenda principal fora dos seus intervalos ativos, para que você não precise de agendas contínuas 24/7. A camada de exceção continua funcionando normalmente e tem prioridade enquanto estiver ativa. Mesmo formato YAML de cima (ex.: temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Camada opcional de maior prioridade (ex.: um calendário de férias). Quando ativa, os dados do seu intervalo substituem a agenda principal. Os dados do intervalo são lidos da mesma forma: atributos para entidades schedule.*, descrição em YAML para entidades calendar.*.",
+              "schedule_entity": "Uma entidade schedule.* ou calendar.* que controla o grupo.",
+              "schedule_fallback_payload": "Vale fora dos intervalos ativos da agenda principal. Formato YAML, ex.: temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Opcional) Uma segunda agenda ou calendário (ex.: um calendário de férias) que substitui a agenda principal enquanto estiver ativa.",
               "retain_service_changes_schedule": "Mantém após uma reinicialização as alterações feitas via serviço na agenda principal, na agenda de exceção, no estado alternativo e na duração da retenção manual. Caso contrário, voltam aos padrões configurados.",
-              "ignore_off_members_schedule": "A agenda NÃO liga membros que estão desligados.",
+              "ignore_off_members_schedule": "A agenda deixa os dispositivos desligados em paz.",
               "schedule_hold_duration": "Por quanto tempo uma alteração manual (ex.: temperatura, ou ligar/desligar o grupo) é mantida antes que a agenda retome com o intervalo vigente naquele momento. 0 desativa a retenção."
             }
           },
           "presets_section": {
             "name": "Predefinições do grupo",
-            "description": "Defina predefinições personalizadas com nome para o grupo (ex.: eco, visita, ventilar). Ao selecionar uma, seus atributos são aplicados a todos os membros de uma vez. Uma predefinição do grupo substitui a predefinição de mesmo nome de um membro. Predefinições de execução definidas pelo serviço set_group_preset somam-se às inseridas aqui e têm prioridade sobre uma de mesmo nome.",
+            "description": "Suas próprias predefinições para o grupo (ex.: eco, visita, ventilar). Uma predefinição vale para todos os membros de uma vez. Uma predefinição do grupo substitui a predefinição de mesmo nome de um membro.",
             "data": {
               "group_presets": "Predefinições do grupo (YAML)",
               "retain_service_changes_presets": "Manter alterações feitas via serviço (predefinições)"
             },
             "data_description": {
               "group_presets": "Suas predefinições em YAML: um nome livre por predefinição, cada uma com os atributos que deve aplicar (temperature, hvac_mode, fan_mode, swing_mode). Uma predefinição aplica apenas os atributos que lista. Consulte a documentação para o formato e exemplos prontos para copiar.",
-              "retain_service_changes_presets": "Mantém após uma reinicialização as predefinições de execução definidas pelo serviço set_group_preset. Sem isso, o grupo inicia apenas com as predefinições inseridas aqui."
+              "retain_service_changes_presets": "Mantém após uma reinicialização as predefinições definidas pelo serviço set_group_preset. Sem isso, o grupo inicia apenas com as predefinições inseridas aqui."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Modelo de membro",
-            "description": "Apresenta membros com recursos que o dispositivo não oferece nativamente. Modelo de faixa: membros com um único valor alvo funcionam como dispositivos de faixa aquecer/resfriar — comandos de faixa viram aquecer ou resfriar conforme a temperatura atual de cada membro. Modelo de desligamento: aquecedores sem modo desligado são desligados colocando-os em aquecer na sua própria temperatura mínima.",
+            "description": "Amplia os dispositivos com funções que eles mesmos não oferecem: Aquecer/Resfriar com uma temperatura inferior e uma superior (modelo de faixa) ou um modo desligado (modelo de desligamento).",
             "data": {
               "range_template_enabled": "Ativar modelo de faixa",
               "range_template_deadband_action": "Ação na zona morta",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Ativar modelo de desligamento"
             },
             "data_description": {
-              "range_template_enabled": "Apresenta automaticamente todos os membros com um único valor alvo (sem aquecer/resfriar nativo) como dispositivos virtuais de faixa.",
-              "range_template_deadband_action": "Ação a executar quando a temperatura atual está dentro da faixa alvo (zona morta). 'Nenhum' não muda o modo, mas segura no limite correspondente um dispositivo que continua aquecendo ou resfriando.",
-              "range_template_heat_entities": "Membros que podem aquecer. Membros não listados não têm restrição (a capacidade física decide). Uma função só pode restringir, nunca ampliar os recursos de um dispositivo.",
-              "range_template_cool_entities": "Membros que podem resfriar. Membros não listados não têm restrição (a capacidade física decide). Uma função só pode restringir, nunca ampliar os recursos de um dispositivo.",
+              "range_template_enabled": "Oferece Aquecer/Resfriar com temperatura inferior e superior para dispositivos que aceitam apenas uma temperatura-alvo.",
+              "range_template_deadband_action": "O que acontece enquanto a temperatura de um dispositivo está entre as temperaturas-alvo inferior e superior (zona morta).",
+              "range_template_heat_entities": "(Opcional) Restringe os dispositivos ao aquecimento. Dispositivos nas duas listas, ou em nenhuma, fazem tudo o que podem.",
+              "range_template_cool_entities": "(Opcional) Restringe os dispositivos ao resfriamento. Dispositivos nas duas listas, ou em nenhuma, fazem tudo o que podem.",
               "range_template_conditional": "Oferece Aquecer/Resfriar e a faixa de temperatura apenas enquanto pelo menos um membro acessível puder aquecer e outro puder resfriar.",
               "range_template_humidity_enabled": "Dentro da faixa de temperatura alvo, muda para a ação de umidade se a umidade atual ultrapassar a umidade alvo.",
               "range_template_humidity_action": "Ação a executar quando a umidade atual ultrapassa a umidade alvo dentro da zona morta.",
-              "range_template_humidity_hysteresis": "Faixa de histerese (gatilho Schmitt) em torno da umidade alvo, para evitar ligar e desligar com frequência.",
+              "range_template_humidity_hysteresis": "Faixa em torno da umidade-alvo na qual nada é alternado, para evitar ligar e desligar com frequência.",
               "range_template_humidity_deactivation_delay": "Atraso antes de desativar a ação de umidade depois que a umidade cai abaixo do limite.",
-              "off_template_enabled": "Aquecedores sem modo desligado são colocados em aquecer na sua própria temperatura mínima quando o grupo desliga. Um aquecedor na sua temperatura mínima passa a contar como desligado. Para dispositivos com modo desligado, use 'Temperatura mínima ao desligar'."
+              "off_template_enabled": "Coloca aquecedores sem modo desligado em aquecer na sua própria temperatura mínima quando o grupo desliga. Um aquecedor na sua temperatura mínima passa então a contar como desligado."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Expor sensor de configuração"
             },
             "data_description": {
-              "switch_action": "O que os dispositivos recebem enquanto o interruptor principal está desligado: Desligar, Definir temperatura (um valor fixo, ex.: proteção contra congelamento — só altera o valor alvo dos dispositivos em funcionamento) ou Liberar dispositivos (o grupo deixa os dispositivos de lado e você os controla diretamente).",
+              "switch_action": "O que acontece enquanto o interruptor principal está desligado.",
               "switch_temperature": "Temperatura alvo a definir quando a ação 'Definir temperatura' está selecionada.",
               "debounce_delay": "Tempo de espera antes de enviar comandos. Valores maiores evitam comandos em rajada ao mover controles deslizantes, mas a resposta parece mais lenta.",
               "retry_attempts": "Quantas vezes reenviar um comando se um dispositivo não responder. Defina 0 para desativar.",
               "retry_delay": "Pausa entre as tentativas. Dar um momento para os dispositivos se recuperarem pode melhorar a confiabilidade.",
               "force_retry": "Sempre tenta reenviar os comandos a todos os membros, mesmo que já informem o estado alvo.",
               "member_command_delay": "Pausa entre os comandos para cada membro. Ajuda quando comandar vários dispositivos ao mesmo tempo sobrecarrega sua rede ou ponte (ex.: emissores IR, alguns coordenadores Zigbee). Defina 0 para desativar.",
-              "grace_period": "Por quanto tempo o grupo mostra o valor comandado antes de passar para a média dos membros. Evita que a interface pisque quando dispositivos lentos (pontes na nuvem, Zigbee) devolvem o estado antigo. Defina 0 para desativar.",
+              "grace_period": "Por quanto tempo o grupo mostra um valor recém-definido enquanto dispositivos lentos ainda não o confirmaram. Defina 0 para desativar.",
               "expose_smart_sensors": "Cria entidades de sensor extras para a temperatura e a umidade do grupo (úteis para gráficos).",
               "expose_member_entities": "Adiciona o atributo 'entity_id' com todos os membros, para que a janela de detalhes mostre a lista de membros.",
               "expose_config": "Cria um sensor de diagnóstico (sensor.*_configuration) que expõe as configurações portáteis como atributo JSON. Útil para copiar configurações entre grupos por meio de automações."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Formato YAML inválido nas predefinições do grupo. Precisa ser um mapeamento chave-valor válido.",
       "preset_name_collision_notice": "Uma ou mais predefinições do grupo têm o mesmo nome de predefinições nativas dos membros. A definição do grupo vai substituí-las.",
       "sensor_loop_protection": "Não é possível usar uma entidade do Climate Group Helper como sensor externo ou alvo de calibração — isso criaria um ciclo de realimentação."
-    },
-    "abort": {
-      "no_changes": "Nenhuma alteração detectada."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Desativado – O controle de janelas está inativo",
         "enabled": "Ativado – O controle de janelas está ativo"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Desligado – Descartar alterações de dispositivos",
-        "all": "Todas – Manter as alterações de dispositivos para quando as janelas fecharem",
-        "master_only": "Somente mestre – Manter apenas as alterações no dispositivo mestre"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Definir predefinição do grupo",
-      "description": "Define, altera ou remove as predefinições de execução do grupo. Elas somam-se às predefinições das configurações do grupo e têm prioridade sobre uma de mesmo nome.",
+      "description": "Define, altera ou remove predefinições do grupo. As predefinições das configurações do grupo permanecem como estão; se duas tiverem o mesmo nome, vale a definida pelo serviço.",
       "fields": {
         "payload": {
           "name": "Dados",
-          "description": "As predefinições de execução a definir, como YAML ou mapeamento. Uma predefinição definida como null ou vazia é removida. Dados vazios removem todas as predefinições de execução. Consulte a documentação para o formato e exemplos."
+          "description": "As predefinições a definir, como YAML ou mapeamento. Uma predefinição definida como null ou vazia é removida. Dados vazios removem todas as predefinições definidas pelo serviço. Consulte a documentação para o formato e exemplos."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Predefinições do grupo",
-          "description": "Remove todas as predefinições de execução. As predefinições da configuração permanecem como estão."
+          "description": "Remove todas as predefinições definidas pelo serviço. As predefinições das configurações do grupo permanecem como estão."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "Modo HVAC alterado",
-      "temperature_target_changed": "Temperatura alvo alterada",
-      "current_temperature_changed": "Temperatura atual alterada",
-      "group_turned_on": "Grupo ligado",
-      "group_turned_off": "Grupo desligado"
-    },
-    "condition_type": {
-      "is_hvac_mode": "Modo HVAC é",
-      "is_temperature_above": "Temperatura está acima de",
-      "is_temperature_below": "Temperatura está abaixo de",
-      "is_group_available": "Grupo está disponível"
-    },
-    "action_type": {
-      "set_hvac_mode": "Definir modo HVAC",
-      "set_temperature": "Definir temperatura",
-      "turn_on": "Ligar",
-      "turn_off": "Desligar"
     }
   }
 }

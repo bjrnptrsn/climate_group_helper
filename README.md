@@ -67,6 +67,7 @@ It works with any `climate.*` entity — a single thermostat as well as a whole 
   <img src="https://raw.githubusercontent.com/bjrnptrsn/climate_group_helper/main/assets/setup_flow.png" alt="Configure Climate Group Helper" width="400"/>
 </p>
 
+<!-- ha-marketplace:exclude-start -->
 <details>
 <summary>Manual installation (without Marketplace or HACS)</summary>
 
@@ -75,6 +76,7 @@ It works with any `climate.*` entity — a single thermostat as well as a whole 
 3. **Restart Home Assistant**.
 
 </details>
+<!-- ha-marketplace:exclude-end -->
 
 ---
 
@@ -91,6 +93,7 @@ It works with any `climate.*` entity — a single thermostat as well as a whole 
   - [Presence Control](#presence-control)
   - [Schedule Automation](#schedule-automation)
     - [Schedule Meta-Keys](#schedule-configuration--meta-keys)
+  - [Respect Member Off State](#respect-member-off-state)
   - [Device Presets](#device-presets)
   - [Group Presets](#group-presets)
   - [Member Offsets](#member-offsets)
@@ -103,6 +106,7 @@ It works with any `climate.*` entity — a single thermostat as well as a whole 
 - [What the Group Reports About Itself](#what-the-group-reports-about-itself)
 - [Configuration Options](#configuration-options)
 - [Services](#services)
+  - [Values Set via Service](#values-set-via-service)
 - [Backup & Migration](#backup--migration)
 - [Troubleshooting](#troubleshooting)
 
@@ -119,7 +123,7 @@ These features are active by default and provide a streamlined "Plug & Play" exp
 *   **Unified Control:** Change settings on the group, and all member devices update to match. No more managing multiple thermostats individually.
 *   **Smart State Aggregation:** The group calculates the **average** of member readings to represent the true room state (Mean, Median, Min, or Max).
 *   **HVAC Strategy:** Intelligent logic to determine the group's state (Normal, Off Priority, or Auto).
-*   **Precision & Rounding:** Round target temperatures to device-compatible steps (0.5° or 1°) to ensure compatibility with all hardware.
+*   **Rounding:** Show the group's target temperature in steps of 0.5° or 1°, even if the average of the devices lies in between.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/bjrnptrsn/climate_group_helper/main/assets/configuration_simple.png" alt="Climate Group Helper Simple Configuration Options Overview" width="400"/>
@@ -137,21 +141,20 @@ Unlock the full potential of your climate system. New groups start in Simple Mod
 
 ### Master Entity
 
-Designate a single climate member as the **Reference Point** or **Leader** for the group. It is set in the **Members & Modes** section and requires **Advanced Features** — once set, it unlocks additional options in several sections (Sync Mode, Window Control, and Temperature/Humidity averaging).
+Designate a single climate member as the **Reference Point** or **Leader** for the group. It is set in the **Members & Modes** section and requires **Advanced Features** — once set, it unlocks additional options in several sections (Sync Mode and Temperature/Humidity averaging).
 
 *   **Centralized Target Display:** Show the Master's target settings (temperature, humidity) as the group's displayed target, rather than calculated averages across all members. This affects only how the group state is displayed — it does not control or synchronize members (use **Sync Mode: Master/Lock** for that).
-*   **Hierarchical Sync (Master/Lock):** Enables a "Follow the Leader" sync mode. Changes on the Master are mirrored to all members; changes on other devices are reverted for the selected **Sync Attributes**, unselected ones are ignored.
-*   **Intelligent Window Control:** If enabled, only device changes on the Master are adopted into the target while windows are open — provided a Sync Mode that adopts device changes is enabled, such as Master/Lock. Changes on other devices remain ignored.
+*   **Hierarchical Sync (Master/Lock):** Enables a "Follow the Leader" sync mode: the group follows changes on the Master and reverts changes on other devices. See [Sync Modes](#advanced-sync-modes).
 
 ### External Sensors
 
-Use **multiple external sensors** for temperature and humidity to override member readings, and optionally write the values back to TRV calibration targets.
+Use **one or more external sensors** for temperature and humidity. The group then uses their readings instead of those of its members.
 
 ### Device Calibration
 
 Write the external sensor value back to your TRVs to fix their internal temperature reading.
 
-*   **Modes:** Absolute (Standard), Offset (Delta calculation), and Scaled (x100 for Danfoss Ally).
+*   **Modes:** Absolute (default) writes the sensor value itself, Scaled the same value times 100 (for Danfoss Ally). Offset writes the difference between the sensor and the device's own reading. The group finds out by itself which member an entity belongs to; if it finds none, it uses the average of the group.
 *   **Inverted Offset:** For devices where a higher offset makes them report a *lower* temperature, select them under **Inverted Offset Targets** — the offset is then written with the opposite sign.
 *   **Heartbeat:** Periodically re-sends the calibration value to prevent sensor timeouts on Zigbee devices.
 *   **Ignore Off Members:** Prevents sending calibration updates to TRVs that are currently turned `off`, preserving battery life on wireless devices.
@@ -160,77 +163,59 @@ Write the external sensor value back to your TRVs to fix their internal temperat
 
 Controls what happens when a member device is changed directly (e.g. via its own app or physical buttons) — not when you control the group itself.
 
-* **Sync Modes**
+You choose a **Sync Mode** and the **Sync Attributes**, such as HVAC mode, temperature or preset. What happens to a change on a device depends on whether the changed attribute is selected:
 
-  The behavior of each mode depends on whether the changed attribute under **Sync Attributes** is selected or not. Think of the two columns as two independent policies the mode applies:
+| Sync Mode | Sync Attribute selected | Sync Attribute not selected |
+|---|---|---|
+| **Disabled** | ignored | ignored |
+| **Mirror** | mirrored to all devices | ignored |
+| **Lock** | reverted | ignored |
+| **Mirror/Lock** | mirrored to all devices | reverted |
+| **Master/Lock** | on the **Master Entity**: mirrored to all devices<br>on any other device: reverted | ignored |
+| **Adopt Only** | adopted by the group, the other devices stay as they are | ignored |
 
-  | Sync Mode | Attribute selected | Attribute not selected |
-  |---|---|---|
-  | **Disabled** | Ignore | Ignore |
-  | **Mirror** | Mirror ¹ | Ignore |
-  | **Lock** | Revert ¹ | Ignore |
-  | **Mirror/Lock** | Mirror ¹ | Revert ¹ |
-  | **Master/Lock** | Master: Mirror · Non-master: Revert ¹ | Ignore |
-  | **Adopt Only** | Adopt ² | Ignore |
+*   **Ignored** means that the change stays on that device until the group sends its own settings again, for example when the next schedule slot starts.
+*   **Turning a device off** counts as a change of the HVAC mode: with **Mirror**, the whole group turns off; with **Lock**, the device is turned on again. If you don't want that, enable [Respect Member Off State](#respect-member-off-state). With **Adopt Only**, the group turns off only once no device is running any more, even without this option.
 
-  - *¹ With **Respect Member Off State (Sync)** enabled: members that are manually turned `off` are left alone and their `off` is neither mirrored nor reverted.*
-  - *² **Adopt Only** updates the group's own settings to match the changed device, but never passes the change on to the other members. A device turned `off` takes the whole group `off` only once no other member is still running — regardless of the **Respect Member Off State (Sync)** option.*
-
-* **Sync Attributes**
-
-  With Sync Attributes, you can select specific attributes, like HVAC mode, target temperature or preset mode to be included for syncing. The meaning of the selected or unselected attributes depends on the **Sync mode**:
-
-  | Mode | Role of **Sync Attributes** |
-  |---|---|
-  | **Mirror** | **selected** attributes are mirrored, **unselected** attributes are ignored. |
-  | **Lock** | **selected** attributes are reverted, **unselected** attributes are ignored. |
-  | **Mirror/Lock** | **selected** attributes are mirrored, **unselected** attributes are reverted. |
-  | **Master/Lock** | **selected** attributes are mirrored from the **Master Entity**, **unselected** attributes are ignored. Changes from non-master devices are reverted for the selected attributes; unselected attributes are ignored. |
-  | **Adopt Only** | **selected** attributes are adopted into the group's settings, **unselected** attributes are ignored. Nothing is sent to the other members. |
-
-*  **Respect Member Off State (Sync):** When a member is manually turned `off`, the group neither mirrors that `off` to others nor forces it back on — the member is simply left alone. The one exception: if it is the *last* active member, the group accepts the `off` and its own target switches to `off` as well.
+A few cases do not follow the Sync Mode, such as a change while a window is open. They are listed in [HOW_IT_WORKS.md](HOW_IT_WORKS.md#when-someone-changes-a-device-directly).
 
 ### Window Control
 
-Automatically turn off heating or set a frost-protection temperature when windows or doors are opened, and restore the previous state when they close. Commands sent to the group while windows are open update the target for when they close without reaching the devices right away — except turning the group off, which takes effect immediately. Supports binary sensors, `input_boolean` helpers and cover entities.
+Turns the devices off while a window or door is open, or sets them to a fixed temperature, for example as frost protection (**Window Open Action**). After closing, they get the group's target again. Binary sensors, `input_boolean` helpers and cover entities work as sensors.
 
-*   **Room + Zone Sensors:** Combines a fast-reacting room sensor with a slow-reacting zone sensor (e.g. for a whole floor). The room is part of the zone: when you use both, the zone sensor **must include the room sensor** (add the room sensor to your zone group). Otherwise the configured delays no longer apply.
-*   **Configurable Delays:** Set custom reaction times for opening and closing.
-*   **Window Open Action:** Choose between full `off` or a configurable temperature setpoint.
-*   **Restore When Window Closes:** What closing the window sends. **Full Target** (default) restores the group's whole target. **Only the Changed Setting** sends just the mode (Turn Off) or the temperature (Set Temperature) — schedule changes and adopted device changes made while the window was open stay in the group's target until it is sent again, while a direct command to the group always restores the full target when the window closes.
-*   **Adopt Manual Changes:** What happens to changes made **directly on a device** while windows are open (commands sent to the group always update the target). Adopted device changes are never applied right away — the Window Open Action stays in effect until the windows close.
-    *   **Off:** Direct device changes are discarded.
-    *   **All:** Direct device changes are kept in the group's target (when a Sync Mode that adopts them is enabled); closing the windows applies them with **Full Target**.
-    *   **Master Only:** *(Requires Master Entity)* Only direct changes on the master device are kept — when a Sync Mode that adopts them is enabled, such as Master/Lock.
+What commands sent to the group do while a window is open, and what applies if nobody is home at the same time, is described in [HOW_IT_WORKS.md](HOW_IT_WORKS.md#what-takes-priority-for-a-while).
+
+*   **Room and Zone Sensor:** A room sensor triggers quickly, a zone sensor, for example for the whole floor, only later. When you use both, the zone sensor **must include the room sensor** (add the room sensor to your zone group). Otherwise the configured delays no longer apply.
+*   **Delays:** Set separately for opening (room and zone) and closing.
+*   **Restore When Window Closes:** **Full Target** (default) sends everything. **Only the Changed Setting** sends just what the Window Open Action changed: the mode or the temperature. Anything else the schedule or an adopted device change has changed in the meantime then reaches the devices only when the target is sent the next time. After a command to the group, the full target is always sent.
+*   **Adopt Manual Changes:** Adopts changes made **directly on a device** while a window is open into the target. The [Sync Mode](#advanced-sync-modes) decides which changes count. They take effect only after closing. With the option off (default), they are discarded.
 
 ### Presence Control
 
-Manage climate settings based on room presence. Select one or more triggers (`binary_sensor`, `input_boolean`, `calendar`, `device_tracker` or `person`), optionally restricted to specific **zones** (e.g. to only trigger when someone is actually at 'Home'). Configure delays and fallback actions for when the room becomes empty. The group is considered occupied if **any** sensor reports presence.
+Sets the devices to an away value while nobody is there. `binary_sensor`, `input_boolean`, `calendar`, `device_tracker` and `person` entities work as sensors. It is enough if **any** sensor reports presence. People and device trackers can be restricted to specific **zones**, such as "Home". Leaving and returning each have their own delay.
 
-*   **Turn Off:** Members are turned `off` while absence is detected (default).
-*   **Away Offset:** Target temperature is reduced by a fixed offset (e.g. −2°C). The offset is applied relative to the group's *current target temperature*. If a schedule changes during absence, the offset is automatically reapplied to the new scheduled value.
-*   **Away Temperature (Fixed):** Members are set to a fixed absolute temperature.
-*   **Away Temperature (Limit):** The away temperature works as a limit. While the devices heat, it is only used if it is below the current target, and while they cool only if it is above — a lower night target stays as it is. Otherwise it is set as usual.
-*   **Away Preset:** A preset mode is sent to members that support it.
+The **Away Action** sets what the devices get:
 
-When presence returns, the group restores all members to the current target state. Commands sent to the group during absence update the target for when you return; turning the group off takes effect right away, and turning a switched-off group back on switches the devices on to the away setting right away (unless the away action is **Turn Off**). Priority order: the **Main Switch** always wins over **Window Control**, which in turn always wins over **Presence Control**.
+*   **Turn Off** (default): All devices are turned off.
+*   **Away Offset:** The group's target temperature, shifted by a fixed value (e.g. −2°C). If the target changes during the absence, for example through the schedule, the away value changes with it.
+*   **Away Temperature (Fixed):** A fixed temperature.
+*   **Away Temperature (Limit):** When heating, the lower of target temperature and away temperature applies, when cooling the higher one. A lower night target therefore stays as it is. In all other modes the away temperature applies.
+*   **Away Preset:** A [group preset](#group-presets) applies to all devices, a device preset only to the devices that know it.
 
-*   **Respect Member Off State (Presence):** Devices you switched off yourself are left alone — when everyone leaves, when you return, or both, whichever you pick. This does not apply when the away action is **Turn Off**: there the group switched the devices off itself, so it turns them all back on when you return.
+On return, all devices get the group's target again. What commands sent to the group do during the absence, and what applies if a window is open at the same time, is described in [HOW_IT_WORKS.md](HOW_IT_WORKS.md#what-takes-priority-for-a-while). The group can leave devices alone that are already switched off, see [Respect Member Off State](#respect-member-off-state).
 
 ### Schedule Automation
 
 Integrate native HA `schedule` or `calendar` helpers to automate your climate settings per time slot. You can set temperature and HVAC mode directly in the schedule's data, and the group intelligently handles transitions: if a schedule change occurs while **Window Control** is active (e.g. heating is paused), the new target is applied immediately once everything is closed (with **Full Target**, the default for what a closing window restores).
 
-Schedules can be switched on the fly via service (e.g. for "Vacation" or "Guest" modes). Calling the service without an entity resets to the configured default and re-applies the current slot.
+Schedules can be switched on the fly via service (e.g. for "Vacation" or "Guest" modes), see [`set_schedule_entity`](#climate_group_helperset_schedule_entity).
 
 *   **Calendar support:** `calendar.*` entities work the same as `schedule.*` entities. Slot data is read from each event's **Description** field using the same `key: value` YAML format as schedule Additional data. See [Schedule Configuration & Meta-Keys](#schedule-configuration--meta-keys) for details.
 *   **Bypass Layer:** A second `schedule.*` or `calendar.*` entity can act as a **priority layer** on top of your main schedule. When a bypass slot is active, its attributes override the main slot (bypass wins on conflicts).
-*   **Inactive Schedule Fallback:** An optional state (e.g. night setback or turning off) that stands in for the main schedule outside its active slots — no need for gapless 24/7 schedules. The bypass layer keeps working as usual and overrides it while active.
-*   **Retain Changes Made via Service (Schedule):** Ensures that the main schedule, bypass entity, fallback state and manual hold duration — when changed via service — survive a Home Assistant restart. If disabled, the group always reverts to its configured defaults after a restart.
-*   **Respect Member Off State (Schedule):** Members that are manually turned `off` are skipped during scheduled changes — they are not forced back on.
-*   **Manual Hold:** A manual change to the group — any setting, also one the Sync Mode adopts from a device — holds for a configurable duration, after which the schedule resumes with the slot that is current *then*. A duration of `0` disables the hold — your change then stays until the next slot starts. Resetting the schedule with the reset service ends a running hold early. The duration can also be changed at runtime via service.
-
-> **Note — turning off outside active slots:** to shut the group down in the inactive period, set `hvac_mode: off` in the fallback. Do **not** use the `turn_off` meta-key here — it is a one-shot trigger for the Main Switch block that stays active until a slot explicitly releases it with `turn_off: false`, so a `turn_off: true` fallback would keep the next heating slot blocked.
+*   **Inactive Schedule Fallback:** An optional state (e.g. night setback or turning off) that stands in for the main schedule outside its active slots — no need for gapless 24/7 schedules. The bypass layer keeps working as usual and overrides it while active. See [Inactive Schedule Fallback](#inactive-schedule-fallback).
+*   **Retain Changes Made via Service (Schedule):** Keeps a main schedule, bypass entity, fallback state or manual hold duration set via service across a restart. See [Values Set via Service](#values-set-via-service).
+*   **Respect Member Off State (Schedule):** Leaves devices that are switched off alone. See [Respect Member Off State](#respect-member-off-state).
+*   **Manual Hold:** A manual change to the group — any setting, also one the Sync Mode adopts from a device — holds for a configurable duration, after which the schedule resumes with the slot that is current *then*. A duration of `0` disables the hold — your change then stays until the next slot starts. Resetting the schedule with the reset service ends a running hold early. The duration can also be changed via service, see [`set_schedule_hold_duration`](#climate_group_helperset_schedule_hold_duration).
 
 ### Schedule Configuration & Meta-Keys
 
@@ -291,23 +276,16 @@ You can omit attributes you don't need — for example, use only `hvac_mode: off
 | `window_mode` | `disabled` | `window_mode: disabled` | Pauses **Window Control** for the slot duration — an open window no longer switches the heating off. If a window is already open when the slot starts, the heating comes back on. |
 | `presence_mode` | `disabled`, `away` | `presence_mode: disabled` | Pauses **Presence Control** for the slot duration. `disabled` keeps the heating running regardless of what the sensors report (guests, pre-heating); `away` forces the away behaviour for the whole slot, again regardless of the sensors (holidays). |
 | `calibration_mode` | `disabled` | `calibration_mode: disabled` | Pauses **Calibration** for the slot duration — no calibration values are written to the devices. At the slot end the current value is written once, so the devices are up to date again. |
-| `isolation_bypass` | `all`, a rule number, or a list of them | `isolation_bypass: 2` | Pauses the named **Member Isolation** rules for the slot duration, so their devices heat along. Rules are numbered by their position in the settings (1–4); `all` pauses every rule. A device covered by two rules stays off as long as the rule you did not pause still applies. |
+| `isolation_bypass` | `all`, a rule number, or a list of them | `isolation_bypass: 2` | Pauses the named **Member Isolation** rules for the slot duration, so their devices heat along. Rules are numbered by their position in the settings (1–4); `all` pauses every rule. |
 
-The last four keys **pause** a feature; they never switch one on. A feature that is
-switched off in the settings has nothing running for a slot to take over, so none
-of them takes a value that switches something on: `window_mode`, `presence_mode`
-and `calibration_mode` accept `disabled` — plus `away`, which forces the away
-behaviour rather than creating anything — and `isolation_bypass` names the rules
-to pause. When a slot ends, the sensors are read
-fresh and take over again in both directions: a window still open switches the
-heating back off, a room still empty starts the away behaviour.
+The last four keys **pause** a feature that is switched on in the settings. Only `presence_mode: away` also works while **Presence Control** is switched off: it forces the away behaviour. When the slot ends, what the sensors report then applies again: if the window is still open, the heating goes back off. If the room is still empty, the away behaviour starts.
 
 **Example — night slot that turns everything off:**
 ```yaml
 turn_off: true
 ```
 
-**Example — comfort slot that boosts all rooms by 1.5 °C above the preset setpoint and allows local adjustments:**
+**Example — comfort slot that keeps all rooms 1.5 °C warmer than the preset and allows local adjustments:**
 ```yaml
 preset_mode: comfort
 group_offset: 1.5
@@ -325,7 +303,25 @@ hvac_mode: heat
 temperature: 17.0
 ```
 
-To shut the group down outside the active slots, set `hvac_mode: off` here — not the `turn_off` meta-key. Only an explicit `turn_off: false` releases that block, and the fallback has no slot following it to do so, leaving the next heating slot blocked.
+To turn the group off outside the active slots, set `hvac_mode: off` here, not the `turn_off` meta-key. `turn_off: true` turns the Main Switch off, and it stays off until a slot sets `turn_off: false` or you turn it on again. Until then, no heating slot reaches the devices.
+
+### Respect Member Off State
+
+If you turn off a single device yourself, such as the radiator in an unused room, the next automatic command turns it on again, or the Sync Mode turns the other devices off as well. Three options prevent this and leave devices that are switched off alone:
+
+| Option | Applies to |
+|---|---|
+| **Respect Member Off State (Sync)** | the [Sync Mode](#advanced-sync-modes). It neither turns the device on again nor turns the others off with it. |
+| **Respect Member Off State (Schedule)** | the schedule, including the bypass and the fallback state. |
+| **Respect Member Off State (Presence)** | leaving, returning or both, whichever you pick. It has no effect if the away action itself turns the devices off, such as **Turn Off** or a group preset with `hvac_mode: off`: then the group turns them all on again when you return. |
+
+**When all devices are off**
+
+*   **Sync:** if you turn off the last device that is still running, the group turns off as well.
+*   **Schedule:** the next slot that heats or cools turns the devices on again. Otherwise the group could not start again after a slot that turned it off.
+*   **Presence:** the devices stay off.
+
+All other commands still reach a device that is switched off and can turn it on again: a command to the group, a closing window or the end of a boost.
 
 ### Device Presets
 
@@ -337,9 +333,7 @@ A preset the devices offer themselves (such as `eco` or `away`) is passed on to 
 
 ### Group Presets
 
-Define your own named presets for the group — e.g. `eco`, `guest`, or `ventilate` — each mapping to a set of climate attributes (target temperature, HVAC mode, fan mode, swing mode) in YAML. Selecting one of these presets applies its attributes to the group and all members at once, the same way changing the temperature or HVAC mode directly would. This is a lightweight alternative to the Master Preset Pattern for groups that don't need a dedicated master entity.
-
-Presets can be defined in two places. **Config presets** are entered in the group's settings and stay as they are until you edit them there. **Runtime presets** are set by the `climate_group_helper.set_group_preset` service — from an automation or a script — and can be changed at any time without touching the settings. Both use the same YAML format shown below; how the two work together is covered at the end of this section.
+A group preset is a name with a set of values, for example `eco` with 17 °C. Selecting it on the group applies its values to all members at once. Define your presets in YAML in the group's settings; a preset can set the same [climate attributes](#schedule-configuration--meta-keys) as a schedule slot, but it cannot select another preset.
 
 **Example (Group Presets configuration):**
 ```yaml
@@ -353,31 +347,37 @@ ventilate:
   hvac_mode: off
 ```
 
-*   **Takes priority over device presets, in both directions:** If a group preset shares a name with a preset a member device offers natively (e.g. both are called `eco`, as above), the group's own definition is used and the device's version is never sent. If a device switches to that preset on its own, the group switches to its group preset. The settings page warns you about a shared name.
-*   **Leaves the group as soon as you deviate:** Changing an attribute the active preset defines — on the group, via schedule, or by adjusting a member directly under Mirror sync — returns the group to its normal, un-presetted state. Adjusting an attribute the preset doesn't touch leaves it active.
+A preset sets only what it lists: `ventilate` turns the devices off and leaves the target temperature alone.
 
-**Presets can pause automatic features too.** A preset may carry the same pause keys a schedule slot can (`window_mode`, `presence_mode`, `calibration_mode`, `isolation_bypass`, plus `sync_mode`, `sync_attributes` and `group_offset` — see the schedule meta-key table above). They apply while the preset is selected and are released when you leave it:
+**Leaving a preset**
+
+*   **Selecting "None"** leaves the preset. The temperature and modes it set stay until something changes them.
+*   **Changing a value the preset sets** leaves it too, whether you do it on the group, a schedule slot does it, or the Sync Mode adopts it from a device. Changing anything else keeps the preset selected.
+
+**Same name as a device preset**
+
+If a device offers a preset of the same name, the group preset applies and the device's own version is never sent. If the device switches to that preset by itself and the Sync Mode adopts the change, the group switches to its group preset. The settings page warns you about a shared name.
+
+**Meta-keys in a preset**
+
+A preset can also carry the [meta-keys](#schedule-configuration--meta-keys) of a schedule slot, for example to pause a feature. They apply while the preset is selected:
 
 ```yaml
-party:
+guest:
   temperature: 21.5
-  window_mode: disabled     # the terrace door may stand open
-  presence_mode: disabled   # heating stays on regardless of the sensors
-wellness:
+  presence_mode: disabled   # heating stays on even if the sensors report nobody
+shower:
   temperature: 23.0
-  isolation_bypass: 2       # let the second isolation rule's device heat along
+  isolation_bypass: 2       # the towel radiator from the second isolation rule heats along
 ```
 
-*   **A preset may consist of pause keys alone** — a "ventilate" preset that only stops the window control from switching the heating off is a valid definition.
-*   **When a schedule slot and a preset want the same thing, the preset wins**, and the slot's value comes back as soon as you leave the preset. This holds in both directions: a slot ending does not cancel what the preset asked for.
-*   **`turn_off` is the one key presets cannot use** — presets set temperatures and modes; the Main Switch stays under your control and the schedule's.
+*   A preset may consist of meta-keys alone.
+*   If the preset and the current schedule slot set the same meta-key, the preset's value applies. The slot's value takes over when you leave the preset.
+*   `turn_off` is not available in presets. The Main Switch stays under your control and the schedule's.
 
-**Config and runtime presets together.** The group offers the presets from both places in one list, and once selected, a preset behaves the same wherever it was defined. Each place keeps its own presets, though. The settings page shows only the config presets. The service changes only runtime presets and never touches the config presets. The runtime presets currently set are listed in the group's `runtime_group_presets` attribute.
+**Presets from an automation**
 
-If both places define a preset with the same name, the runtime preset takes its place. For example, the settings define `comfort` at 21 °C, and a service call sets `comfort` to 22 °C: selecting `comfort` now applies 22 °C (if it is already selected, the group switches right away), while the settings page still shows 21 °C. Removing `comfort` via the service brings back the 21 °C from the settings — again right away if it is selected.
-
-*   **Restart:** runtime presets are kept across a Home Assistant restart only with **Retain Changes Made via Service (Presets)** enabled. Without it, the group starts with its config presets alone.
-*   **Reset:** `climate_group_helper.reset` with `presets` removes all runtime presets at once and leaves the config presets as they are.
+Presets can also be set with the service [`set_group_preset`](#climate_group_helperset_group_preset), for example with temperatures from a dashboard slider (see [Example 10](EXAMPLES.md#10-setpoints-from-a-dashboard-slider) and [Example 11](EXAMPLES.md#11-schedule-as-onoff-sliders-for-the-temperatures)). They work the same way, but do not appear in the settings; see [Values Set via Service](#values-set-via-service). To take the temperatures from a separate thermostat instead, see [Example 9](EXAMPLES.md#9-presets-via-a-master-thermostat).
 
 ### Member Offsets
 
@@ -387,33 +387,39 @@ Apply permanent individual offsets (±20°C) to each group member to account for
 
 ### Member Isolation
 
-Temporarily isolate specific members from the group using sensors or state triggers. While isolation is active, these devices are excluded from all group calculations and synchronization — as if they were not members of the group. At least one member must always remain active to ensure the group stays operational.
+Takes individual devices out of the group for a while. An isolated device does not count towards the readings and gets no commands from the group. When the isolation ends, it belongs to the group again and gets the group's target. At least one device always stays in the group.
 
-You can define **up to 4 independent isolation rules** per group, each with its own trigger, member list, delays, and isolation action — useful for rooms with mixed device types. For example, a room with both a radiator (heat-only) and an AC (heat/cool) can use one rule to isolate the AC when the group switches to `heat`, and a second rule to isolate the radiator when it switches to `cool`. Each rule's **isolation action** controls what command is sent to the member when isolation activates — either an HVAC mode (default: `off`) or a preset mode for devices that require a specific standby state.
+You can create **up to 4 rules**, each for different devices. The **Trigger Type** sets when a rule applies:
 
-*   **Binary Sensor:** Isolation activates when a binary sensor (e.g. curtain sensor, occupancy helper) turns `on`.
-*   **HVAC Mode:** Isolation activates when the group's target mode matches a configured set (e.g. isolate radiators when switching to `cool`).
-*   **Member Off:** Automatically isolates individual members when they are turned `off` manually. Restoration occurs as soon as the device is turned back `on`.
-*   **Configurable Delays:** Set custom reaction times for activation and restoration (Sensor and HVAC Mode triggers only).
-*   **Isolation Action:** Choose what command to send when a member is isolated. Default is to set the HVAC mode to off. For devices without a real off mode (e.g. KNX floor heating), use **Set preset mode** to set a safe standby preset (e.g. `building_protection`) instead.
+*   **Binary Sensor:** while a sensor reports `on`, e.g. a curtain sensor.
+*   **HVAC Mode:** while the group is set to one of the selected modes.
+*   **Member Off:** when someone switches a device off by hand, until it is switched back on. The rule applies to each device separately.
+
+The first two can have delays, and the **Isolation Action** sets what the device gets when it is isolated: an HVAC mode (default: `off`) or a preset. The preset is meant for devices without an off mode, e.g. `building_protection` for KNX floor heating. With **Member Off** neither has an effect, because the device is already off.
+
+**Example:** In a room with a radiator and an AC, one rule isolates the AC when the group heats, and a second one isolates the radiator when it cools. See [Example 19](EXAMPLES.md#19-mixed-radiator--ac-one-device-per-mode).
 
 ### Member Template
 
-A **Member Template** wraps individual group members with a virtual capability profile that differs from what their Home Assistant integration natively reports. From the group's perspective — and from all features built on top of it (Sync Mode, Schedule, Calibration, etc.) — the wrapped member looks and behaves like a device with a different set of capabilities. The physical device itself is unaffected.
+A **Member Template** extends devices with something they do not offer themselves: a heat/cool range or an off mode. The group and all of its features then treat such a device as if it could do it. The device itself is not changed.
 
 #### Range Template
 
-Translates outgoing `heat_cool` range commands into single-setpoint commands for members whose HA integration only exposes a single `temperature` attribute, even though the underlying device physically supports auto-changeover. The group exposes `target_temp_low` and `target_temp_high`; each wrapped member receives a physical single-setpoint command based on the current room temperature:
+Some devices can heat and cool but only take a single target temperature, others can only heat or only cool. With the Range Template (**Enable Range Template**), the group still offers **Heat/Cool** with a lower and an upper temperature. It switches each of these devices according to the temperature the device itself reports:
 
-*   Temperature **below** `target_temp_low` → send `heat` + low setpoint
-*   Temperature **above** `target_temp_high` → send `cool` + high setpoint
-*   Temperature **within** the band → send the configured **Deadband Action**
+| The device reports | It gets |
+|---|---|
+| less than the lower temperature | Heat, set to the lower temperature |
+| more than the upper temperature | Cool, set to the upper temperature |
+| something in between (the deadband) | the **Deadband Action** |
 
-*   **Deadband Action:** What to do when the room is already within the target band: **None** (default), **Turn Off**, or **Fan Only**.
-*   **Dehumidify in Deadband:** When enabled, the group can automatically switch devices to **Dry** (or **Fan Only**) while inside the temperature deadband if current humidity exceeds the target humidity. Activation is immediate; a Schmitt-trigger hysteresis and a configurable deactivation delay prevent short cycling. Temperature heating and cooling always take priority when the room leaves the deadband. A humidity reading is required — either from a member that reports one or from a humidity sensor added to the group; without one, the group offers no target humidity to set.
-*   **Automatic member detection:** All members that do **not** natively advertise `heat_cool` are automatically covered — no manual selection needed. Members with native `heat_cool` support are left unchanged. This also enables `heat_cool` mode for groups consisting entirely of heat-only and cool-only devices, with no native `heat_cool` device required.
-*   **Conditional Heat/Cool:** Optionally, the group offers **Heat/Cool** and the range control only while at least one reachable member can heat and one can cool — useful when a seasonal cooling device is offline.
-*   **Covered devices follow the group:** A mode or setpoint changed by hand on a covered device is set back to what the range calls for, regardless of the Sync Mode — to change it, change the group's range.
+A device that cannot heat or cool when it would have to gets the Deadband Action as well.
+
+*   **Deadband Action:** **None** (default), **Turn Off** or **Fan Only**. With **None**, the device keeps its mode; if it is still heating or cooling, it stays set to the lower or the upper temperature.
+*   **Dehumidify in Deadband:** while the temperature is in the deadband, the group switches devices to **Dry** (or **Fan Only**) when the humidity is above the target humidity. Heating and cooling always come first. A hysteresis and an adjustable delay keep the devices from switching back and forth. This needs a humidity sensor added to the group or a member that measures humidity; without either, the group offers no target humidity.
+*   **Which devices are covered:** all members without a Heat/Cool mode of their own, automatically. The others are left as they are. A group made up only of heaters and cooling devices can therefore offer Heat/Cool too.
+*   **Conditional Heat/Cool:** optionally, the group offers Heat/Cool only while at least one reachable member can heat and one can cool, for example when a seasonal cooling device is offline.
+*   **Covered devices follow the group:** a mode or temperature changed by hand on a covered device is set back, regardless of the Sync Mode. To change it, change the range on the group.
 
 #### Off Template
 
@@ -432,13 +438,17 @@ Alongside the main climate entity, the integration creates additional helper ent
 
 ### Main Switch
 
-A dedicated `switch` entity acts as a **master toggle** for the entire group. Use it for summer months, extended absences, frost protection, or whenever you want to hand a room over to manual control at the thermostats without touching your schedules or target settings. While the switch is `off`, all group automation holds back — window and presence control, sync, boost and isolation rules are paused, while the schedule and commands sent to the group keep updating the target for when the switch is turned back on (turning the group off still takes effect right away).
+A `switch` entity that **puts the entire group on hold**, e.g. in summer, during a longer absence, or when you want to operate a room directly at the thermostats for a while. Your schedules and target settings stay as they are.
+
+While the switch is `off`, window and presence control, sync and isolation rules are paused, and a boost cannot be started. The schedule and commands sent to the group keep updating the target, which the devices get when the switch is turned back on. Only turning the group off takes effect right away.
 
 What the devices get while the switch is off is set by **Main Switch Action** (Advanced Settings):
 
 *   **Turn Off** (default): all members are turned off and kept off.
 *   **Set Temperature:** all members get a fixed setpoint (**Main Switch Temperature**), e.g. for frost protection, and keep it. Only the setpoint changes, not the mode: a device that is off usually stays off, and a device that is cooling would cool to this value — so this option is meant for heating groups. Devices that only have a temperature range instead of a single setpoint are not reached.
 *   **Release Devices:** hands the devices over to manual control — the group sends nothing and leaves them alone, so you operate them directly by hand as if they were not grouped. Sensor calibration keeps running, and turning the group itself off still reaches all members.
+
+When the switch changes:
 
 *   **Switch OFF:** Applies the action above, aborts any active boost and lifts all device isolations. Isolation rules do not act while the switch is off. The group remains blocked until the switch is turned back on.
 *   **Switch ON:** Releases the block and restores all members to the group's current target state — including the schedule slot that is current at that moment. Isolation rules then decide anew.
@@ -530,195 +540,219 @@ Around it, the group lists its devices:
 
 *   **`enabled_features`** — which features are configured at all (`window`, `presence`, `schedule`, `sync`, `isolation`, `range_template`, `calibration`, `master`), so a dashboard can tell "off" from "not set up".
 *   **`effective_sync_mode` / `effective_sync_attributes`** — the sync settings in force *right now*, including a schedule slot's or preset's temporary override — not necessarily what the settings page shows.
-*   **`config_overrides`** — the pause keys a slot or preset currently applies.
+*   **`config_overrides`** — the meta-keys a slot or preset currently applies.
 *   **`active_schedule_entity` / `active_schedule_bypass_entity`** — the schedule or calendar and the bypass calendar the group is following right now.
 *   **`schedule_entity_overridden` / `schedule_bypass_entity_overridden`** — present while a service call has replaced the configured schedule or bypass entity.
 *   **`active_schedule_layer`** — where the current slot comes from: `main`, `bypass`, `fallback` or `none`.
 *   **`schedule_fallback_payload_active`** — the fallback applies because the schedule has no active slot.
+*   **`schedule_fallback_payload`** — the fallback state, when it was set via service. Absent while the one from the group's settings applies.
 *   **`active_schedule_slot_title`** — the title of the running calendar event, when a calendar drives the schedule.
 *   **`active_virtual_preset`** — the group preset in effect, if any.
-*   **`runtime_group_presets`** — the runtime presets currently set via service, with their values. Absent when there are none.
+*   **`runtime_group_presets`** — the group presets set via service, with their values. Absent when there are none.
 *   **`boost_temperature` / `boost_until`** — setpoint and end time of a running boost.
 *   **`schedule_hold_until`** — when a manual change stops holding and the schedule takes over again. Absent when nothing is holding.
 *   **`schedule_hold_duration`** — the manual hold duration in minutes, when it was set via service. Absent while the duration from the group's settings applies.
 
 ## Configuration Options
 
+What each option does and its default. How the features work is explained in the sections linked here.
+
 ### Members & Group Behavior
 
 | Option | Description |
 |--------|-------------|
-| **Master Entity** | Designate one member as the group's Leader. Enables Master/Lock sync mode, Master-aware window tracking, and centralized temperature/humidity target display. |
-| **HVAC Mode Strategy** | How the group reports its combined mode. See table below. |
-| **Feature Strategy** | Which features the group exposes. See table below. |
-| **Out-of-Bounds Action** | *(Union only)* What to do when a target temperature is outside a member's range. |
-| **Unsupported HVAC Mode Action** | *(Union only)* What to do with members that don't support the requested mode. |
+| **Climate Devices** | The members of the group. |
+| **Master Entity** | *(Optional)* The member that leads the group. See [Master Entity](#master-entity). |
+| **HVAC Mode Strategy** | Which mode the group shows when its devices differ, see below. |
+| **Feature Strategy** | Which features the group offers, see below. |
+| **Out-of-Bounds Action** | *(Union only)* What happens when a target temperature is outside a device's range, see below. |
+| **Unsupported HVAC Mode Action** | *(Union only)* What happens to devices that do not support the chosen mode, see below. |
 
 ### HVAC Mode Strategy
 
 | Strategy | Behavior |
 |----------|----------|
-| **Normal** | Group shows most common mode. Only `off` when all are off. |
-| **Off Priority** | Group shows `off` if *any* device is off. |
-| **Auto** | Based on the group's target mode: acts like **Normal** while the target is `off` (group only shows `off` once every member is off), and like **Off Priority** while the target is an active mode (group only shows that mode once every member has left `off`). Useful for external automations that need the group's reported mode to confirm a command has fully landed on every member before considering it done. |
+| **Normal (Default)** | The group shows the most common mode, and `off` only when all devices are off. |
+| **Off Priority** | The group shows `off` as soon as *any* device is off. |
+| **Auto** | The group shows a new mode only once all devices have followed: `off` once all are off, any other mode once none is off any more. Useful for automations that wait for a command to reach every device. |
 
 ### Feature Strategy
 
 | Strategy | Behavior |
 |----------|----------|
-| **Intersection** | Features (e.g. Fan) supported by *all* devices. Safe mode. Temperature range is the narrowest common window across all members. |
-| **Union** | Features supported by *any* device. Temperature range spans the full range across all members (widest min/max). When a target temperature falls outside a member's supported range, the configured **Out-of-Bounds Action** applies. |
+| **Intersection (Default)** | The group offers only what *all* devices support, for example fan modes. Its temperature range is the one all devices have in common. |
+| **Union** | The group offers everything that *any* device supports. Its temperature range runs from the lowest to the highest value of all devices. |
 
 ### Out-of-Bounds Action *(Union only)*
 
 | Action | Behavior |
 |--------|----------|
-| **Turn Off (Default)** | Member is turned `off` when the target temperature is outside its supported range. Restored automatically when the target moves back in range. |
-| **Clamp to Limit** | Member is set to its nearest supported limit (`min_temp` or `max_temp`). |
+| **Turn Off (Default)** | The device is turned off, and on again once the target is back in its range. |
+| **Clamp to Limit** | The device is set to the nearest temperature it supports. |
 
 ### Unsupported HVAC Mode Action *(Union only)*
 
 | Action | Behavior |
 |--------|----------|
-| **Ignore (Default)** | Member stays in its current mode if it doesn't support the target mode. Exception: while the group is on Auto, heaters without their own Auto mode run in Heat and follow the group's temperature. |
-| **Turn Off** | Member is turned `off` when it doesn't support the target mode (e.g. AC when heating). |
+| **Ignore (Default)** | The device stays in its current mode. Exception: while the group is on Auto, heaters without their own Auto mode run in Heat and follow the group's temperature. |
+| **Turn Off** | The device is turned off, for example an AC while the group heats. |
 
 ### Temperature & Humidity Settings
 
+How it works: [External Sensors](#external-sensors) and [Device Calibration](#device-calibration).
+
 | Option | Description |
 |--------|-------------|
-| **External Temperature Sensors** / **External Humidity Sensors** | Select one or more sensors to override member readings. |
-| **Use Master Target Temperature** / **Use Master Target Humidity** | *(Requires Master Entity)* Display the Master's target value as the group's target instead of the member average. Falls back to averaging if the master is unavailable. Display-only — this option does not control or synchronize members (use **Sync Mode: Master/Lock** for that). |
-| **Target Temperature** / **Current Temperature** (and the same for humidity) | How member values are combined: Mean, Median, Min, or Max — separately for the current and the target value. |
-| **Target Temperature Precision** / **Target Humidity Precision** | Round target values sent to devices (e.g. 0.5° or 1°). |
-| **Write External Temp to Entities** / **Write External Humidity to Entities** | Write the calculated value to number entities. |
-| **Calibration Mode** | How the value is sent: **Absolute** (Standard), **Offset** (Delta), or **Scaled** (x100). |
-| **Inverted Offset Targets** | *(Offset mode only)* Select the devices that work the opposite way — a higher offset makes them report a lower temperature. The list offers the devices already saved under **Write External Temp to Entities**, so save those first. |
-| **Calibration Heartbeat** | Periodically re-send calibration values (in minutes). Helps prevent timeouts on devices that expect frequent updates. |
-| **Ignore Off Members** | Prevents sending calibration updates to devices that are currently `off`, preserving battery life on wireless sensors and TRVs. |
-| **Exclude Off Members from Temperature** | Exclude members that are currently `off` from temperature calculations (both current and target). Prevents a cold, switched-off radiator from dragging down the displayed average. |
-| **Minimum Temperature when Off** | Enforce a minimum temperature (e.g. 5°C) even when the group is `off`. This ensures valves are fully closed for frost protection (essential for TRVs that don't close fully in `off` mode). For devices without an off mode, see [Off Template](#off-template). |
-
-In Offset mode, each entity you write to is matched automatically — through the Home Assistant device registry — to the group member on the same device, so the offset is calculated against that device's own reading (without a match, the group's average is used).
+| **Target Temperature** / **Current Temperature** (and the same for humidity) | How the values of the devices are combined: **Mean** (default), **Median**, **Minimum** or **Maximum**. |
+| **Target Temperature Precision** / **Target Humidity Precision** | Rounds the target value the group shows to half or whole numbers. The values sent to the devices stay as they are. Default: no rounding. |
+| **Use Master Target Temperature** / **Use Master Target Humidity** | *(Requires Master Entity)* The group shows the master's target value instead of the combined one, as long as the master is available. This only affects the display. |
+| **Minimum Temperature when Off** | When the group turns a device off, it also sets it to its own minimum temperature. For TRVs that do not close their valve fully when off. For devices without an off mode, see [Off Template](#off-template). |
+| **External Temperature Sensors** / **External Humidity Sensors** | One or more sensors whose readings the group uses instead of those of its members. |
+| **Write External Temp to Entities** / **Write External Humidity to Entities** | The number entities of the devices that receive the sensor value. |
+| **Calibration Mode** | **Absolute** (default), **Offset** or **Scaled**. |
+| **Inverted Offset Targets** | *(Offset mode only)* Devices that report a lower temperature when the offset is raised. Save the devices under **Write External Temp to Entities** first, then they appear in this list. |
+| **Calibration Heartbeat** | Sends the calibration value again every so many minutes. Default: 0 (off). |
+| **Ignore Off Members** | Sends no calibration values to devices that are off. This saves battery. |
+| **Exclude Off Members from Temperature** | Leaves devices that are off out of the current and the target temperature, so that a cold radiator does not pull the average down. |
 
 ### Sync Mode
 
+How it works: [Sync Modes](#advanced-sync-modes).
+
 | Option | Description |
 |--------|-------------|
-| **Sync Mode** | What to do when a member is changed outside the group. **Disabled**: ignore everything. **Mirror**: mirror changes. **Lock**: revert changes. **Mirror/Lock**: mirror selected attributes, revert unselected attributes. **Master/Lock** *(requires Master Entity)*: mirror changes from the **Master Entity** only, revert changes from non-master entities. **Adopt Only**: update the group to match the changed device, without touching the others. |
-| **Sync Attributes** | Which attributes the mode acts on. In **Mirror**: only selected attributes are mirrored, unselected = no action. In **Lock**: only selected attributes are reverted, unselected = no action. In **Mirror/Lock**: selected attributes are mirrored, unselected attributes are reverted. In **Master/Lock**: only the Master Entity's attributes are mirrored, unselected = no action. In **Adopt Only**: only selected attributes are adopted into the group, unselected = no action. |
-| **Respect Member Off State (Sync)** | Members that are manually turned `off` are left alone. Their `off` state is neither mirrored to others nor reverted back to the group target. Exception: if it is the last active member, the group itself switches to `off` (Last Man Standing). Direct group commands always reach all members regardless of this setting. |
+| **Sync Mode** | What happens when a device is changed directly: **Disabled** (default), **Mirror**, **Lock**, **Mirror/Lock**, **Master/Lock** *(requires Master Entity)* or **Adopt Only**. |
+| **Sync Attributes** | The attributes the mode distinguishes by, such as HVAC mode or temperature. Default: all. |
+| **Respect Member Off State (Sync)** | The Sync Mode leaves devices that are switched off alone. See [Respect Member Off State](#respect-member-off-state). |
 
 ### Window Control
+
+How it works: [Window Control](#window-control).
 
 | Option | Description |
 |--------|-------------|
 | **Window Control Mode** | **Disabled** (default) or **Enabled**. |
-| **Window Open Action** | **Turn Off** (Default) or **Set Temperature**. Useful for frost protection. |
-| **Restore When Window Closes** | What closing the window sends: **Full Target** (default) or **Only the Changed Setting** (just the mode or the temperature the Window Open Action changed). |
-| **Adopt Manual Changes** | What happens to changes made directly on a device while windows are open (group commands always update the target and send the full target at close): **Off** (discard), **All** (keep; applied at close with **Full Target**), or **Master Only** *(requires Master Entity)*. |
-| **Window Open Temperature** | Target temperature to set when 'Set Temperature' action is selected. |
-| **Room Window Sensor** | (Optional) Binary sensor (window/door), `input_boolean` or cover entity for fast reaction. Covers count as open in `open`/`opening`/`closing`. For every sensor type, `unknown`/`unavailable` keep the last known state. |
-| **Zone Window Sensor** | (Optional) Binary sensor, `input_boolean` or cover entity for slow reaction (e.g. apartment or floor). Must include the Room Window Sensor when both are used. |
-| **Room Open Delay** / **Zone Open Delay** | Time before turning off heating (default: 15s / 5min). |
-| **Close Delay** | Time before restoring heating after windows close (default: 30s). |
+| **Adopt Manual Changes** | Adopts changes made directly on a device while windows are open. Disabled by default. |
+| **Window Open Action** | **Turn Off** (default) or **Set Temperature**. |
+| **Window Open Temperature** | The temperature for **Set Temperature**. |
+| **Restore When Window Closes** | What closing the window sends: **Full Target** (default) or **Only the Changed Setting**. |
+| **Room Window Sensor** | *(Optional)* The sensor for a fast reaction: a binary sensor, an `input_boolean` or a cover. A cover counts as open unless it is fully closed. If a sensor is unavailable, its last known state applies. |
+| **Zone Window Sensor** | *(Optional)* The sensor for a slow reaction, such as one for the whole floor. It must include the room sensor when both are used. |
+| **Room Open Delay** / **Zone Open Delay** | How long a window must be open before the group reacts. Default: 15 seconds / 5 minutes. |
+| **Close Delay** | How long the windows must be closed before the group restores the devices. Default: 30 seconds. |
 
 ### Presence Control
+
+How it works: [Presence Control](#presence-control).
 
 | Option | Description |
 |--------|-------------|
 | **Presence Control Mode** | **Disabled** (default) or **Enabled**. |
-| **Presence Trigger** | One or more entities reporting room presence (`binary_sensor`, `input_boolean`, `calendar`, `device_tracker` or `person`). Any `on` or `home` state is treated as present; `not_home` and `away` are treated as absent. The group is occupied if **any** sensor reports presence. |
-| **Presence Zone** | *(Optional)* One or more `zone` entities. If configured, a person/device_tracker sensor only counts as present when located in one of the selected zones. Leave empty to treat any non-away state as present. |
-| **Away Action** | The fallback action to perform when absence is detected: **Turn Off**, **Away Offset**, **Away Temperature (Fixed)**, **Away Temperature (Limit)**, or **Away Preset**. |
-| **Away Temperature Offset** | *(Away Offset action)* Offset from current target when away (e.g. `−2.0°C` or `+2.0°C`). |
-| **Away Temperature** | *(both Away Temperature actions)* Temperature to set when away — with **Away Temperature (Limit)**, the limit. |
-| **Away Preset** | *(Away Preset action)* Preset mode to activate when away. |
-| **Away Delay** | Wait time (seconds) after sensor reports absence before activating away mode. |
-| **Return Delay** | Wait time (seconds) after sensor reports presence before restoring. |
-| **Respect Member Off State (Presence)** | Leaves devices that are switched off alone — **Disabled** (default), **When going away**, **When returning**, or **When going away and returning**. Does not apply when the away action is **Turn Off**, since the group switched the devices off itself. Unlike the sync and schedule versions of this option, it also applies when *every* device is off. |
+| **Presence Trigger** | One or more entities that report presence. `off`, `not_home` and `away` count as absent, everything else as present, including an unavailable sensor. |
+| **Presence Zone** | *(Optional)* A person or device tracker only counts as present in one of these zones. |
+| **Away Action** | **Turn Off** (default), **Away Offset**, **Away Temperature (Fixed)**, **Away Temperature (Limit)** or **Away Preset**. |
+| **Away Temperature Offset** | The offset for **Away Offset**, e.g. `−2.0°C`. |
+| **Away Temperature** | The temperature or the limit for the two **Away Temperature** actions. |
+| **Away Preset** | The preset for **Away Preset**. |
+| **Away Delay** / **Return Delay** | How long everyone must be away or someone must be back before the group reacts. Default: 0 seconds. |
+| **Respect Member Off State (Presence)** | Leaves devices that are switched off alone: **Disabled** (default), **When going away**, **When returning**, or **When going away and returning**. See [Respect Member Off State](#respect-member-off-state). |
 
 ### Schedule Automation
 
+How it works: [Schedule Automation](#schedule-automation).
+
 | Option | Description |
 |--------|-------------|
-| **Main Schedule / Calendar Entity** | A Home Assistant `schedule.*` or `calendar.*` entity to control the group. |
-| **Fallback State for Inactive Main Schedule / Calendar (YAML)** | *(Optional)* State that stands in for the main schedule outside its active slots (e.g. night setback or complete turn off). The bypass layer overrides it while active. |
-| **Bypass Schedule / Calendar Entity** | *(Optional)* A second `schedule.*` or `calendar.*` entity acting as a priority layer. When a bypass slot is active, it overrides the main schedule. |
-| **Respect Member Off State (Schedule)** | Members that are manually turned `off` are skipped during scheduled changes — they are not forced back on. Direct group commands always reach all members regardless of this setting. |
-| **Retain Changes Made via Service (Schedule)** | Keep the main schedule, bypass entity, fallback state and manual hold duration across restarts when changed via service. Without this, the group always reverts to its configured defaults on restart. |
-| **Manual Hold Duration** | How long a manual change to the group (any setting, also one the Sync Mode adopts from a device) holds before the schedule resumes with the then-current slot. `0` disables the hold. Can be overridden at runtime via service. |
+| **Main Schedule / Calendar Entity** | The `schedule.*` or `calendar.*` entity that controls the group. |
+| **Fallback State for Inactive Main Schedule / Calendar (YAML)** | *(Optional)* What applies outside the active slots, see [Inactive Schedule Fallback](#inactive-schedule-fallback). |
+| **Bypass Schedule / Calendar Entity** | *(Optional)* A second schedule or calendar that overrides the main schedule while one of its slots is active. |
+| **Retain Changes Made via Service (Schedule)** | Keeps values set via service across a restart. See [Values Set via Service](#values-set-via-service). |
+| **Respect Member Off State (Schedule)** | The schedule leaves devices that are switched off alone. See [Respect Member Off State](#respect-member-off-state). |
+| **Manual Hold Duration** | How long a manual change to the group holds before the schedule takes over again. Default: 0 (until the next slot). |
 
 ### Group Presets
 
+How it works: [Group Presets](#group-presets).
+
 | Option | Description |
 |--------|-------------|
-| **Group Presets (YAML)** | Define the group's config presets as a YAML mapping, each with its own set of climate attributes (e.g. `eco:` with `temperature: 18.0` and `hvac_mode: heat`). Selecting one applies its attributes to the group and all members. If a name matches a preset a member device already offers natively, the settings page warns you and the group's own definition is used — also when a device switches to that preset on its own. |
-| **Retain Changes Made via Service (Presets)** | Keep the runtime presets across a restart. Without this, the group starts with its config presets alone. See [Group Presets](#group-presets). |
+| **Group Presets (YAML)** | Your presets, each name with the values it sets. |
+| **Retain Changes Made via Service (Presets)** | Keeps presets set via service across a restart. See [Values Set via Service](#values-set-via-service). |
 
 ### Member Offsets
 
+How it works: [Member Offsets](#member-offsets).
+
 | Option | Description |
 |--------|-------------|
-| **Member Offsets** (one field per member) | Apply individual temperature shifts (±20°C, 0.5°C steps) so specific members run proportionately warmer or cooler than the group's target setpoint. |
-| **Correct member offset (Default)** | Subtracts member offsets before averaging to show the room's logical setpoint instead of the raw physical average. |
+| **Member Offsets** (one field per member) | How much warmer or cooler this device runs than the group's target, up to ±20°C in steps of 0.5°C. |
+| **Correct member offset** | The group shows its temperature without the offsets. Enabled by default. |
 
 ### Member Isolation
 
+How it works: [Member Isolation](#member-isolation).
+
 | Option | Description |
 |--------|-------------|
-| **Number of Rules** | How many independent isolation rules to configure (1–4). Each rule has its own trigger, members, delays, and action. Save after changing to reveal or hide additional rule sections. |
-| **Entities to Isolate** | Which group members this rule isolates. |
-| **Trigger Type** | **Binary Sensor** (activates when sensor is ON), **HVAC Mode** (activates when group mode matches), or **Member Off** (isolates each member individually when it turns off manually). |
-| **Isolation Sensor** | *(Sensor trigger)* Binary sensor that triggers isolation when active. |
-| **HVAC Mode Trigger** | *(HVAC Mode trigger)* The group modes that activate isolation. |
-| **Activate Delay** | Time to wait after the trigger activates before isolating members. |
-| **Restore Delay** | Time to wait after the trigger deactivates before restoring members. |
-| **Isolation Action** | What to send to the member when isolation activates: **Set HVAC mode** (default: `off`) or **Set preset mode** (e.g. `building_protection` for floor heating without a real off mode). |
-| **HVAC Mode** | *(HVAC mode action)* The HVAC mode to set on the isolated member (default: `off`). |
-| **Preset Mode** | *(Preset mode action)* The preset to set on the isolated member. Falls back to turning the member off if the preset is not supported by the device. |
+| **Number of Rules** | 1 to 4 rules. Save after a change to show or hide the sections of the rules. |
+| **Entities to Isolate** | The members this rule isolates. With **Member Off**, empty means all members. |
+| **Trigger Type** | **Disabled** (default), **Binary Sensor**, **HVAC Mode** or **Member Off**. |
+| **Isolation Sensor** | The sensor for **Binary Sensor**. |
+| **HVAC Mode Trigger** | The group modes for **HVAC Mode**. |
+| **Activate Delay** / **Restore Delay** | How long the trigger must be active or over before the rule reacts. Default: 0 seconds. |
+| **Isolation Action** | What the device gets when it is isolated: **Set HVAC mode** (default) or **Set preset mode**. |
+| **HVAC Mode** | The mode for **Set HVAC mode**. Default: `off`. |
+| **Preset Mode** | The preset for **Set preset mode**. A device that does not support it is turned off instead. |
 
 ### Member Template
 
+How it works: [Range Template](#range-template) and [Off Template](#off-template).
+
 | Option | Description |
 |--------|-------------|
-| **Enable Range Template** | Enables automatic `heat_cool` range control for all members that do not natively advertise `heat_cool`. No manual selection needed — the group detects eligible members automatically. |
-| **Heating Devices** / **Cooling Devices** | *(Optional)* Restrict which members may heat or cool. Unlisted members do whatever they can. A role can only restrict a device, never extend it. |
-| **Conditional Heat/Cool** | Offer Heat/Cool and the temperature range only while at least one reachable member can heat and one can cool. |
-| **Deadband Action** | What to do when the room temperature is already within the target band (between the low and the high setpoint). **None** (default — no mode change; a device that keeps heating or cooling is held on the matching setpoint: heating on the low one, cooling on the high one), **Turn Off**, or **Fan Only**. |
-| **Dehumidify in Deadband** | Automatically switch to dehumidification or fan circulation when inside the temperature deadband if room humidity exceeds the target humidity. Requires a humidity reading from a member or a humidity sensor. |
-| **Humidity Action** | Physical action when the humidity threshold is exceeded inside the deadband: **Dry** (default) or **Fan Only**. |
-| **Humidity Hysteresis** | Symmetrical hysteresis band around the target humidity to prevent rapid cycling (default: 3.0%). |
-| **Deactivation Delay** | Delay before ending the humidity action after humidity falls back below the threshold (default: 0s). Activation is immediate — like leaving the temperature band, reacting to excess humidity is never artificially delayed. |
-| **Enable Off Template** | Heaters without an off mode are set to heat at their own minimum temperature when the group turns off, and count as off while they stand there. See [Off Template](#off-template). |
+| **Enable Range Template** | The group offers Heat/Cool for devices that only take a single target temperature. |
+| **Deadband Action** | What a device gets while its temperature is between the two target temperatures: **None** (default), **Turn Off** or **Fan Only**. |
+| **Heating Devices** / **Cooling Devices** | *(Optional)* Restricts listed devices to heating or cooling; devices in both lists or in neither do whatever they can. |
+| **Conditional Heat/Cool** | The group offers Heat/Cool only while at least one reachable member can heat and one can cool. |
+| **Dehumidify in Deadband** | Lowers the humidity while the temperature is in the deadband. |
+| **Humidity Action** | How devices dehumidify: **Dry** (default) or **Fan Only**. |
+| **Humidity Hysteresis** | How wide the band around the target humidity is in which nothing is switched. Default: 3%. |
+| **Deactivation Delay** | How long the Humidity Action keeps running after the humidity has dropped far enough. Default: 0 seconds. |
+| **Enable Off Template** | Heaters without an off mode are set to their minimum temperature instead of being turned off. |
 
 ### Advanced Settings
 
-If commanding the whole group at once overloads your network or bridge — a
-known issue with IR blasters and some Zigbee coordinators when several
-devices are addressed in the same instant — set a **Member Command Delay** to
-pace the commands out instead of sending them all together.
-
 | Option | Description |
 |--------|-------------|
-| **Main Switch Action** | What happens while the Main Switch is off: **Turn Off** (default), **Set Temperature** (e.g. frost protection), or **Release Devices** (manual control at the devices) — see [Main Switch](#main-switch). |
-| **Main Switch Temperature** | The setpoint for **Set Temperature**, e.g. 6 °C for frost protection. |
-| **Debounce Delay** | Wait before sending commands. Higher values prevent 'rapid-fire' commands when sliding controls, but feel slower (default: 0.3s). |
-| **Retry Attempts** | Number of retries if a command fails. |
-| **Retry Delay** | Time between retries (e.g. 1.0s). |
-| **Force Retry** | Always send commands to all members, even if they already report the target state. Useful for IR-based AC units or other devices that may not reliably update their state after receiving a command. |
-| **Member Command Delay** | Pause between commands to each individual member instead of sending them all at once. Helps when controlling several devices at the same time overloads your network or bridge — a common issue with IR blasters and some Zigbee coordinators (default: 0s, disabled). |
-| **Optimistic UI Grace Period** | Duration (seconds) for which the group shows the commanded value right after a UI action, before slow member devices report their state back. Prevents visual flicker in the dashboard (default: 3.0s). Applies to all attributes: HVAC mode, temperature, humidity, fan/preset/swing modes. |
-| **Expose Smart Sensors** | When enabled, creates separate temperature and humidity sensor entities reflecting the group's current aggregated state (useful for history graphs and dashboards). |
-| **Expose Member List** | When enabled, adds the `entity_id` attribute with the list of member entity IDs, so Home Assistant's More-Info dialog shows the native member breakdown (also enables `expand()` templates). |
-| **Expose Configuration Sensor** | When enabled, creates a diagnostic sensor exposing the group's configuration as portable JSON. |
-| **Expand all sections by default** | Keeps all configuration sections expanded by default in the options dialog. |
+| **Main Switch Action** | What the devices get while the Main Switch is off: **Turn Off** (default), **Set Temperature** or **Release Devices**. See [Main Switch](#main-switch). |
+| **Main Switch Temperature** | The temperature for **Set Temperature**, e.g. 6 °C for frost protection. |
+| **Debounce Delay** | A short wait before commands are sent, so that moving a slider does not send every value in between. Default: 0.3 seconds. |
+| **Retry Attempts** | How often a failed command is sent again. Default: 0 (off). |
+| **Retry Delay** | The time between two attempts. Default: 2.5 seconds. |
+| **Force Retry** | Always sends commands to all members, even if they already report the target state. For devices that do not report their state reliably, such as AC units controlled by infrared. |
+| **Member Command Delay** | A pause between the commands to the individual members. Helps when addressing all devices at once overloads your network or bridge, for example with IR blasters and some Zigbee coordinators. Default: 0 seconds (off). |
+| **Optimistic UI Grace Period** | How long the group shows the value you set while slow devices have not confirmed it yet. Default: 3 seconds. |
+| **Expose Smart Sensors** | Creates a temperature and a humidity sensor with the group's values, for example for history graphs. |
+| **Expose Member List** | Adds the member list as `entity_id`, so that Home Assistant's more-info dialog shows the members and templates can use `expand()`. |
+| **Expose Configuration Sensor** | Creates a diagnostic sensor with the group's settings, see [Backup & Migration](#backup--migration). |
+
+The switch **Expand all sections by default** opens all sections of the options dialog right away.
 
 ---
 
 ## Services
 
 In addition to standard Home Assistant climate services, the integration provides the following services. All of them except `climate_group_helper.apply_config` require **Advanced Features** to be enabled on the target group.
+
+### Values Set via Service
+
+The main schedule, the bypass schedule, the fallback state, the manual hold duration and the group presets can be set in the group's settings or via service. The same rules apply to all of them:
+
+*   **The value set via service takes priority.** The settings stay as they are, and the settings page keeps showing their values. What was set via service is listed in the [group's attributes](#what-is-currently-in-effect).
+*   **Calling the service without a value** removes the value set via service, and the one from the settings applies again. The [reset service](#climate_group_helperreset) does the same.
+*   **A restart or saving the group's settings** discards the value, unless **Retain Changes Made via Service** is enabled (there is one option for the schedule and one for presets).
+
+For group presets, this applies per preset: the group offers the presets from the settings and those set via service together. If two have the same name, the one set via service applies. Calling the service without presets removes all those set via service.
 
 ### `climate_group_helper.boost`
 
@@ -728,16 +762,27 @@ Temporarily set the group to a target temperature for a fixed duration. When the
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `hvac_mode` | No | The mode the boost runs in: `heat`, `cool`, `dry` or `fan_only`. Defaults to the group's current mode — an `off` group wakes in its last active mode; the modes without a single setpoint fall back to `heat`. |
+| `hvac_mode` | No | The mode the boost runs in: `heat`, `cool`, `dry` or `fan_only`. Without it, the boost runs in the group's current mode, or in its last active mode if the group is off. Heat/Cool and Auto have no single target temperature; there the boost runs in `heat`. |
 | `temperature` | No* | Absolute target temperature during boost (e.g. `24.0`). |
 | `temperature_offset` | No* | Relative offset added to the current target temperature (e.g. `+3.0` or `−2.0`). |
 | `duration` | **Yes** | Duration in minutes (minimum 1). |
 
-*\*Either `temperature` or `temperature_offset` must be provided. An offset needs the group's own single setpoint as a base — it is rejected (with a hint to use `temperature`) when the boost falls back to `heat` or runs in a mode differing from the group's.*
+*\*Give either `temperature` or `temperature_offset`. The offset only works in the group's own mode, and not in Heat/Cool or Auto; use `temperature` there.*
 
-The boost always runs in a mode that carries a single setpoint; the mode is only sent to the devices when it differs from the group's. With the **Union** feature strategy the boost only reaches members that offer that mode; with **Intersection** it is sent like any other group command. If no member can take the boost, the service raises an error — nothing is set and no countdown runs. The same happens while a group block (like an open window) is active.
+**While the boost runs**
 
-Manual changes (direct group commands) abort the boost immediately. A change made directly at a device does not — while a boost runs, member reports are ignored (a slow device's confirmation of the boost setpoint is indistinguishable from a manual change), and the boost restores the previous state when it ends. A member's `off` ends the boost exactly where the sync mode would adopt it: in the mirror modes any single member's `off` without **Respect Member Off State (Sync)**, only the last running member's with it; in **Master/Lock** only the master's; in **Lock** only the last running member's with the option; with **Adopt Only** or sync **Disabled** never. Lock enforcement does not abort the boost. A boost ranks **above** the schedule and the bypass layer: schedule slot changes and bypass activations run in the background without touching the boosted temperature, and everything is re-applied once the boost ends. If the schedule turns the group off during a boost, the boost keeps the members running in their last active mode.
+*   **The schedule and the bypass continue in the background.** What they set applies once the boost ends. Even if a slot turns the group off, the devices run on until then.
+*   **Changes made directly on a device** are not taken over. When the boost ends, the device gets the group's target again.
+
+**What ends the boost early**
+
+*   **A command to the group**, such as a new temperature.
+*   **A block:** a window opens, the last person leaves, or the Main Switch is turned off. During a block, a boost cannot be started either.
+*   **Turning a device off**, if the Sync Mode then turns the whole group off: any device with Mirror and Mirror/Lock, only the master with Master/Lock. With **Respect Member Off State (Sync)**, it must also be the last device still running; this then applies to Lock as well. In all other cases, the boost runs on.
+
+**Which devices take part**
+
+With the **Union** feature strategy, only devices that offer the boost's mode take part; with **Intersection**, it is sent like any other group command. If no device can take the boost, the service reports an error and nothing is changed.
 
 **Example (absolute):**
 ```yaml
@@ -761,7 +806,7 @@ data:
 
 ### `climate_group_helper.set_schedule_entity`
 
-Dynamically change the active schedule entity for a group. With **Retain Changes Made via Service (Schedule)** enabled, the entity you set here survives a restart.
+Switch the group to another schedule or calendar. See [Values Set via Service](#values-set-via-service) for how it relates to the group's settings.
 
 **Service Fields:**
 
@@ -769,9 +814,7 @@ Dynamically change the active schedule entity for a group. With **Retain Changes
 |-------|----------|-------------|
 | `schedule_entity` | No | The entity ID of the new schedule or calendar (e.g. `schedule.*` or `calendar.*`). If omitted, the group reverts to its configured default schedule entity. |
 
-Calling this service **without** an entity returns the group to its configured schedule (discarding one set via this service earlier) and re-applies the current slot. To reset other temporary overrides like boost or offset, use the `climate_group_helper.reset` service.
-
-The schedule field in the group's settings always shows the configured schedule, not the one set here. The active one is shown in the status area of the dashboard card and in the group's attributes. Without **Retain Changes Made via Service (Schedule)**, the group returns to the configured schedule after a restart or when its settings are saved.
+Every call applies the current slot right away, also one without an entity — unless a [manual hold](#schedule-automation) is running, which the slot waits for. The active schedule is shown in the status area of the dashboard card.
 
 **Example:**
 ```yaml
@@ -784,7 +827,7 @@ data:
 
 ### `climate_group_helper.reset`
 
-Resets temporary overrides and runtime state back to their configured defaults. Useful for ending temporary automation states or returning a group to its baseline.
+Removes values set via service and temporary changes such as a boost or the group offset. Useful for ending temporary automation states or returning a group to its baseline.
 
 **Service Fields:**
 
@@ -795,8 +838,8 @@ Resets temporary overrides and runtime state back to their configured defaults. 
 | `offset` | No | Resets the global group temperature offset to 0.0. |
 | `schedule` | No | Reverts the active schedule entity and the manual hold duration to their configured defaults and ends a manual hold, so the current slot applies right away. |
 | `bypass` | No | Reverts the active bypass entity to the configured default and unwinds bypass adjustments. |
-| `fallback` | No | Reverts the schedule fallback payload to the configured default. |
-| `presets` | No | Removes all runtime presets. The config presets stay as they are. |
+| `fallback` | No | Reverts the fallback state to the configured default. |
+| `presets` | No | Removes all presets set via service. The presets from the settings stay as they are. |
 
 Set at least one option to `true`, or use `everything: true` to reset all of them. A call that selects nothing is rejected.
 
@@ -821,7 +864,9 @@ data:
 
 ### `climate_group_helper.set_schedule_bypass_entity`
 
-Dynamically change the active bypass schedule entity for a group at runtime. The bypass schedule acts as a priority layer that overrides the main schedule. While a bypass is active, the group keeps tracking the main schedule in the background; when the bypass ends, the currently valid main state is restored (attributes only the bypass changed fall back to their pre-bypass values). With **Retain Changes Made via Service (Schedule)** enabled, the entity you set here survives a restart.
+Switch the group to another bypass schedule or calendar. See [Values Set via Service](#values-set-via-service) for how it relates to the group's settings.
+
+The bypass schedule acts as a priority layer that overrides the main schedule. While a bypass is active, the group keeps tracking the main schedule in the background; when the bypass ends, the currently valid main state is restored (attributes only the bypass changed fall back to their pre-bypass values).
 
 **Service Fields:**
 
@@ -838,11 +883,11 @@ data:
   schedule_bypass_entity: calendar.holiday_schedule
 ```
 
-Calling this service without an entity returns the group to its configured bypass entity — or to none, if none is configured — and immediately re-applies the current schedule slot.
+Every call applies the current slot right away, unless a manual hold is running; a bypass slot that is already active ends the hold. Without an entity and without a bypass schedule in the settings, the group runs without a bypass.
 
 ### `climate_group_helper.set_schedule_fallback_payload`
 
-Set or clear the fallback state applied whenever the schedule is off (see "Inactive Schedule Fallback" above) at runtime, without editing the group's settings. Useful for seasonal setpoint changes or automations. With "Retain Changes Made via Service (Schedule)" enabled, the fallback state you set is remembered across restarts.
+Set the [fallback state](#inactive-schedule-fallback) that applies whenever the schedule is off, for example for seasonal setpoint changes. If the schedule is off at that moment, the new state applies right away, unless a manual hold is running. See [Values Set via Service](#values-set-via-service) for how it relates to the group's settings.
 
 **Service Fields:**
 
@@ -863,7 +908,7 @@ data:
 
 ### `climate_group_helper.set_schedule_hold_duration`
 
-Change the **Manual Hold** duration at runtime, without editing the group's settings. The group's settings stay as they are; the value you set here applies on top of them until you clear it.
+Change the **Manual Hold** duration. See [Values Set via Service](#values-set-via-service) for how it relates to the group's settings.
 
 **Service Fields:**
 
@@ -871,8 +916,7 @@ Change the **Manual Hold** duration at runtime, without editing the group's sett
 |-------|----------|-------------|
 | `duration` | No | Hold duration in minutes, `0` to `480`. `0` turns the hold off, even if the group's settings name a duration. If omitted, the group returns to the duration from its settings. |
 
-*   **A running hold keeps its end time.** A new duration applies from the next manual change. Only `0` ends a running hold right away, and the current slot takes over.
-*   **After a restart** the duration you set is kept only with **Retain Changes Made via Service (Schedule)** enabled. With that option on, it also stays in effect when you later change the duration in the group's settings — call this service without a duration, or reset the schedule with the reset service, to return to the configured value.
+A running hold keeps its end time: a new duration applies from the next manual change. Only `0` ends a running hold right away, and the current slot takes over.
 
 **Example:**
 ```yaml
@@ -885,7 +929,7 @@ data:
 
 ### `climate_group_helper.set_group_preset`
 
-Create, change, or remove the group's runtime presets (see [Group Presets](#group-presets)). A call changes only the presets it names; every other preset stays as it is. With "Retain Changes Made via Service (Presets)" enabled, the runtime presets are kept across Home Assistant restarts.
+Create, change, or remove [group presets](#group-presets). A call changes only the presets it names; every other preset stays as it is. See [Values Set via Service](#values-set-via-service) for how it relates to the group's settings.
 
 If you change the preset that is currently selected on the group, its new values are applied immediately. Changing any other preset only changes its definition.
 
@@ -893,7 +937,7 @@ If you change the preset that is currently selected on the group, its new values
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `payload` | No | The runtime presets to set, in the same YAML or mapping format as the config presets (e.g. `party:` with `temperature: 23.0`). Setting an individual preset to empty or `null` removes only that runtime preset. Omitting or passing an empty `payload` removes all runtime presets. |
+| `payload` | No | The presets to set, in the same YAML format as in the group's settings (e.g. `guest:` with `temperature: 21.5`). An empty preset or `null` removes that one preset, an omitted or empty `payload` removes all presets set via service. Presets from the settings are never removed. |
 
 **Example — Add or update presets:**
 ```yaml
@@ -902,11 +946,11 @@ target:
   entity_id: climate.my_group
 data:
   payload: |
-    party:
-      temperature: 23.5
+    evening:
+      temperature: 22.0
       hvac_mode: heat
     guest:
-      temperature: 21.0
+      temperature: 21.5
 ```
 
 **Example — Remove a specific preset:**
@@ -916,14 +960,16 @@ target:
   entity_id: climate.my_group
 data:
   payload:
-    party: null
+    guest: null
 ```
 
 ### `climate_group_helper.apply_config`
 
 Apply a portable JSON configuration to a group. This is useful for copying logic settings between groups or restoring a backup from a configuration sensor.
 
-**Afterwards, open the group's settings and save once.** The service applies what you hand it as is; only the settings dialog checks that the combination makes sense and points out anything that needs fixing.
+**Afterwards, open the group's settings and save once.** The service checks single values only; whether the combination makes sense is checked by the settings dialog, which points out anything that needs fixing.
+
+A value the group cannot use, such as one from an older version, is skipped: the setting keeps its current value, everything else is applied, and an error message lists what was skipped.
 
 **Service Fields:**
 
@@ -964,7 +1010,7 @@ data:
 ## Troubleshooting
 
 ### Issues after updating?
-If you experience strange behavior after an update (e.g. settings not saving), first try restarting Home Assistant. Re-creating the group usually resolves any remaining migration-related problems.
+If you experience strange behavior after an update (e.g. settings not saving), first try restarting Home Assistant. If that does not help, re-creating the group usually resolves any remaining migration-related problems. Save its settings first, see [Backup & Migration](#backup--migration).
 
 ### Debug Logging
 

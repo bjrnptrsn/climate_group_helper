@@ -32,7 +32,6 @@ from .const import (
     SINGLE_SETPOINT_MODES,
     TEMP_TARGET_ATTRS,
     TRANSIENT_STATES,
-    AdoptManualChanges,
     FeatureStrategy,
 )
 from .meta_processor import SOURCE_PRESET
@@ -737,7 +736,7 @@ class SyncModeStateManager(BaseStateManager):
 
         Adopt Manual Changes is a Window Control option for direct device
         changes: it can only let an update through while the window is the sole
-        block.
+        block. Which members count is up to the sync mode.
         """
         sources = self._group.run_state.blocking_sources
         if not sources:
@@ -745,12 +744,8 @@ class SyncModeStateManager(BaseStateManager):
         if sources != {"window"}:
             _LOGGER.debug("[%s] TargetState update blocked by %s (source=%s)", self._group.entity_id, sorted(sources), self.SOURCE)
             return True
-        adopt = self._group._window_adopt_manual_changes
-        if adopt == AdoptManualChanges.ALL:
+        if self._group._window_adopt_manual_changes:
             _LOGGER.debug("[%s] Window open, adopting change (Passive Tracking, source=%s)", self._group.entity_id, self.SOURCE)
-            return False
-        if adopt == AdoptManualChanges.MASTER_ONLY and entity_id == self._group._master_entity_id:
-            _LOGGER.debug("[%s] Window open, adopting master change (Passive Tracking, source=%s)", self._group.entity_id, self.SOURCE)
             return False
         _LOGGER.debug("[%s] TargetState update from %s blocked by open window (source=%s)", self._group.entity_id, entity_id, self.SOURCE)
         return True

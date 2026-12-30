@@ -314,8 +314,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Migrate old config entries to the current version.
 
-    Five stages: a Soft Reset to v12 for everything older, then v12→v13, v13→v14,
-    v14→v15, and v15→v16.
+    Six stages: a Soft Reset to v12 for everything older, then v12→v13, v13→v14,
+    v14→v15, v15→v16, and v16→v17.
 
     The Soft Reset combines all historical transformations (v7–v12) into a single
     pass — key renames, value renames, wrapping of flat keys — and then filters
@@ -332,6 +332,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     v15→v16 renames the SyncMode value "follow_only" → "adopt_only". A value, not a
     key, so the whitelist stage cannot catch it.
+
+    v16→v17 turns the Adopt Manual Changes choice into a switch. The text "off"
+    would otherwise read as on.
     """
     current_options = dict(entry.options)
 
@@ -470,6 +473,28 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         hass.config_entries.async_update_entry(entry, data={}, options=new_options, version=16)
         _LOGGER.info("[%s] Migration to v16 complete.", entry.title)
+
+        current_options = new_options
+
+    if entry.version < 17:
+        _LOGGER.info("[%s] Migrating config entry from version %s to 17", entry.title, entry.version)
+
+        new_options = dict(current_options)
+        if CONF_WINDOW_ADOPT_MANUAL_CHANGES in new_options:
+            new_options[CONF_WINDOW_ADOPT_MANUAL_CHANGES] = (
+                new_options[CONF_WINDOW_ADOPT_MANUAL_CHANGES] in ("all", "master_only")
+            )
+
+        # Number isolation rules once more: apply_config used to accept rules
+        # without a slot number, so an entry past v14 may still hold some.
+        if rules := new_options.get(CONF_ISOLATION_RULES):
+            new_options[CONF_ISOLATION_RULES] = [
+                rule if CONF_ISOLATION_SLOT in rule else {**rule, CONF_ISOLATION_SLOT: index}
+                for index, rule in enumerate(rules, start=1)
+            ]
+
+        hass.config_entries.async_update_entry(entry, data={}, options=new_options, version=17)
+        _LOGGER.info("[%s] Migration to v17 complete.", entry.title)
 
     return True
 

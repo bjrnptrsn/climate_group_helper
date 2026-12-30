@@ -19,9 +19,7 @@
       "empty_name": "Skriv inn et navn på gruppen."
     },
     "abort": {
-      "already_configured": "Denne gruppen er allerede konfigurert.",
-      "single_instance_allowed": "Bare én forekomst er tillatt.",
-      "no_changes": "Ingen endringer ble gjort."
+      "already_configured": "Denne gruppen er allerede konfigurert."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Hvordan gruppen oppsummerer medlemmenes måltemperaturer.",
-              "temp_use_master": "Viser masterenhetens målverdi som gruppens måltemperatur i stedet for medlemsgjennomsnittet. Faller tilbake til gjennomsnitt hvis masterenheten er utilgjengelig. Påvirker kun hvordan gruppestatus vises — den styrer eller synkroniserer ikke medlemmer (bruk Synkroniseringsmodus: Master/Lock for det).",
-              "temp_target_round": "Gjelder kun verdier sendt til enheter, ikke nåværende/visningsverdier.",
+              "temp_use_master": "Gruppen viser masterenhetens måltemperatur i stedet for gjennomsnittet. Dette påvirker bare visningen, enhetene styres ikke av det.",
+              "temp_target_round": "Gjelder kun målverdien gruppen viser, ikke verdier sendt til enheter.",
               "temp_current_avg": "Hvordan gruppen oppsummerer sensoravlesninger fra medlemmene.",
-              "min_temp_off": "Sender enhetens minimumstemperatur (f.eks. 5°C) når gruppen slås av. Dette sikrer at ventilene er helt lukket for frostbeskyttelse.",
+              "min_temp_off": "Setter også en enhet til sin egen minimumstemperatur når gruppen slår den av, slik at ventilene lukkes helt.",
               "temp_sensors": "Bruk eksterne sensorer i stedet for medlemsavlesninger. Disse blir den eneste sannhetskilden for gruppens temperatur.",
               "temp_update_targets": "Skriv verdien fra ekstern sensor til nummerentiteter (f.eks. TRV kalibreringsoffset). Nyttig for å holde termostater oppdatert om faktisk romtemperatur.",
-              "temp_calibration_mode": "Absolutt: Send verdi direkte. Offset: Send differanse (Ekstern - TRV Intern). Skalert: Send som heltall x100 (f.eks. 21.5 -> 2150).",
+              "temp_calibration_mode": "Hvordan verdien fra den eksterne sensoren skrives til kalibreringsentitetene.",
               "temp_inverted_offset_targets": "Kalibreringsentiteter for enheter som virker motsatt: Et høyere offset gjør at enheten melder en lavere temperatur. Brukes bare i Offset-modus.",
               "calibration_heartbeat": "Tving periodisk kalibreringssynkronisering til entiteter selv om temperaturen ikke er endret. Sett til 0 for å deaktivere.",
               "calibration_ignore_off": "Ikke send kalibreringsoppdateringer til medlemmer som for øyeblikket er avslått.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Hvordan gruppen oppsummerer medlemmenes målfuktigheter.",
-              "humidity_use_master": "Viser masterenhetens målverdi som gruppens målfuktighet i stedet for medlemsgjennomsnittet. Faller tilbake til gjennomsnitt hvis masterenheten er utilgjengelig. Påvirker kun hvordan gruppestatus vises — den styrer eller synkroniserer ikke medlemmer (bruk Synkroniseringsmodus: Master/Lock for det).",
-              "humidity_target_round": "Gjelder kun verdier sendt til enheter, ikke nåværende/visningsverdier.",
+              "humidity_use_master": "Gruppen viser masterenhetens målfuktighet i stedet for gjennomsnittet. Dette påvirker bare visningen, enhetene styres ikke av det.",
+              "humidity_target_round": "Gjelder kun målverdien gruppen viser, ikke verdier sendt til enheter.",
               "humidity_current_avg": "Hvordan gruppen oppsummerer sensoravlesninger fra medlemmene.",
               "humidity_sensors": "Bruk eksterne sensorer i stedet for medlemsavlesninger. Disse blir den eneste sannhetskilden for gruppens fuktighet.",
               "humidity_update_targets": "Skriv verdien fra ekstern sensor til nummerentiteter. Nyttig for kalibrering av avfuktere."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Respekter medlemmers AV-tilstand (Synk)"
             },
             "data_description": {
-              "sync_mode": "Hva som skal gjøres når et medlem endres utenfor gruppen. Deaktivert: ignorer. Mirror: speil endringer. Lock: tilbakestill endringer. Mirror/Lock: speil valgte, tilbakestill ikke-valgte. Master/Lock: speil master, tilbakestill andre. Bare overta: overta endringer uten å videreføre dem.",
+              "sync_mode": "Hva som skjer når en medlemsenhet endres direkte.",
               "sync_attributes": "Definerer hvilke attributter synkroniseringsmodusen virker på. Håndteringen av valgte og ikke-valgte attributter (speile, tilbakestille eller ignorere) avhenger av valgt modus.",
-              "ignore_off_members_sync": "Manuelt avstengte medlemmer blir latt være i fred. Deres tilstand blir verken speilet eller tilbakestilt. Merk: direkte gruppekommandoer når alltid alle medlemmer."
+              "ignore_off_members_sync": "Synkroniseringsmodusen lar avslåtte enheter være i fred: at de slås av blir verken speilet eller tilbakestilt."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Slår vinduskontroll av eller på: setter oppvarming på pause eller senker temperaturen når et overvåket vindu åpnes.",
-              "window_adopt_manual_changes": "Behold endringer som gjøres direkte på en enhet mens vinduene er åpne (kommandoer til gruppen oppdaterer alltid måltilstanden). Når vinduene lukkes, brukes overtatte enhetsendringer bare med «Hele måltilstanden». Inntil da gjelder handlingen ved åpent vindu.",
+              "window_adopt_manual_changes": "Lar synkroniseringsmodusen overta endringer som gjøres direkte på en enhet ved åpent vindu.",
               "window_action": "Hva som skal skje når et vindu åpnes: Slå av helt eller sett en bestemt temperatur (f.eks. frostsikring).",
               "window_temperature": "Måltemperatur når 'Sett temperatur' er valgt.",
               "window_restore_scope": "Hva som gjenopprettes når vinduet lukkes: hele måltilstanden eller bare innstillingen som Handling ved åpent vindu endret.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Aktiver eller deaktiver automatisk fraværsmodus når fravær er detektert.",
-              "presence_sensor": "Enheten som rapporterer tilstedeværelse i rommet. Du kan velge flere sensorer (f.eks. bevegelsessensor og telefon). Status 'on' eller 'home' fra en hvilken som helst sensor behandles som tilstedeværelse.",
-              "presence_zone": "(Valgfritt) Velg soner der tilstedeværelse teller. Hvis definert, er en person bare 'til stede' når de befinner seg i en av disse sonene. Hvis tom, er personen 'til stede' i enhver sone (unntatt 'not_home').",
-              "presence_action": "Fallback-handlingen som skal utføres når fravær er detektert. Fraværs-temperatur (grense): når enhetene varmer, brukes fraværstemperaturen bare hvis den er under gjeldende mål, og når de kjøler, bare hvis den er over. Ellers settes den som vanlig.",
-              "presence_away_offset": "Forskyvning fra gjeldende mål ved fravær (f.eks. -2° eller +2°). Skemaendringer under fravær brukes automatisk.",
+              "presence_sensor": "Én eller flere entiteter som rapporterer tilstedeværelse (f.eks. bevegelsessensor eller telefon). Det holder at én sensor melder tilstedeværelse.",
+              "presence_zone": "(Valgfritt) En person eller enhetssporer regnes bare som til stede når den er i en av disse sonene.",
+              "presence_action": "Hva som skjer når ingen er der.",
+              "presence_away_offset": "Forskyvning fra gruppens måltemperatur ved fravær (f.eks. -2° eller +2°).",
               "presence_away_temperature": "Måltemperatur ved fravær, med handlingen Fraværs-temperatur (grense) er den grensen.",
               "presence_away_preset": "Forhåndsinnstilling ved fravær (f.eks. 'eco', 'away').",
               "presence_away_delay": "Ventetid etter fraværsmelding før fraværsmodus aktiveres.",
               "presence_return_delay": "Ventetid etter tilstedeværelsesmelding før tidligere tilstand gjenopprettes.",
-              "ignore_off_members_presence": "Lar avslåtte medlemmer være i fred — ved bortgang, ved hjemkomst eller begge deler. Gjelder ikke når borte-handlingen er «Slå av», siden gruppen da slo av medlemmene selv."
+              "ignore_off_members_presence": "Lar avslåtte enheter være i fred — ved bortgang, ved hjemkomst eller begge deler."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Manuell holdetid"
             },
             "data_description": {
-              "schedule_entity": "Velg en schedule.*- eller calendar.*-enhet. For tidsplanenheter leses slot-data fra slot-attributtene. For kalenderenheter leses slot-data som YAML fra begivenhetens beskrivelsesfelt. Støttede nøkler: klimaattributter og meta-nøkler.",
-              "schedule_fallback_payload": "Trer inn for hovedtidsplanen utenfor dens aktive tidsrom, så du slipper sammenhengende 24/7-tidsplaner. Bypass-laget fungerer som før og overstyrer den mens det er aktivt. Samme YAML-format som over (f.eks. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Valgfritt prioritetslag (f.eks. en feriekalender). Når aktiv, overstyrer dens slot-data hovedplanen. Slot-data leses på samme måte: attributter for schedule.*-, YAML-beskrivelse for calendar.*-enheter.",
+              "schedule_entity": "En schedule.*- eller calendar.*-entitet som styrer gruppen.",
+              "schedule_fallback_payload": "Gjelder utenfor hovedtidsplanens aktive tidsrom. YAML-format, f.eks. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Valgfritt) En annen tidsplan eller kalender (f.eks. en feriekalender) som overstyrer hovedtidsplanen mens den er aktiv.",
               "retain_service_changes_schedule": "Beholder hovedtidsplan, bypass, reservetilstand og manuell holdetid endret via tjenesten etter en omstart. Ellers tilbakestilles de til de konfigurerte standardverdiene.",
-              "ignore_off_members_schedule": "Tidsplanen vil IKKE slå på medlemmer som for tiden er AV.",
+              "ignore_off_members_schedule": "Tidsplanen lar avslåtte enheter være i fred.",
               "schedule_hold_duration": "Hvor lenge en manuell endring (f.eks. temperatur, eller å skru gruppen manuelt av/på) holdes fast før tidsplanen tar over igjen med det da gjeldende tidsrommet. 0 deaktiverer holdetiden."
             }
           },
           "presets_section": {
             "name": "Gruppeforhåndsinnstillinger",
-            "description": "Definer dine egne navngitte forhåndsinnstillinger for gruppen (f.eks. eco, guest, ventilate). Når du velger en, brukes attributtene på alle medlemmer samtidig. En gruppeforhåndsinnstilling overstyrer et medlems egen forhåndsinnstilling med samme navn. Kjøretidsforhåndsinnstillinger satt via tjenesten set_group_preset kommer i tillegg til forhåndsinnstillingene som legges inn her, og har forrang foran en med samme navn.",
+            "description": "Dine egne forhåndsinnstillinger for gruppen (f.eks. eco, guest, ventilate). En forhåndsinnstilling gjelder for alle medlemmer samtidig. En gruppeforhåndsinnstilling overstyrer et medlems egen forhåndsinnstilling med samme navn.",
             "data": {
               "group_presets": "Gruppeforhåndsinnstillinger (YAML)",
               "retain_service_changes_presets": "Behold endringer gjort via tjeneste (Forhåndsinnstillinger)"
             },
             "data_description": {
               "group_presets": "Forhåndsinnstillingene dine i YAML: et fritt valgt navn per forhåndsinnstilling, hver med attributtene den skal bruke (temperature, hvac_mode, fan_mode, swing_mode). En forhåndsinnstilling bruker bare attributtene den lister opp. Se dokumentasjonen for formatet og ferdige eksempler.",
-              "retain_service_changes_presets": "Beholder kjøretidsforhåndsinnstillingene satt via tjenesten set_group_preset etter en omstart. Uten dette starter gruppen bare med forhåndsinnstillingene som er lagt inn her."
+              "retain_service_changes_presets": "Beholder forhåndsinnstillinger satt via tjenesten set_group_preset etter en omstart. Uten dette starter gruppen bare med forhåndsinnstillingene som er lagt inn her."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Medlemsmal",
-            "description": "Viser medlemmer med funksjoner enheten deres ikke tilbyr selv. Områdemal: medlemmer med ett settpunkt fungerer som varme/kjøle-områdeenheter — områdekommandoer blir til oppvarming eller kjøling ut fra medlemmets nåværende temperatur. Av-mal: varmeovner uten av-modus slås av ved å settes til oppvarming på sin egen minimumstemperatur.",
+            "description": "Utvider enheter med funksjoner de ikke tilbyr selv: Varme/Kjøling med en nedre og en øvre temperatur (områdemal) eller en av-modus (av-mal).",
             "data": {
               "range_template_enabled": "Aktiver områdemal",
               "range_template_deadband_action": "Deadband-handling",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Aktiver av-mal"
             },
             "data_description": {
-              "range_template_enabled": "Gjengir automatisk alle enkelt-settpunkt-medlemmer (uten native varme/kjøling) som virtuelle områdeenheter.",
-              "range_template_deadband_action": "Handling som utføres når gjeldende temperatur er innenfor målrekkevidde (deadband). 'Ingen' bytter ikke modus, men holder en enhet som fortsatt varmer eller kjøler, på den tilsvarende grensen.",
-              "range_template_heat_entities": "Medlemmer som har lov til å varme. Ulistede medlemmer er ubegrensede (fysisk kapasitet avgjør). En rolle kan bare begrense, aldri utvide en enhets kapasitet.",
-              "range_template_cool_entities": "Medlemmer som har lov til å kjøle. Ulistede medlemmer er ubegrensede (fysisk kapasitet avgjør). En rolle kan bare begrense, aldri utvide en enhets kapasitet.",
+              "range_template_enabled": "Tilbyr Varme/Kjøling med en nedre og en øvre temperatur for enheter som bare har én måltemperatur.",
+              "range_template_deadband_action": "Hva som skjer mens temperaturen til en enhet ligger mellom den nedre og den øvre måltemperaturen (deadband).",
+              "range_template_heat_entities": "(Valgfritt) Begrenser enheter til oppvarming. Enheter som står på begge lister, eller på ingen av dem, gjør det de kan.",
+              "range_template_cool_entities": "(Valgfritt) Begrenser enheter til kjøling. Enheter som står på begge lister, eller på ingen av dem, gjør det de kan.",
               "range_template_conditional": "Tilby Varme/Kjøling og temperaturområdet så lenge minst ett tilgjengelig medlem kan varme og ett kan kjøle.",
               "range_template_humidity_enabled": "Når innenfor måltemperaturområdet, bytt til fuktighetshandlingen hvis fuktigheten overstiger målfuktigheten.",
               "range_template_humidity_action": "Handling som utføres når gjeldende fuktighet overstiger målfuktigheten i dødgangen.",
-              "range_template_humidity_hysteresis": "Schmitt-utløser hysteresebånd rundt målfuktighet for å hindre rask veksling.",
+              "range_template_humidity_hysteresis": "Område rundt målfuktigheten der ingenting byttes, for å unngå rask veksling.",
               "range_template_humidity_deactivation_delay": "Forsinkelse før deaktivering av fuktighetshandlingen etter fall under terskelen.",
-              "off_template_enabled": "Varmeovner uten av-modus settes til oppvarming på sin egen minimumstemperatur når gruppen slås av. En varmeovn på sin minimumstemperatur regnes da som av. For enheter med av-modus, bruk i stedet 'Minimumstemperatur når av'."
+              "off_template_enabled": "Setter varmeovner uten av-modus til oppvarming på sin egen minimumstemperatur når gruppen slås av. En varmeovn på sin minimumstemperatur regnes da som av."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Vis konfigurasjonssensor"
             },
             "data_description": {
-              "switch_action": "Hva enhetene får mens hovedbryteren er av: Slå av, Sett temperatur (et fast settpunkt, f.eks. frostbeskyttelse – endrer bare settpunktet for enheter som går) eller Frigi enheter (gruppen lar enhetene være i fred, og du styrer dem direkte).",
+              "switch_action": "Hva som skjer mens hovedbryteren er av.",
               "switch_temperature": "Måltemperatur når 'Sett temperatur' er valgt.",
               "debounce_delay": "Ventetid før sending av kommandoer. Høyere verdier forhindrer 'raske' kommandoer når du skyver kontrollene.",
               "retry_attempts": "Hvor mange ganger en kommando skal sendes på nytt hvis en enhet ikke svarer. Sett til 0 for å deaktivere.",
               "retry_delay": "Pause mellom forsøk. Å gi enheter et øyeblikk til å komme seg kan forbedre påliteligheten.",
               "force_retry": "Sender alltid kommandoer til alle medlemmer på nytt, selv om de allerede rapporterer måltilstanden.",
               "member_command_delay": "Pause mellom kommandoer til hvert enkelt medlem. Hjelper når styring av flere enheter samtidig overbelaster nettverket eller broen (f.eks. IR-blastere, enkelte Zigbee-koordinatorer). Sett til 0 for å deaktivere.",
-              "grace_period": "Hvor lenge gruppen viser den sendte verdien før den bytter til medlemsgjennomsnittet. Forhindrer UI-flimmer når trege enheter (Cloud-broer, Zigbee) sender tilbake sin gamle tilstand. Sett til 0 for å deaktivere.",
+              "grace_period": "Hvor lenge gruppen viser en nylig satt verdi mens trege enheter ennå ikke har bekreftet den. Sett til 0 for å deaktivere.",
               "expose_smart_sensors": "Oppretter ekstra sensorentiteter for gruppens temperatur og luftfuktighet (nyttig for grafer).",
               "expose_member_entities": "Legger til attributtet 'entity_id' som lister opp alle medlemmer, slik at mer-info-dialogen viser medlemslisten.",
               "expose_config": "Oppretter en diagnostisk sensor (sensor.*_configuration) som eksponerer flyttbare innstillinger som et JSON-attributt. Nyttig for å kopiere innstillinger mellom grupper via automatiseringer."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Ugyldig YAML-format i gruppeforhåndsinnstillinger. Må være en gyldig nøkkel-verdi-tilordning.",
       "preset_name_collision_notice": "En eller flere gruppeforhåndsinnstillinger har samme navn som medlemmers innebygde forhåndsinnstillinger. Gruppedefinisjonen overstyrer dem.",
       "sensor_loop_protection": "En Climate Group Helper-enhet kan ikke brukes som ekstern sensor eller kalibreringsmål — dette ville skape en tilbakekoblingsløkke."
-    },
-    "abort": {
-      "no_changes": "Ingen endringer oppdaget."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Deaktivert – Vinduskontroll er inaktiv",
         "enabled": "Aktivert – Vinduskontroll er aktiv"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Av – Forkast enhetsendringer",
-        "all": "Alle – Behold enhetsendringer til vinduene lukkes",
-        "master_only": "Kun hoved – Behold kun endringer på hovedenheten"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Angi gruppeforhåndsinnstilling",
-      "description": "Setter, endrer eller fjerner gruppens kjøretidsforhåndsinnstillinger. De kommer i tillegg til konfigurasjonsforhåndsinnstillingene fra gruppeinnstillingene og har forrang foran en med samme navn.",
+      "description": "Setter, endrer eller fjerner gruppeforhåndsinnstillinger. Forhåndsinnstillingene fra gruppeinnstillingene forblir uendret; ved samme navn gjelder den som er satt via tjenesten.",
       "fields": {
         "payload": {
           "name": "Nyttelast",
-          "description": "Kjøretidsforhåndsinnstillingene som skal settes, som YAML eller tilordning. En forhåndsinnstilling satt til null eller tom fjernes. En tom payload fjerner alle kjøretidsforhåndsinnstillinger. Se dokumentasjonen for format og eksempler."
+          "description": "Forhåndsinnstillingene som skal settes, som YAML eller tilordning. En forhåndsinnstilling satt til null eller tom fjernes. En tom payload fjerner alle forhåndsinnstillinger satt via tjenesten. Se dokumentasjonen for format og eksempler."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Gruppeforhåndsinnstillinger",
-          "description": "Fjerner alle kjøretidsforhåndsinnstillinger. Konfigurasjonsforhåndsinnstillingene forblir uendret."
+          "description": "Fjerner alle forhåndsinnstillinger satt via tjenesten. Forhåndsinnstillingene fra gruppeinnstillingene forblir uendret."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC-modus endret",
-      "temperature_target_changed": "Måltemperatur endret",
-      "current_temperature_changed": "Nåværende temperatur endret",
-      "group_turned_on": "Gruppe slått på",
-      "group_turned_off": "Gruppe slått av"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC-modus er",
-      "is_temperature_above": "Temperaturen er over",
-      "is_temperature_below": "Temperaturen er under",
-      "is_group_available": "Gruppen er tilgjengelig"
-    },
-    "action_type": {
-      "set_hvac_mode": "Angi HVAC-modus",
-      "set_temperature": "Angi temperatur",
-      "turn_on": "Slå på",
-      "turn_off": "Slå av"
     }
   }
 }

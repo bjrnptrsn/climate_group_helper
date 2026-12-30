@@ -19,9 +19,7 @@
       "empty_name": "请输入群组名称。"
     },
     "abort": {
-      "already_configured": "此组已配置。",
-      "single_instance_allowed": "仅允许一个实例。",
-      "no_changes": "未做任何更改。"
+      "already_configured": "此组已配置。"
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "群组如何汇总成员的目标温度设定值。",
-              "temp_use_master": "将主设备的设定值显示为群组的目标温度，而不是计算成员平均值。主设备不可用时回退到平均值。仅影响群组状态的显示方式 — 不会控制或同步成员（如需控制/同步请使用同步模式：Master/Lock）。",
-              "temp_target_round": "仅适用于发送到设备的值，不适用于当前/显示的值。",
+              "temp_use_master": "群组显示主设备的目标温度，而不是平均值。这仅影响显示，不会控制设备。",
+              "temp_target_round": "仅适用于群组显示的目标值，不适用于发送到设备的值。",
               "temp_current_avg": "组如何汇总成员的传感器读数。",
-              "min_temp_off": "关闭群组时发送设备的最低温度（例如 5°C）。这可确保阀门完全关闭以进行防冻保护。",
+              "min_temp_off": "群组关闭设备时，同时将其设为自身的最低温度，以确保阀门完全关闭。",
               "temp_sensors": "使用外部传感器代替成员读数。这将成为组温度的唯一真实来源。",
               "temp_update_targets": "将外部传感器值写入数字实体 (例如 TRV 校准偏移)。用于保持恒温器了解实际室温。",
-              "temp_calibration_mode": "绝对: 直接发送值。偏移: 发送差值 (外部 - TRV 内部)。 缩放: 发送为整数 x100 (例如 21.5 -> 2150)。",
+              "temp_calibration_mode": "外部传感器的数值如何写入校准实体。",
               "temp_inverted_offset_targets": "反向工作设备的校准实体：偏移量越高，设备上报的温度越低。仅在偏移模式下使用。",
               "calibration_heartbeat": "定期强制将校准同步到实体，即使温度未更改。设置为 0 以禁用。",
               "calibration_ignore_off": "不要向当前处于关闭状态的成员发送校准更新。",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "群组如何汇总成员的目标湿度设定值。",
-              "humidity_use_master": "将主设备的设定值显示为群组的目标湿度，而不是计算成员平均值。主设备不可用时回退到平均值。仅影响群组状态的显示方式 — 不会控制或同步成员（如需控制/同步请使用同步模式：Master/Lock）。",
-              "humidity_target_round": "仅适用于发送到设备的值，不适用于当前/显示的值。",
+              "humidity_use_master": "群组显示主设备的目标湿度，而不是平均值。这仅影响显示，不会控制设备。",
+              "humidity_target_round": "仅适用于群组显示的目标值，不适用于发送到设备的值。",
               "humidity_current_avg": "组如何汇总成员的传感器读数。",
               "humidity_sensors": "使用外部传感器代替成员读数。这将成为组湿度的唯一真实来源。",
               "humidity_update_targets": "将外部传感器值写入数字实体。用于除湿机校准。"
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "尊重成员关闭状态（同步）"
             },
             "data_description": {
-              "sync_mode": "当成员在组外更改时该怎么办。禁用：忽略。镜像：镜像更改。锁定：恢复更改。镜像/锁定：镜像所选，恢复未选。主控/锁定：镜像主控，恢复其他。仅采纳：采纳更改但不向其他成员传递。",
+              "sync_mode": "直接更改成员设备时会发生什么。",
               "sync_attributes": "定义同步模式作用于哪些属性。所选和未选属性的处理方式（镜像、恢复或忽略）取决于所选模式。",
-              "ignore_off_members_sync": "手动关闭的成员将被忽略。它们的状态既不会被镜像也不会被恢复。注意：直接群组命令始终会到达所有成员。"
+              "ignore_off_members_sync": "同步模式不会干预已关闭的设备：其关闭状态既不会被镜像，也不会被恢复。"
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "启用或停用窗户控制：当受监控的窗户打开时，暂停供暖或降低温度。",
-              "window_adopt_manual_changes": "保留开窗期间直接在设备上所做的更改（发送给群组的命令始终会更新目标状态）。关闭窗户时，已采用的设备更改只有使用“完整目标状态”才会应用。在此之前，开窗操作仍然生效。",
+              "window_adopt_manual_changes": "允许同步模式采纳开窗期间直接在设备上所做的更改。",
               "window_action": "窗户打开时的动作：完全关闭或设置为特定温度（例如防冻保护）。",
               "window_temperature": "选择“设置温度”动作时的目标温度。",
               "window_restore_scope": "关窗时恢复的内容：完整目标状态，或仅开窗动作更改过的设置。",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "启用或禁用检测到无人时自动切换至离开模式的功能。",
-              "presence_sensor": "报告室内是否有人存在的实体。可选择多个传感器（如移动探测器和手机）。任意传感器显示'开启'或'在家'状态均视为有人在场。",
-              "presence_zone": "（可选）选择计入存在状态的区域。如果已定义，则只有当人员位于其中一个区域时，才视为「在场」。如果为空，则人员在任意区域均视为「在场」（\"not_home\"除外）。",
-              "presence_action": "检测到无人时执行的备用操作。离开温度（限值）：设备加热时，仅当离开温度低于当前目标时才使用，冷却时，仅当其高于当前目标时才使用。其他情况下照常设置。",
-              "presence_away_offset": "离开时的当前目标偏移量（例如 -2° 或 +2°）。离开期间的计划更改将自动应用。",
+              "presence_sensor": "一个或多个报告在场的实体（例如移动传感器或手机）。只要任意传感器报告在场即可。",
+              "presence_zone": "（可选）人员或设备追踪器仅在位于这些区域之一时才视为在场。",
+              "presence_action": "无人时执行的操作。",
+              "presence_away_offset": "离开时相对于群组目标温度的偏移量（例如 -2° 或 +2°）。",
               "presence_away_temperature": "离开时的目标温度，在“离开温度（限值）”操作下即为限值。",
               "presence_away_preset": "离开时的预设模式（如 'eco'、'away'）。",
               "presence_away_delay": "检测到离开后激活离开模式前的等待时间。",
               "presence_return_delay": "检测到在场后恢复之前状态前的等待时间。",
-              "ignore_off_members_presence": "让已关闭的成员保持关闭——离开时、返回时，或两者皆是。当离开动作为“关闭”时不适用，因为此时成员是被群组自己关闭的。"
+              "ignore_off_members_presence": "不会干预已关闭的设备——离开时、返回时，或两者皆是。"
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "手动保持时长"
             },
             "data_description": {
-              "schedule_entity": "选择一个 schedule.* 或 calendar.* 实体。对于日程实体，时段数据从时段属性中读取。对于日历实体，时段数据从事件描述字段中以 YAML 格式读取。支持的键：气候属性和 meta-keys。",
-              "schedule_fallback_payload": "在主日程的活动时段之外代替其生效，因此无需编排全天候无间隙的日程。旁路层照常工作，并在其激活期间覆盖该状态。YAML 格式与上方相同（例如 temperature: 17、hvac_mode: heat）。",
-              "schedule_bypass_entity": "可选的高优先级层（例如假期日历）。当激活时，其时段数据将覆盖主日程。时段数据的读取方式相同：schedule.* 实体使用属性，calendar.* 实体使用 YAML 描述。",
+              "schedule_entity": "控制群组的 schedule.* 或 calendar.* 实体。",
+              "schedule_fallback_payload": "在主日程的活动时段之外生效。YAML 格式，例如 temperature: 17, hvac_mode: heat。",
+              "schedule_bypass_entity": "（可选）第二个日程或日历（例如假期日历），激活时会覆盖主日程。",
               "retain_service_changes_schedule": "重启后保留通过服务更改的主日程、旁路、后备状态和手动保持时长。否则将恢复为配置的默认值。",
-              "ignore_off_members_schedule": "计划不会打开当前处于关闭状态的成员。",
+              "ignore_off_members_schedule": "日程不会干预已关闭的设备。",
               "schedule_hold_duration": "手动更改(例如温度,或手动开关整组)保持多久后,时间表才会以当时生效的时段重新接管。0 表示禁用保持。"
             }
           },
           "presets_section": {
             "name": "群组预设",
-            "description": "为群组定义自己命名的预设（例如 eco、guest、ventilate）。选择某个预设会将其属性一次性应用到所有成员。群组预设会覆盖成员自身的同名预设。通过 set_group_preset 服务设置的运行时预设会添加到此处填写的预设之上，并优先于同名预设。",
+            "description": "为群组自定义的预设（例如 eco、guest、ventilate）。预设会同时应用于所有成员。群组预设会覆盖成员自身的同名预设。",
             "data": {
               "group_presets": "群组预设 (YAML)",
               "retain_service_changes_presets": "保留通过服务所做的更改（预设）"
             },
             "data_description": {
               "group_presets": "以 YAML 编写的预设：每个预设使用自由选择的名称，并附上要应用的属性（temperature、hvac_mode、fan_mode、swing_mode）。预设仅应用其中列出的属性。格式和可直接复制的示例请参见文档。",
-              "retain_service_changes_presets": "重启后保留通过 set_group_preset 服务设置的运行时预设。否则群组仅以此处填写的预设启动。"
+              "retain_service_changes_presets": "重启后保留通过 set_group_preset 服务设置的预设。否则群组仅以此处填写的预设启动。"
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "成员模板",
-            "description": "以成员设备本身不提供的功能来呈现成员。范围模板：单设定点成员作为制热/制冷范围设备运行——范围命令会根据每个成员的当前温度转换为制热或制冷。关闭模板：没有关闭模式的加热器通过以其自身最低温度制热来关闭。",
+            "description": "为设备扩展其自身不提供的功能：带有下限和上限温度的制热/制冷（范围模板），或关闭模式（关闭模板）。",
             "data": {
               "range_template_enabled": "启用范围模板",
               "range_template_deadband_action": "死区动作",
@@ -336,16 +334,16 @@
               "off_template_enabled": "启用关闭模板"
             },
             "data_description": {
-              "range_template_enabled": "自动将所有单设定点成员（不支持原生制热/制冷）呈现为虚拟范围模式设备。",
-              "range_template_deadband_action": "当前温度在目标范围（死区）内时执行的动作。'无' 不切换模式，但会将仍在制热或制冷的设备保持在相应边界上。",
-              "range_template_heat_entities": "允许制热的成员。未列出的成员不受限制（由物理能力决定）。角色只能限制，绝不能扩展设备的能力。",
-              "range_template_cool_entities": "允许制冷的成员。未列出的成员不受限制（由物理能力决定）。角色只能限制，绝不能扩展设备的能力。",
+              "range_template_enabled": "为仅支持单一目标温度的设备提供带下限和上限温度的制热/制冷。",
+              "range_template_deadband_action": "当设备温度位于下限与上限目标温度之间（死区）时执行的操作。",
+              "range_template_heat_entities": "（可选）将设备限制为仅制热。同时出现在两个列表中或均未列出的设备不受限制。",
+              "range_template_cool_entities": "（可选）将设备限制为仅制冷。同时出现在两个列表中或均未列出的设备不受限制。",
               "range_template_conditional": "仅当至少一个可访问成员可以制热、且一个可以制冷时，才提供制热/制冷和温度范围。",
               "range_template_humidity_enabled": "在目标温度范围内，若当前湿度超过目标湿度，则切换至湿度动作。",
               "range_template_humidity_action": "死区内当前湿度超过目标湿度时执行的动作。",
-              "range_template_humidity_hysteresis": "目标湿度周围的施密特触发滞后带，防止频繁启停。",
+              "range_template_humidity_hysteresis": "围绕目标湿度的不切换区间，用于防止频繁启停。",
               "range_template_humidity_deactivation_delay": "湿度降至阈值以下后停止湿度动作的延迟时间。",
-              "off_template_enabled": "没有关闭模式的加热器在群组关闭时会被设置为以其自身最低温度制热。处于最低温度的加热器随后被视为已关闭。对于具有关闭模式的设备，请改用“关闭时的最低温度”。"
+              "off_template_enabled": "群组关闭时，将没有关闭模式的加热器设为以其自身最低温度制热。处于最低温度的加热器随后被视为已关闭。"
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "公开配置传感器"
             },
             "data_description": {
-              "switch_action": "主开关关闭期间设备会收到什么：关闭、设置温度（固定设定值，例如防冻保护——只更改运行中设备的设定温度），或释放设备（群组不再干预设备，由你直接控制）。",
+              "switch_action": "主开关关闭期间执行的操作。",
               "switch_temperature": "选择“设置温度”动作时的目标温度。",
               "debounce_delay": "发送命令前的等待时间。较高的值可防止滑动控制时出现“连发”命令。",
               "retry_attempts": "如果设备未响应，重新发送命令的次数。设置为 0 以禁用。",
               "retry_delay": "重试尝试之间的暂停。给设备一点恢复时间可以提高可靠性。",
               "force_retry": "始终向所有成员重新发送命令，即使它们已报告目标状态。",
               "member_command_delay": "向各成员发送命令之间的暂停时间。当同时控制多个设备导致网络或网关过载时（例如红外发射器、部分 Zigbee 协调器），此设置会有所帮助。设为 0 可禁用。",
-              "grace_period": "群组在切换到成员平均值之前显示已发送值的时长。防止慢速设备（Cloud 网关、Zigbee）回显旧状态时的 UI 闪烁。设置为 0 可禁用。",
+              "grace_period": "在慢速设备尚未确认新设置的值时，群组继续显示该值的时长。设置为 0 可禁用。",
               "expose_smart_sensors": "为群组的温度和湿度创建额外的传感器实体（用于图表）。",
               "expose_member_entities": "添加包含所有成员的 'entity_id' 属性，以便更多信息对话框显示成员列表。",
               "expose_config": "创建一个诊断传感器 (sensor.*_configuration)，将可移植设置作为 JSON 属性公开。便于通过自动化在群组之间复制设置。"
@@ -402,9 +400,6 @@
       "group_presets_invalid": "群组预设中的 YAML 格式无效。必须是有效的键值映射。",
       "preset_name_collision_notice": "一个或多个群组预设与成员的原生预设同名。群组预设定义将覆盖它们。",
       "sensor_loop_protection": "不能将 Climate Group Helper 实体用作外部传感器或校准目标——这会产生反馈回路。"
-    },
-    "abort": {
-      "no_changes": "未检测到更改。"
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "已禁用 – 窗口控制未激活",
         "enabled": "已启用 – 窗口控制已激活"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "关闭 – 丢弃设备更改",
-        "all": "全部 – 保留设备更改直到窗户关闭",
-        "master_only": "仅主设备 – 仅保留主设备上的更改"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "设置群组预设",
-      "description": "设置、更改或移除群组的运行时预设。它们添加到群组设置中的配置预设之上，并优先于同名预设。",
+      "description": "设置、更改或移除群组预设。群组设置中的预设保持不变；同名时以通过服务设置的预设为准。",
       "fields": {
         "payload": {
           "name": "有效负载",
-          "description": "要设置的运行时预设（YAML 或映射格式）。设为 null 或空的预设将被移除。空的 payload 会移除所有运行时预设。格式和示例请参见文档。"
+          "description": "要设置的预设（YAML 或映射格式）。设为 null 或空的预设将被移除。空的 payload 会移除所有通过服务设置的预设。格式和示例请参见文档。"
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "组预设",
-          "description": "移除所有运行时预设。配置预设保持不变。"
+          "description": "移除所有通过服务设置的预设。群组设置中的预设保持不变。"
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC 模式已更改",
-      "temperature_target_changed": "目标温度已更改",
-      "current_temperature_changed": "当前温度已更改",
-      "group_turned_on": "组已开启",
-      "group_turned_off": "组已关闭"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC 模式是",
-      "is_temperature_above": "温度高于",
-      "is_temperature_below": "温度低于",
-      "is_group_available": "组可用"
-    },
-    "action_type": {
-      "set_hvac_mode": "设置 HVAC 模式",
-      "set_temperature": "设置温度",
-      "turn_on": "开启",
-      "turn_off": "关闭"
     }
   }
 }

@@ -19,9 +19,7 @@
       "empty_name": "Anna ryhmälle nimi."
     },
     "abort": {
-      "already_configured": "Tämä ryhmä on jo määritetty.",
-      "single_instance_allowed": "Vain yksi instanssi on sallittu.",
-      "no_changes": "Muutoksia ei tehty."
+      "already_configured": "Tämä ryhmä on jo määritetty."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Miten ryhmä kokoaa jäsentensä tavoitelämpötilat yhteen.",
-              "temp_use_master": "Näytä pääyksikön asetusarvo ryhmän tavoitelämpötilana jäsenten keskiarvon sijaan. Palaa keskiarvoon, jos pääyksikkö ei ole käytettävissä. Vaikuttaa vain siihen, miten ryhmän tila näytetään — ei ohjaa tai synkronoi jäseniä (käytä siihen Sync Mode: Master/Lock).",
-              "temp_target_round": "Koskee vain laitteille lähetettäviä arvoja, ei nykyisiä/näytettäviä arvoja.",
+              "temp_use_master": "Ryhmä näyttää pääyksikön tavoitelämpötilan keskiarvon sijaan. Tämä vaikuttaa vain näyttöön, se ei ohjaa laitteita.",
+              "temp_target_round": "Koskee vain ryhmän näyttämää tavoitearvoa, ei laitteille lähetettäviä arvoja.",
               "temp_current_avg": "Miten ryhmä tiivistää jäsentensä anturilukemat.",
-              "min_temp_off": "Lähettää laitteen minimilämpötilan (esim. 5°C), kun ryhmä sammutetaan. Tämä varmistaa, että venttiilit ovat täysin kiinni jäätymissuojaa varten.",
+              "min_temp_off": "Asettaa laitteen myös omaan minimilämpötilaansa, kun ryhmä sammuttaa sen, jotta venttiilit sulkeutuvat kokonaan.",
               "temp_sensors": "Käytä ulkoisia antureita jäsenten lukemien sijaan. Näistä tulee ryhmän lämpötilan ainoa totuudenlähde.",
               "temp_update_targets": "Kirjoita ulkoisen anturin arvo number-entiteetteihin (esim. TRV-kalibrointisiirtymät). Hyödyllinen pitämään termostaatit tietoisina todellisesta huonelämpötilasta.",
-              "temp_calibration_mode": "Absoluuttinen: lähetä arvo suoraan. Siirtymä: lähetä erotus (ulkoinen - TRV sisäinen). Skaalattu: lähetä kokonaislukuna x100 (esim. 21.5 -> 2150).",
+              "temp_calibration_mode": "Miten ulkoisen anturin arvo kirjoitetaan kalibrointientiteetteihin.",
               "temp_inverted_offset_targets": "Käänteisesti toimivien laitteiden kalibrointientiteetit: suurempi siirtymä saa laitteen ilmoittamaan alhaisemman lämpötilan. Käytössä vain Siirtymä-tilassa.",
               "calibration_heartbeat": "Pakota kalibroinnin synkronointi entiteetteihin ajoittain, vaikka lämpötila ei olisi muuttunut. Aseta 0 poistaaksesi käytöstä.",
               "calibration_ignore_off": "Älä lähetä kalibrointipäivityksiä jäsenille, jotka ovat tällä hetkellä pois päältä.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Miten ryhmä kokoaa jäsentensä tavoitekosteudet yhteen.",
-              "humidity_use_master": "Näytä pääyksikön asetusarvo ryhmän tavoitekosteutena jäsenten keskiarvon sijaan. Palaa keskiarvoon, jos pääyksikkö ei ole käytettävissä. Vaikuttaa vain siihen, miten ryhmän tila näytetään — ei ohjaa tai synkronoi jäseniä (käytä siihen Sync Mode: Master/Lock).",
-              "humidity_target_round": "Koskee vain laitteille lähetettäviä arvoja, ei nykyisiä/näytettäviä arvoja.",
+              "humidity_use_master": "Ryhmä näyttää pääyksikön tavoitekosteuden keskiarvon sijaan. Tämä vaikuttaa vain näyttöön, se ei ohjaa laitteita.",
+              "humidity_target_round": "Koskee vain ryhmän näyttämää tavoitearvoa, ei laitteille lähetettäviä arvoja.",
               "humidity_current_avg": "Miten ryhmä tiivistää jäsentensä anturilukemat.",
               "humidity_sensors": "Käytä ulkoisia antureita jäsenten lukemien sijaan. Näistä tulee ryhmän kosteuden ainoa totuudenlähde.",
               "humidity_update_targets": "Kirjoita ulkoisen anturin arvo number-entiteetteihin. Hyödyllinen kosteudenpoistajan kalibrointiin."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Kunnioita jäsenen pois-tilaa (synkronointi)"
             },
             "data_description": {
-              "sync_mode": "Mitä tehdään, kun jäsentä muutetaan ryhmän ulkopuolelta. Pois käytöstä: ohita se. Peilaus: peilaa muutokset. Lukitus: kumoa muutokset. Peilaus/Lukitus: peilaa valitut ominaisuudet, kumoa muut. Isäntä/Lukitus: peilaa isäntää, kumoa muut. Vain omaksu: omaksu muutokset välittämättä niitä muille.",
+              "sync_mode": "Mitä tapahtuu, kun jäsenlaitetta muutetaan suoraan.",
               "sync_attributes": "Määrittää, mihin ominaisuuksiin synkronointitila vaikuttaa. Valittujen ja valitsemattomien ominaisuuksien käsittely (peilaus, kumoaminen tai ohitus) riippuu valitusta tilasta.",
-              "ignore_off_members_sync": "Manuaalisesti pois päältä kytketyt jäsenet jätetään rauhaan. Niiden tilaa ei peilata eikä peruta. Huom: suorat ryhmäkomennot tavoittavat aina kaikki jäsenet tästä asetuksesta riippumatta."
+              "ignore_off_members_sync": "Synkronointitila jättää sammutetut laitteet rauhaan: niiden sammutusta ei peilata eikä kumota."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Ottaa ikkunaohjauksen käyttöön tai pois käytöstä: keskeyttää lämmityksen tai laskee lämpötilaa, kun valvottu ikkuna avataan.",
-              "window_adopt_manual_changes": "Säilytä suoraan laitteessa tehdyt muutokset ikkunoiden ollessa auki (ryhmälle annetut komennot päivittävät aina tavoitetilan). Ikkunoiden sulkeutuessa omaksutut laitemuutokset otetaan käyttöön vain asetuksella ”Koko tavoitetila”. Siihen asti käytetään ikkuna auki -toimintoa.",
+              "window_adopt_manual_changes": "Antaa synkronointitilan ottaa käyttöön ikkunan ollessa auki suoraan laitteessa tehdyt muutokset.",
               "window_action": "Mitä tehdä, kun ikkuna avataan: sammuta kokonaan tai aseta tietty lämpötila (esim. jäätymissuoja).",
               "window_temperature": "Tavoitelämpötila, kun 'Lämpötila'-toiminto on valittu.",
               "window_restore_scope": "Mitä palautetaan, kun ikkuna suljetaan: koko tavoitetila tai vain asetus, jonka Ikkuna auki -toiminto muutti.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Ota käyttöön tai poista käytöstä automaattinen poissaolo-varatoiminto, kun poissaolo havaitaan.",
-              "presence_sensor": "Huoneen läsnäoloa ilmoittava entiteetti. Voit valita useita antureita (esim. liiketunnistin ja puhelin). Mikä tahansa 'on'- tai 'home'-tila tulkitaan läsnäolevaksi.",
-              "presence_zone": "(Valinnainen) Valitse vyöhykkeet, joilla läsnäolo lasketaan. Jos määritetty, henkilö on 'läsnä' vain, kun hän on jollain näistä vyöhykkeistä. Jos tyhjä, henkilö on 'läsnä' millä tahansa vyöhykkeellä (paitsi 'not_home').",
-              "presence_action": "Varatoiminto, joka suoritetaan, kun poissaolo havaitaan. Poissaololämpötila (raja): kun laitteet lämmittävät, poissaololämpötilaa käytetään vain, jos se on nykyistä tavoitetta alempi, ja kun ne jäähdyttävät, vain jos se on korkeampi. Muuten se asetetaan tavalliseen tapaan.",
-              "presence_away_offset": "Siirtymä nykyisestä tavoitteesta poissa ollessa (esim. -2° tai +2°). Aikataulumuutokset poissaolon aikana sovelletaan automaattisesti.",
+              "presence_sensor": "Yksi tai useampi läsnäoloa ilmoittava entiteetti (esim. liiketunnistin tai puhelin). Riittää, että jokin anturi ilmoittaa läsnäolosta.",
+              "presence_zone": "(Valinnainen) Henkilö tai laiteseuranta lasketaan läsnäolevaksi vain ollessaan jollain näistä vyöhykkeistä.",
+              "presence_action": "Mitä tapahtuu, kun ketään ei ole paikalla.",
+              "presence_away_offset": "Siirtymä ryhmän tavoitelämpötilasta poissa ollessa (esim. -2° tai +2°).",
               "presence_away_temperature": "Poissa ollessa asetettava lämpötila, toiminnolla Poissaololämpötila (raja) se on raja.",
               "presence_away_preset": "Esiasetustila, joka aktivoidaan poissa ollessa.",
               "presence_away_delay": "Odotusaika sen jälkeen, kun anturi ilmoittaa poissaolosta, ennen poissaolotilan aktivointia.",
               "presence_return_delay": "Odotusaika sen jälkeen, kun anturi ilmoittaa läsnäolosta, ennen palautusta.",
-              "ignore_off_members_presence": "Jättää pois päältä olevat jäsenet rauhaan — poistuttaessa, palattaessa tai molemmissa. Ei koske tilannetta, jossa poissaolotoiminto on ”Sammuta”, koska silloin ryhmä sammutti jäsenet itse."
+              "ignore_off_members_presence": "Jättää sammutetut laitteet rauhaan — poistuttaessa, palattaessa tai molemmissa."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Manuaalisen pidon kesto"
             },
             "data_description": {
-              "schedule_entity": "Valitse schedule.* tai calendar.* -entiteetti. Aikatauluentiteeteillä aikavälin tiedot luetaan aikavälin attribuuteista. Kalenterientiteeteillä aikavälin tiedot luetaan tapahtuman description-kentästä YAML-muodossa. Tuetut avaimet: ilmastointiattribuutit ja meta-avaimet.",
-              "schedule_fallback_payload": "Korvaa pääaikataulun sen aktiivisten jaksojen ulkopuolella, joten aukottomia 24/7-aikatauluja ei tarvita. Ohituskerros toimii ennallaan ja ohittaa sen ollessaan aktiivinen. Sama YAML-muoto kuin yllä (esim. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Valinnainen korkeamman prioriteetin taso (esim. loma-kalenteri). Kun aktiivinen, sen aikavälin tiedot ohittavat pääaikataulun. Aikavälin tiedot luetaan samalla tavalla: attribuutit schedule.*-entiteeteille, YAML-kuvaus calendar.*-entiteeteille.",
+              "schedule_entity": "schedule.*- tai calendar.*-entiteetti, joka ohjaa ryhmää.",
+              "schedule_fallback_payload": "Voimassa pääaikataulun aktiivisten jaksojen ulkopuolella. YAML-muoto, esim. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Valinnainen) Toinen aikataulu tai kalenteri (esim. lomakalenteri), joka ohittaa pääaikataulun ollessaan aktiivinen.",
               "retain_service_changes_schedule": "Säilyttää palvelun kautta muutetun pääaikataulun, ohituksen, varatilan ja manuaalisen pidon keston uudelleenkäynnistyksen jälkeen. Muuten ne palautuvat määritettyihin oletusarvoihin.",
-              "ignore_off_members_schedule": "Aikataulu EI kytke päälle jäseniä, jotka ovat tällä hetkellä pois päältä.",
+              "ignore_off_members_schedule": "Aikataulu jättää sammutetut laitteet rauhaan.",
               "schedule_hold_duration": "Kuinka pitkään manuaalinen muutos (esim. lämpötila tai ryhmän käsin päälle/pois kytkeminen) pidetään voimassa, ennen kuin aikataulu jatkaa silloin voimassa olevalla jaksolla. 0 poistaa pidon käytöstä."
             }
           },
           "presets_section": {
             "name": "Ryhmän esiasetukset",
-            "description": "Määritä ryhmälle omat nimetyt esiasetukset (esim. eco, guest, ventilate). Esiasetuksen valinta soveltaa sen attribuutit kaikkiin jäseniin kerralla. Ryhmän esiasetus ohittaa jäsenen samannimisen esiasetuksen. Palvelulla set_group_preset asetetut ajonaikaiset esiasetukset tulevat tähän syötettyjen esiasetusten lisäksi ja ohittavat samannimisen.",
+            "description": "Omat esiasetukset ryhmälle (esim. eco, guest, ventilate). Esiasetus koskee kaikkia jäseniä kerralla. Ryhmän esiasetus ohittaa jäsenen samannimisen esiasetuksen.",
             "data": {
               "group_presets": "Ryhmän esiasetukset (YAML)",
               "retain_service_changes_presets": "Säilytä palvelun kautta tehdyt muutokset (Esiasetukset)"
             },
             "data_description": {
               "group_presets": "Esiasetuksesi YAML-muodossa: vapaasti valittu nimi kullekin esiasetukselle ja attribuutit, jotka sen tulee ottaa käyttöön (temperature, hvac_mode, fan_mode, swing_mode). Esiasetus soveltaa vain luettelemansa attribuutit. Katso muoto ja valmiit esimerkit dokumentaatiosta.",
-              "retain_service_changes_presets": "Säilyttää palvelulla set_group_preset asetetut ajonaikaiset esiasetukset uudelleenkäynnistyksen yli. Ilman tätä ryhmä käynnistyy vain tähän syötetyillä esiasetuksilla."
+              "retain_service_changes_presets": "Säilyttää palvelulla set_group_preset asetetut esiasetukset uudelleenkäynnistyksen yli. Ilman tätä ryhmä käynnistyy vain tähän syötetyillä esiasetuksilla."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Jäsenmalli",
-            "description": "Esittää jäsenet ominaisuuksilla, joita niiden laite ei itse tarjoa. Aluemalli: yhden asetusarvon jäsenet toimivat lämmitys/jäähdytys-aluelaitteina — aluekomennot muuttuvat lämmitykseksi tai jäähdytykseksi jäsenen nykyisen lämpötilan mukaan. Pois-malli: lämmittimet ilman pois-tilaa sammutetaan asettamalla ne lämmitykselle omaan minimilämpötilaansa.",
+            "description": "Laajentaa laitteita toiminnoilla, joita ne eivät itse tarjoa: Lämmitys/Jäähdytys ala- ja ylälämpötilalla (aluemalli) tai pois-tila (pois-malli).",
             "data": {
               "range_template_enabled": "Ota käyttöön aluemalli",
               "range_template_deadband_action": "Kuolleen vyöhykkeen toiminto",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Ota käyttöön pois-malli"
             },
             "data_description": {
-              "range_template_enabled": "Renderöi automaattisesti kaikki yhden asetusarvon jäsenet (ilman natiivia lämmitys/jäähdytys-tukea) virtuaalisiksi aluetilalaitteiksi.",
-              "range_template_deadband_action": "Toiminto, joka suoritetaan, kun nykyinen lämpötila on tavoitealueen sisällä (kuollut vyöhyke). 'Ei mitään' ei vaihda tilaa, mutta pitää lämmittävän tai jäähdyttävän laitteen vastaavassa rajassa.",
-              "range_template_heat_entities": "Jäsenet, jotka saavat lämmittää. Listaamattomat jäsenet ovat rajoittamattomia (fyysinen ominaisuus ratkaisee). Rooli voi vain rajoittaa, ei koskaan laajentaa laitteen ominaisuuksia.",
-              "range_template_cool_entities": "Jäsenet, jotka saavat jäähdyttää. Listaamattomat jäsenet ovat rajoittamattomia (fyysinen ominaisuus ratkaisee). Rooli voi vain rajoittaa, ei koskaan laajentaa laitteen ominaisuuksia.",
+              "range_template_enabled": "Tarjoaa Lämmitys/Jäähdytys-tilan ala- ja ylälämpötilalla laitteille, joilla on vain yksi tavoitelämpötila.",
+              "range_template_deadband_action": "Mitä tapahtuu, kun laitteen lämpötila on alemman ja ylemmän tavoitelämpötilan välissä (kuollut vyöhyke).",
+              "range_template_heat_entities": "(Valinnainen) Rajoittaa laitteet lämmitykseen. Molemmissa listoissa tai ei kummassakaan olevat laitteet tekevät, mitä pystyvät.",
+              "range_template_cool_entities": "(Valinnainen) Rajoittaa laitteet jäähdytykseen. Molemmissa listoissa tai ei kummassakaan olevat laitteet tekevät, mitä pystyvät.",
               "range_template_conditional": "Tarjoa Lämmitys/Jäähdytys ja lämpötila-alue vain, kun vähintään yksi tavoitettavissa oleva jäsen voi lämmittää ja yksi jäähdyttää.",
               "range_template_humidity_enabled": "Kun lämpötila on tavoitealueella, vaihda kosteustoimintoon, jos kosteus ylittää tavoitteen.",
               "range_template_humidity_action": "Toiminto, joka suoritetaan, kun nykyinen kosteus ylittää tavoitekosteuden kuolleella alueella.",
-              "range_template_humidity_hysteresis": "Schmitt-liipaisimen hystereesialue tavoitekosteuden ympärillä nopean syklauksen estämiseksi.",
+              "range_template_humidity_hysteresis": "Alue tavoitekosteuden ympärillä, jossa mitään ei vaihdeta nopean syklauksen estämiseksi.",
               "range_template_humidity_deactivation_delay": "Viive ennen kosteustoiminnon poiskytkentää kynnyksen alituksen jälkeen.",
-              "off_template_enabled": "Lämmittimet, joilla ei ole pois-tilaa, asetetaan lämmitykselle omaan minimilämpötilaansa, kun ryhmä sammutetaan. Minimilämpötilassaan oleva lämmitin katsotaan silloin sammutetuksi. Käytä pois-tilalla varustetuille laitteille sen sijaan asetusta 'Minimilämpötila pois päältä'."
+              "off_template_enabled": "Asettaa pois-tilattomat lämmittimet lämmitykselle omaan minimilämpötilaansa, kun ryhmä sammutetaan. Minimilämpötilassaan oleva lämmitin katsotaan silloin sammutetuksi."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Näytä määritysanturi"
             },
             "data_description": {
-              "switch_action": "Mitä laitteet saavat, kun pääkytkin on pois päältä: Sammuta, Aseta lämpötila (kiinteä asetusarvo, esim. jäätymissuojaus – muuttaa vain käynnissä olevien laitteiden asetusarvoa) tai Vapauta laitteet (ryhmä jättää laitteet rauhaan ja ohjaat niitä suoraan).",
+              "switch_action": "Mitä tapahtuu, kun pääkytkin on pois päältä.",
               "switch_temperature": "Tavoitelämpötila, kun 'Aseta lämpötila' -toiminto on valittu.",
               "debounce_delay": "Odotusaika ennen komentojen lähettämistä. Suuremmat arvot estävät 'nopeat sarjatulet' säätimiä liu'utettaessa, mutta tuntuvat hitaammilta.",
               "retry_attempts": "Kuinka monta kertaa komento lähetetään uudelleen, jos laite ei vastaa. Aseta 0 poistaaksesi käytöstä.",
               "retry_delay": "Tauko uudelleenyritysten välillä. Hetken antaminen laitteille toipua voi parantaa luotettavuutta.",
               "force_retry": "Yritä aina lähettää komentoja uudelleen kaikille jäsenille, vaikka ne jo ilmoittaisivat tavoitetilan.",
               "member_command_delay": "Tauko yksittäisille jäsenille lähetettävien komentojen välillä. Auttaa, kun useiden laitteiden ohjaaminen samanaikaisesti kuormittaa verkkoa tai yhdyskäytävää liikaa (esim. IR-lähettimet, jotkin Zigbee-koordinaattorit). Aseta arvoon 0 poistaaksesi käytöstä.",
-              "grace_period": "Kuinka kauan ryhmä näyttää komennetun arvon ennen siirtymistä jäsenten keskiarvoon. Estää käyttöliittymän välkkymisen, kun hitaat laitteet (pilvisillat, Zigbee) kaikuttavat vanhan tilansa takaisin. Aseta 0 poistaaksesi käytöstä.",
+              "grace_period": "Kuinka kauan ryhmä näyttää uuden asetetun arvon, kun hitaat laitteet eivät ole vielä vahvistaneet sitä. Aseta 0 poistaaksesi käytöstä.",
               "expose_smart_sensors": "Luo ylimääräisiä anturientiteettejä ryhmän lämpötilalle ja kosteudelle (hyödyllinen kaavioihin).",
               "expose_member_entities": "Lisää 'entity_id'-ominaisuuden, joka listaa kaikki jäsenet, jotta lisätietonäkymä näyttää jäsenluettelon.",
               "expose_config": "Luo diagnostiikka-anturin (sensor.*_configuration), joka näyttää siirrettävät asetukset JSON-ominaisuutena. Hyödyllinen asetusten kopioimiseen ryhmien välillä automaatioiden avulla."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Virheellinen YAML-muoto ryhmän esiasetuksissa. Sen on oltava kelvollinen avain-arvo-kartoitus.",
       "preset_name_collision_notice": "Yhdellä tai useammalla ryhmän esiasetuksella on sama nimi kuin jäsenten omilla esiasetuksilla. Ryhmän esiasetus korvaa ne.",
       "sensor_loop_protection": "Climate Group Helper -entiteettiä ei voi käyttää ulkoisena anturina tai kalibrointikohteena — tämä loisi takaisinkytkentäsilmukan."
-    },
-    "abort": {
-      "no_changes": "Muutoksia ei havaittu."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Ei käytössä – Ikkunanohjaus on pois päältä",
         "enabled": "Käytössä – Ikkunanohjaus on aktiivinen"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Pois – Hylkää laitemuutokset",
-        "all": "Kaikki – Säilytä laitemuutokset ikkunoiden sulkemiseen asti",
-        "master_only": "Vain pääyksikkö – Säilytä vain pääyksikön muutokset"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Aseta ryhmän esiasetus",
-      "description": "Asettaa, muuttaa tai poistaa ryhmän ajonaikaisia esiasetuksia. Ne tulevat ryhmän asetusten konfiguraatioesiasetusten lisäksi ja ohittavat samannimisen.",
+      "description": "Asettaa, muuttaa tai poistaa ryhmän esiasetuksia. Ryhmän asetuksissa määritetyt esiasetukset säilyvät ennallaan; jos kahdella on sama nimi, palvelulla asetettu on voimassa.",
       "fields": {
         "payload": {
           "name": "Hyötykuorma",
-          "description": "Asetettavat ajonaikaiset esiasetukset YAML-muodossa tai kartoituksena. Arvoon null tai tyhjäksi asetettu esiasetus poistetaan. Tyhjä payload poistaa kaikki ajonaikaiset esiasetukset. Katso muoto ja esimerkit dokumentaatiosta."
+          "description": "Asetettavat esiasetukset YAML-muodossa tai kartoituksena. Arvoon null tai tyhjäksi asetettu esiasetus poistetaan. Tyhjä payload poistaa kaikki palvelulla asetetut esiasetukset. Katso muoto ja esimerkit dokumentaatiosta."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Ryhmän esiasetukset",
-          "description": "Poistaa kaikki ajonaikaiset esiasetukset. Konfiguraatioesiasetukset säilyvät ennallaan."
+          "description": "Poistaa kaikki palvelulla asetetut esiasetukset. Ryhmän asetuksissa määritetyt esiasetukset säilyvät ennallaan."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC-tila muuttui",
-      "temperature_target_changed": "Tavoitelämpötila muuttui",
-      "current_temperature_changed": "Nykyinen lämpötila muuttui",
-      "group_turned_on": "Ryhmä kytkettiin päälle",
-      "group_turned_off": "Ryhmä sammutettiin"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC-tila on",
-      "is_temperature_above": "Lämpötila on yli",
-      "is_temperature_below": "Lämpötila on alle",
-      "is_group_available": "Ryhmä on käytettävissä"
-    },
-    "action_type": {
-      "set_hvac_mode": "Aseta HVAC-tila",
-      "set_temperature": "Aseta lämpötila",
-      "turn_on": "Kytke päälle",
-      "turn_off": "Sammuta"
     }
   }
 }

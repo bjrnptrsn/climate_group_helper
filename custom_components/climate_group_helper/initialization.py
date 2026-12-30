@@ -440,9 +440,11 @@ def restore_state(group: ClimateGroupHelper, last_state: State) -> None:
             list(normalized_presets.keys()),
         )
 
+    # The target may name a device preset that a group preset of the same name
+    # has replaced since; a group preset's name never belongs in the target.
     # Must run after `restore_runtime_presets()`: a runtime-only preset is only
-    # virtual from then on, and a legacy target may still carry its name. Same
-    # predicate as the offered list, so target and `preset_modes` cannot drift.
+    # virtual from then on. Same predicate as the offered list, so target and
+    # `preset_modes` cannot drift.
     restored_preset = group.shared_target_state.preset_mode
     if (
         restored_preset is None or group.preset_manager.is_virtual(restored_preset)
@@ -469,17 +471,6 @@ def restore_state(group: ClimateGroupHelper, last_state: State) -> None:
                 group.entity_id,
                 last_virtual,
             )
-            # A legacy persisted target carried the virtual name; replace it with
-            # the native expectation — `PRESET_NONE` where the group offers it,
-            # otherwise no preset (`None`), since no device could select "none".
-            if group.shared_target_state.preset_mode == last_virtual:
-                group.shared_target_state = group.shared_target_state.update(
-                    preset_mode=(
-                        PRESET_NONE
-                        if group.preset_manager.offers_preset_none()
-                        else None
-                    )
-                )
 
     # Restore the manual schedule hold deadline (absolute; a past one is dropped
     # so the normal startup slot apply below/afterwards takes over).

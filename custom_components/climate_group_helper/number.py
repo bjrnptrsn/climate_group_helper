@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.number import NumberEntity, NumberMode, RestoreNumber
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -61,7 +62,8 @@ def clean_offset(value: Any, entity_id: str) -> float | None:
 def reset_group_offset(group: ClimateGroupHelper) -> None:
     """Clear the group offset and the schedule's ownership marker for it.
 
-    Sends nothing — the callers decide whether a push follows. The offset
+    Sends and publishes nothing — both are up to the callers: under a direct
+    temperature command the target still holds the old value here. The offset
     entity's callback is the complete path: it writes `run_state` *and* pulls
     the slider along. The direct write is the fallback for a group without
     that entity (disabled by the user).
@@ -79,8 +81,6 @@ def reset_group_offset(group: ClimateGroupHelper) -> None:
 
     if META_KEY_GROUP_OFFSET in group.run_state.config_overrides:
         group.run_state = group.run_state.clear_config_overrides({META_KEY_GROUP_OFFSET})
-
-    group.async_defer_or_update_ha_state()
 
 
 async def async_push_group_offset(group: ClimateGroupHelper) -> None:
@@ -128,6 +128,12 @@ async def async_setup_entry(
         _LOGGER.warning("[%s] Climate group entity not found for config entry, skipping number setup", config_entry.title)
         return
     if not group.advanced_mode:
+        # Left over from Advanced Mode, it would stay behind as unavailable. Home
+        # Assistant restores its ID, name and area when it is added again.
+        registry = er.async_get(hass)
+        if entity_id := registry.async_get_entity_id("number", DOMAIN, f"{group.unique_id}_group_offset"):
+            registry.async_remove(entity_id)
+            _LOGGER.debug("[%s] Removed group offset number %s (Simple Mode)", config_entry.title, entity_id)
         return
 
     async_add_entities([OffsetNumber(group)])

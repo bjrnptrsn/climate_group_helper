@@ -272,14 +272,6 @@ class WindowControlMode(StrEnum):
     ENABLED = "enabled"
 
 
-class AdoptManualChanges(StrEnum):
-    """Adopt manual changes options for window control."""
-
-    OFF = "off"
-    ALL = "all"
-    MASTER_ONLY = "master_only"
-
-
 class WindowControlAction(StrEnum):
     """Window control actions."""
 

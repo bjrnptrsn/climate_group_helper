@@ -19,9 +19,7 @@
       "empty_name": "Introduce un nombre para el grupo."
     },
     "abort": {
-      "already_configured": "Este grupo ya está configurado.",
-      "single_instance_allowed": "Solo se permite una instancia.",
-      "no_changes": "No se realizaron cambios."
+      "already_configured": "Este grupo ya está configurado."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Cómo resume el grupo las temperaturas objetivo de sus miembros.",
-              "temp_use_master": "Muestra el punto de ajuste de la entidad maestra como la temperatura objetivo del grupo en lugar del promedio de los miembros. Vuelve al promedio si la entidad maestra no está disponible. Solo afecta la visualización del estado del grupo. No controla ni sincroniza a los miembros (use Modo de sincronización: Master/Lock para eso).",
-              "temp_target_round": "Solo se aplica a valores enviados a dispositivos, no a valores actuales/visualizados.",
+              "temp_use_master": "El grupo muestra la temperatura objetivo de la entidad maestra en lugar del promedio. Esto solo afecta a la visualización, no controla los dispositivos.",
+              "temp_target_round": "Solo se aplica al valor objetivo que muestra el grupo, no a los valores enviados a dispositivos.",
               "temp_current_avg": "Cómo el grupo resume las lecturas de los sensores de sus miembros.",
-              "min_temp_off": "Envía la temperatura mínima del dispositivo (ej. 5°C) al apagar el grupo. Esto asegura que las válvulas estén completamente cerradas para la protección contra heladas.",
+              "min_temp_off": "También ajusta un dispositivo a su propia temperatura mínima cuando el grupo lo apaga, para que las válvulas se cierren por completo.",
               "temp_sensors": "Usar sensores externos en lugar de lecturas de miembros. Se convierten en la única fuente de verdad para la temperatura del grupo.",
               "temp_update_targets": "Escribir el valor del sensor externo en entidades numéricas (ej. offsets calibración TRV). Útil para mantener termostatos conscientes de la temperatura real.",
-              "temp_calibration_mode": "Absoluto: Enviar valor directamente. Offset: Enviar diferencia (Externo - TRV Interno). Escalado: Enviar como entero x100 (ej. 21.5 -> 2150).",
+              "temp_calibration_mode": "Cómo se escribe el valor del sensor externo en las entidades de calibración.",
               "temp_inverted_offset_targets": "Entidades de calibración de dispositivos que funcionan al revés: un offset más alto hace que el dispositivo informe de una temperatura más baja. Solo se usa en el modo Offset.",
               "calibration_heartbeat": "Forzar periódicamente la sincronización de calibración a entidades aunque la temperatura no haya cambiado. Poner a 0 para desactivar.",
               "calibration_ignore_off": "No enviar actualizaciones de calibración a los miembros que actualmente están apagados.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Cómo resume el grupo las humedades objetivo de sus miembros.",
-              "humidity_use_master": "Muestra el punto de ajuste de la entidad maestra como la humedad objetivo del grupo en lugar del promedio de los miembros. Vuelve al promedio si la entidad maestra no está disponible. Solo afecta la visualización del estado del grupo. No controla ni sincroniza a los miembros (use Modo de sincronización: Master/Lock para eso).",
-              "humidity_target_round": "Solo se aplica a valores enviados a dispositivos, no a valores actuales/visualizados.",
+              "humidity_use_master": "El grupo muestra la humedad objetivo de la entidad maestra en lugar del promedio. Esto solo afecta a la visualización, no controla los dispositivos.",
+              "humidity_target_round": "Solo se aplica al valor objetivo que muestra el grupo, no a los valores enviados a dispositivos.",
               "humidity_current_avg": "Cómo el grupo resume las lecturas de los sensores de sus miembros.",
               "humidity_sensors": "Usar sensores externos en lugar de lecturas de miembros. Se convierten en la única fuente de verdad para la humedad del grupo.",
               "humidity_update_targets": "Escribir el valor del sensor externo en entidades numéricas. Útil para calibración de deshumidificadores."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Respetar estado Off de miembros (Sincronización)"
             },
             "data_description": {
-              "sync_mode": "Qué hacer cuando un miembro cambia fuera del grupo. Desactivado: ignorar. Espejo: reflejar cambios. Bloqueo: revertir cambios. Espejo/Bloqueo: reflejar seleccionados, revertir no seleccionados. Maestro/Bloqueo: reflejar maestro, revertir otros. Solo adoptar: adoptar los cambios sin transmitirlos.",
+              "sync_mode": "Qué ocurre cuando un dispositivo miembro se cambia directamente.",
               "sync_attributes": "Define sobre qué atributos actúa el modo de sincronización. El tratamiento de los atributos seleccionados y no seleccionados (reflejar, revertir o ignorar) depende del modo elegido.",
-              "ignore_off_members_sync": "Los miembros apagados manualmente se ignoran. Su estado no se refleja ni se revierte. Nota: los comandos directos del grupo siempre llegan a todos los miembros."
+              "ignore_off_members_sync": "El modo de sincronización deja tranquilos los dispositivos apagados: su apagado no se refleja ni se revierte."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Activa o desactiva el control de ventanas: pausa la calefacción o baja la temperatura cuando se abre una ventana monitorizada.",
-              "window_adopt_manual_changes": "Conserva los cambios hechos directamente en un dispositivo mientras las ventanas están abiertas (los comandos enviados al grupo siempre actualizan el objetivo). Al cerrar las ventanas, los cambios adoptados de dispositivos solo se aplican con «Estado objetivo completo». Hasta entonces, se aplica la acción de ventana abierta.",
+              "window_adopt_manual_changes": "Permite que el modo de sincronización incorpore los cambios hechos directamente en un dispositivo con una ventana abierta.",
               "window_action": "Qué hacer al abrir una ventana: Apagar completamente o establecer una temperatura específica (ej. protección contra heladas).",
               "window_temperature": "Temperatura objetivo cuando se selecciona la acción 'Establecer temperatura'.",
               "window_restore_scope": "Qué se restaura al cerrar la ventana: todo el estado objetivo o solo el ajuste que cambió la Acción al abrir ventana.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Activa o desactiva el modo de ausencia automático cuando se detecta la ausencia.",
-              "presence_sensor": "La entidad que informa de la presencia en la habitación. Puede seleccionar varios sensores (p. ej. sensor de movimiento y teléfono). El estado 'on' o 'home' de cualquier sensor se trata como presencia.",
-              "presence_zone": "(Opcional) Selecciona las zonas donde se cuenta la presencia. Si se define, una persona solo se considera 'presente' cuando está en una de estas zonas. Si está vacío, la persona está 'presente' en cualquier zona (excepto 'not_home').",
-              "presence_action": "La acción de respaldo a realizar cuando se detecta la ausencia. Temperatura en ausencia (límite): mientras los dispositivos calientan, la temperatura en ausencia solo se usa si está por debajo del objetivo actual, y mientras enfrían, solo si está por encima. En otro caso se aplica como siempre.",
-              "presence_away_offset": "Desviación del objetivo actual cuando se está fuera (p. ej., -2° o +2°). Los cambios de programación durante la ausencia se aplican automáticamente.",
+              "presence_sensor": "Una o varias entidades que informan de presencia (p. ej., sensor de movimiento o teléfono). Basta con que cualquier sensor indique presencia.",
+              "presence_zone": "(Opcional) Una persona o un rastreador de dispositivo solo cuenta como presente cuando está en una de estas zonas.",
+              "presence_action": "Qué ocurre cuando no hay nadie.",
+              "presence_away_offset": "Desviación respecto a la temperatura objetivo del grupo durante la ausencia (p. ej., -2° o +2°).",
               "presence_away_temperature": "Temperatura objetivo en ausencia, con la acción Temperatura en ausencia (límite), es el límite.",
               "presence_away_preset": "Preset en ausencia (p. ej. 'eco', 'away').",
               "presence_away_delay": "Tiempo de espera tras detectar ausencia antes de activar el modo de ausencia.",
               "presence_return_delay": "Tiempo de espera tras detectar presencia antes de restaurar el estado anterior.",
-              "ignore_off_members_presence": "Deja en paz a los miembros apagados: al salir, al volver o en ambos casos. No se aplica cuando la acción de ausencia es «Apagar», ya que en ese caso el grupo apagó los miembros por sí mismo."
+              "ignore_off_members_presence": "Deja tranquilos los dispositivos apagados: al salir, al volver o en ambos casos."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Duración de la retención manual"
             },
             "data_description": {
-              "schedule_entity": "Selecciona una entidad schedule.* o calendar.*. Para entidades de programación, los datos del slot se leen de los atributos del slot. Para entidades de calendario, los datos del slot se leen como YAML del campo de descripción del evento. Claves admitidas: atributos climáticos y meta-keys.",
-              "schedule_fallback_payload": "Sustituye al horario principal fuera de sus franjas activas, por lo que no necesitas horarios continuos 24/7. La capa de anulación sigue funcionando igual y lo reemplaza mientras está activa. Mismo formato YAML que arriba (p. ej. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Capa de prioridad opcional (p. ej. un calendario de vacaciones). Cuando está activa, sus datos de slot anulan el programa principal. Los datos del slot se leen igual: atributos para entidades schedule.*, descripción YAML para entidades calendar.*.",
+              "schedule_entity": "Una entidad schedule.* o calendar.* que controla el grupo.",
+              "schedule_fallback_payload": "Se aplica fuera de las franjas activas del horario principal. Formato YAML, p. ej., temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Opcional) Un segundo horario o calendario (p. ej., un calendario de vacaciones) que reemplaza al horario principal mientras está activo.",
               "retain_service_changes_schedule": "Mantiene el horario principal, el bypass, el estado de reserva y la duración de la retención manual cambiados mediante servicio tras un reinicio. De lo contrario, vuelven a los valores predeterminados configurados.",
-              "ignore_off_members_schedule": "La Programación NO encenderá los miembros que estén actualmente APAGADOS.",
+              "ignore_off_members_schedule": "La programación deja tranquilos los dispositivos apagados.",
               "schedule_hold_duration": "Cuánto tiempo se mantiene un cambio manual (p. ej. temperatura, o encender/apagar el grupo manualmente) antes de que el horario retome con el intervalo entonces vigente. 0 desactiva la retención."
             }
           },
           "presets_section": {
             "name": "Ajustes preestablecidos de grupo",
-            "description": "Define tus propios ajustes preestablecidos con nombre para el grupo (p. ej. eco, guest, ventilate). Al seleccionar uno, sus atributos se aplican a todos los miembros a la vez. Un ajuste preestablecido del grupo prevalece sobre el de un miembro con el mismo nombre. Los preajustes de ejecución establecidos con el servicio set_group_preset se suman a los preajustes introducidos aquí y tienen prioridad sobre uno con el mismo nombre.",
+            "description": "Tus propios ajustes preestablecidos para el grupo (p. ej. eco, guest, ventilate). Un ajuste preestablecido se aplica a todos los miembros a la vez. Un ajuste preestablecido del grupo prevalece sobre el de un miembro con el mismo nombre.",
             "data": {
               "group_presets": "Ajustes preestablecidos de grupo (YAML)",
               "retain_service_changes_presets": "Conservar cambios realizados por servicio (Preajustes)"
             },
             "data_description": {
               "group_presets": "Tus ajustes preestablecidos en YAML: un nombre libre por ajuste, cada uno con los atributos que debe aplicar (temperature, hvac_mode, fan_mode, swing_mode). Un ajuste preestablecido aplica solo los atributos que enumera. Consulta la documentación para el formato y ejemplos listos para copiar.",
-              "retain_service_changes_presets": "Mantiene tras un reinicio los preajustes de ejecución establecidos con el servicio set_group_preset. Sin esta opción, el grupo arranca solo con los preajustes introducidos aquí."
+              "retain_service_changes_presets": "Mantiene tras un reinicio los preajustes establecidos con el servicio set_group_preset. Sin esta opción, el grupo arranca solo con los preajustes introducidos aquí."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Plantilla de miembro",
-            "description": "Presenta los miembros con capacidades que su dispositivo no ofrece de forma nativa. Plantilla de rango: los miembros con una sola consigna funcionan como dispositivos de rango calor/frío — los comandos de rango se convierten en calefacción o refrigeración según la temperatura actual de cada miembro. Plantilla de apagado: los calefactores sin modo apagado se apagan poniéndolos en calefacción a su propia temperatura mínima.",
+            "description": "Amplía los dispositivos con funciones que ellos mismos no ofrecen: Calor/Frío con una temperatura inferior y otra superior (plantilla de rango) o un modo apagado (plantilla de apagado).",
             "data": {
               "range_template_enabled": "Activar plantilla de rango",
               "range_template_deadband_action": "Acción en zona muerta",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Activar plantilla de apagado"
             },
             "data_description": {
-              "range_template_enabled": "Representa automáticamente todos los miembros de punto de ajuste único (sin calor/frío nativo) como dispositivos virtuales en modo rango.",
-              "range_template_deadband_action": "Acción a realizar cuando la temperatura actual está dentro del rango objetivo (zona muerta). 'Ninguna' no cambia el modo, pero mantiene un dispositivo que sigue calentando o enfriando en el límite correspondiente.",
-              "range_template_heat_entities": "Miembros que pueden calentar. Los miembros no listados no tienen restricciones (decide la capacidad física). Un rol solo puede restringir, nunca ampliar las capacidades de un dispositivo.",
-              "range_template_cool_entities": "Miembros que pueden enfriar. Los miembros no listados no tienen restricciones (decide la capacidad física). Un rol solo puede restringir, nunca ampliar las capacidades de un dispositivo.",
+              "range_template_enabled": "Ofrece Calor/Frío con una temperatura inferior y otra superior para dispositivos que solo admiten una única temperatura objetivo.",
+              "range_template_deadband_action": "Qué ocurre mientras la temperatura de un dispositivo está entre las temperaturas objetivo inferior y superior (zona muerta).",
+              "range_template_heat_entities": "(Opcional) Restringe los dispositivos a calentar. Los dispositivos que estén en ambas listas, o en ninguna, hacen todo lo que pueden.",
+              "range_template_cool_entities": "(Opcional) Restringe los dispositivos a enfriar. Los dispositivos que estén en ambas listas, o en ninguna, hacen todo lo que pueden.",
               "range_template_conditional": "Ofrecer Calor/Frío y el rango de temperatura solo mientras al menos un miembro accesible pueda calentar y uno pueda enfriar.",
               "range_template_humidity_enabled": "Dentro del rango de temperatura objetivo, cambia a la acción de humedad si la humedad supera el objetivo.",
               "range_template_humidity_action": "Acción a realizar cuando la humedad actual supera la humedad objetivo dentro de la banda muerta.",
-              "range_template_humidity_hysteresis": "Banda de histéresis de disparo Schmitt alrededor de la humedad objetivo para evitar ciclos rápidos.",
+              "range_template_humidity_hysteresis": "Franja alrededor de la humedad objetivo en la que no se conmuta nada, para evitar ciclos rápidos.",
               "range_template_humidity_deactivation_delay": "Retardo antes de desactivar la acción de humedad tras descender por debajo del umbral.",
-              "off_template_enabled": "Los calefactores sin modo apagado se ponen en calefacción a su propia temperatura mínima cuando el grupo se apaga. Un calefactor en su temperatura mínima cuenta entonces como apagado. Para dispositivos con modo apagado, usa en su lugar 'Temperatura mínima al apagar'."
+              "off_template_enabled": "Pone los calefactores sin modo apagado en calefacción a su propia temperatura mínima cuando el grupo se apaga. Un calefactor en su temperatura mínima cuenta entonces como apagado."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Exponer sensor de configuración"
             },
             "data_description": {
-              "switch_action": "Lo que reciben los dispositivos mientras el interruptor principal está apagado: Apagar, Establecer temperatura (una consigna fija, p. ej. protección antiheladas, que solo cambia la consigna de los dispositivos en marcha) o Liberar dispositivos (el grupo deja los dispositivos en paz y los controlas directamente).",
+              "switch_action": "Qué ocurre mientras el interruptor principal está apagado.",
               "switch_temperature": "Temperatura objetivo cuando se selecciona la acción 'Establecer temperatura'.",
               "debounce_delay": "Tiempo de espera antes de enviar comandos. Valores más altos evitan comandos de 'fuego rápido' al deslizar controles.",
               "retry_attempts": "Cuántas veces reenviar un comando si un dispositivo no responde. Poner a 0 para desactivar.",
               "retry_delay": "Pausa entre intentos. Dar un momento a los dispositivos para recuperarse puede mejorar la fiabilidad.",
               "force_retry": "Siempre reintenta enviar comandos a todos los miembros, incluso si ya informan el estado objetivo.",
               "member_command_delay": "Pausa entre comandos a cada miembro individual. Ayuda cuando controlar varios dispositivos a la vez sobrecarga tu red o puente (p. ej. emisores IR, algunos coordinadores Zigbee). Pon 0 para desactivar.",
-              "grace_period": "Cuánto tiempo muestra el grupo el valor enviado antes de cambiar al promedio de los miembros. Evita el parpadeo de la UI cuando dispositivos lentos (puentes Cloud, Zigbee) devuelven su estado antiguo. Establecer en 0 para desactivar.",
+              "grace_period": "Cuánto tiempo muestra el grupo un valor recién establecido mientras los dispositivos lentos aún no lo han confirmado. Establecer en 0 para desactivar.",
               "expose_smart_sensors": "Crea entidades de sensor adicionales para temperatura y humedad del grupo (útil para gráficos).",
               "expose_member_entities": "Añade el atributo 'entity_id' con todos los miembros para que el diálogo de más información muestre la lista de miembros.",
               "expose_config": "Crea un sensor de diagnóstico (sensor.*_configuration) que expone los ajustes portátiles como un atributo JSON. Útil para copiar ajustes entre grupos mediante automatizaciones."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Formato YAML no válido en los ajustes preestablecidos de grupo. Debe ser una asignación clave-valor válida.",
       "preset_name_collision_notice": "Uno o más ajustes preestablecidos de grupo comparten nombre con los ajustes nativos de los miembros. La definición del grupo los anulará.",
       "sensor_loop_protection": "No se puede usar una entidad Climate Group Helper como sensor externo o destino de calibración — esto crearía un bucle de retroalimentación."
-    },
-    "abort": {
-      "no_changes": "No se detectaron cambios."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Desactivado – El control de ventanas está inactivo",
         "enabled": "Activado – El control de ventanas está activo"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Desactivado – Descartar cambios de dispositivos",
-        "all": "Todos – Conservar cambios de dispositivos hasta cerrar las ventanas",
-        "master_only": "Solo principal – Conservar solo cambios del dispositivo principal"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Establecer preajuste de grupo",
-      "description": "Establece, cambia o elimina los preajustes de ejecución del grupo. Se suman a los preajustes de configuración de los ajustes del grupo y tienen prioridad sobre uno con el mismo nombre.",
+      "description": "Establece, cambia o elimina preajustes del grupo. Los preajustes de los ajustes del grupo se mantienen sin cambios; si dos tienen el mismo nombre, se aplica el establecido con el servicio.",
       "fields": {
         "payload": {
           "name": "Carga útil",
-          "description": "Los preajustes de ejecución a establecer, como YAML o mapeo. Un preajuste establecido en null o vacío se elimina. Un payload vacío elimina todos los preajustes de ejecución. Consulta la documentación para ver el formato y ejemplos."
+          "description": "Los preajustes a establecer, como YAML o mapeo. Un preajuste establecido en null o vacío se elimina. Un payload vacío elimina todos los preajustes establecidos con el servicio. Consulta la documentación para ver el formato y ejemplos."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Preajustes de grupo",
-          "description": "Elimina todos los preajustes de ejecución. Los preajustes de configuración se mantienen sin cambios."
+          "description": "Elimina todos los preajustes establecidos con el servicio. Los preajustes de los ajustes del grupo se mantienen sin cambios."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "Modo HVAC cambiado",
-      "temperature_target_changed": "Temperatura objetivo cambiada",
-      "current_temperature_changed": "Temperatura actual cambiada",
-      "group_turned_on": "Grupo encendido",
-      "group_turned_off": "Grupo apagado"
-    },
-    "condition_type": {
-      "is_hvac_mode": "Modo HVAC es",
-      "is_temperature_above": "Temperatura está por encima",
-      "is_temperature_below": "Temperatura está por debajo",
-      "is_group_available": "Grupo está disponible"
-    },
-    "action_type": {
-      "set_hvac_mode": "Establecer modo HVAC",
-      "set_temperature": "Establecer temperatura",
-      "turn_on": "Encender",
-      "turn_off": "Apagar"
     }
   }
 }

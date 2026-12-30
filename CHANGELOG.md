@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.22.1 - 2026-12-30
+
+### ✨ Improvements
+
+*   **Adopt Manual Changes**: Now a simple on/off switch — the Sync Mode decides which devices count. Existing settings are migrated automatically.
+
+*   **Applying a Saved Configuration**: Values the group cannot use are now skipped and listed in an error message instead of rejecting the whole configuration.
+
+*   **Clearer Settings and Documentation**: The help texts in the group settings are shorter, and the documentation is easier to follow.
+
+### 🐛 Bug Fixes
+
+*   **Switching to Simple Mode**: The Group Offset and the Main Switch no longer stay behind as unavailable entities.
+
 ## 1.22.0 - 2026-12-22
 
 ### ✨ Improvements

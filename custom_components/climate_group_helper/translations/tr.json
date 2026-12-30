@@ -19,9 +19,7 @@
       "empty_name": "Grup için bir ad girin."
     },
     "abort": {
-      "already_configured": "Bu grup zaten yapılandırılmış.",
-      "single_instance_allowed": "Yalnızca bir örneğe izin verilir.",
-      "no_changes": "Herhangi bir değişiklik yapılmadı."
+      "already_configured": "Bu grup zaten yapılandırılmış."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Grubun, üyelerinin hedef sıcaklıklarını nasıl özetlediği.",
-              "temp_use_master": "Üye ortalaması yerine ana varlığın ayar noktasını grubun hedef sıcaklığı olarak göster. Ana varlık kullanılamıyorsa ortalamaya geri döner. Yalnızca grup durumunun nasıl görüntülendiğini etkiler — üyeleri kontrol etmez veya senkronize etmez (bunun için Sync Mode: Master/Lock kullanın).",
-              "temp_target_round": "Yalnızca cihazlara gönderilen değerler için geçerlidir, mevcut/görüntülenen değerler için değil.",
+              "temp_use_master": "Grup, ortalama yerine ana varlığın hedef sıcaklığını gösterir. Bu yalnızca görüntülemeyi etkiler, cihazları kontrol etmez.",
+              "temp_target_round": "Yalnızca grubun gösterdiği hedef değer için geçerlidir, cihazlara gönderilen değerler için değil.",
               "temp_current_avg": "Grubun üyelerinin sensör okumalarını nasıl özetlediği.",
-              "min_temp_off": "Grup kapatıldığında cihazın minimum sıcaklığını (örn. 5°C) gönderir. Bu, donma korumasi için vanaların tamamen kapalı olmasını sağlar.",
+              "min_temp_off": "Grup bir cihazı kapattığında onu kendi minimum sıcaklığına da ayarlar, böylece vanalar tamamen kapanır.",
               "temp_sensors": "Üye okumaları yerine harici sensörler kullanın. Bunlar grubun sıcaklığı için tek doğruluk kaynağı olur.",
               "temp_update_targets": "Harici sensör değerini number varlıklarına yazın (örn. TRV kalibrasyon ofsetleri). Termostatları gerçek oda sıcaklığından haberdar tutmak için kullanışlıdır.",
-              "temp_calibration_mode": "Mutlak: değeri doğrudan gönder. Ofset: farkı gönder (Harici - TRV Dahili). Ölçekli: Tam sayı x100 olarak gönder (örn. 21.5 -> 2150).",
+              "temp_calibration_mode": "Harici sensör değerinin kalibrasyon varlıklarına nasıl yazılacağı.",
               "temp_inverted_offset_targets": "Ters çalışan cihazların kalibrasyon varlıkları: daha yüksek ofset cihazın daha düşük sıcaklık bildirmesine neden olur. Yalnızca Ofset modunda kullanılır.",
               "calibration_heartbeat": "Sıcaklık değişmese bile kalibrasyonu periyodik olarak varlıklara zorla senkronize edin. Devre dışı bırakmak için 0 olarak ayarlayın.",
               "calibration_ignore_off": "Şu anda kapalı olan üyelere kalibrasyon güncellemeleri gönderme.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Grubun, üyelerinin hedef nem değerlerini nasıl özetlediği.",
-              "humidity_use_master": "Üye ortalaması yerine ana varlığın ayar noktasını grubun hedef nemi olarak göster. Ana varlık kullanılamıyorsa ortalamaya geri döner. Yalnızca grup durumunun nasıl görüntülendiğini etkiler — üyeleri kontrol etmez veya senkronize etmez (bunun için Sync Mode: Master/Lock kullanın).",
-              "humidity_target_round": "Yalnızca cihazlara gönderilen değerler için geçerlidir, mevcut/görüntülenen değerler için değil.",
+              "humidity_use_master": "Grup, ortalama yerine ana varlığın hedef nemini gösterir. Bu yalnızca görüntülemeyi etkiler, cihazları kontrol etmez.",
+              "humidity_target_round": "Yalnızca grubun gösterdiği hedef değer için geçerlidir, cihazlara gönderilen değerler için değil.",
               "humidity_current_avg": "Grubun üyelerinin sensör okumalarını nasıl özetlediği.",
               "humidity_sensors": "Üye okumaları yerine harici sensörler kullanın. Bunlar grubun nemi için tek doğruluk kaynağı olur.",
               "humidity_update_targets": "Harici sensör değerini number varlıklarına yazın. Nem alma cihazı kalibrasyonu için kullanışlıdır."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Üyenin Kapalı Durumuna Saygı Göster (Senkronizasyon)"
             },
             "data_description": {
-              "sync_mode": "Bir üye grup dışından değiştirildiğinde ne yapılacağı. Devre dışı: yoksay. Yansıt: değişiklikleri yansıt. Kilitle: değişiklikleri geri al. Yansıt/Kilitle: seçilen öznitelikleri yansıt, diğerlerini geri al. Master/Kilitle: ana varlığı yansıt, diğerlerini geri al. Yalnızca benimse: değişiklikleri aktarmadan benimse.",
+              "sync_mode": "Bir üye cihaz doğrudan değiştirildiğinde ne olacağı.",
               "sync_attributes": "Senkronizasyon Modunun hangi özniteliklerde etkili olduğunu tanımlar. Seçilen ve seçilmeyen özniteliklerin işlenmesi (Yansıtma, Geri Alma veya Yoksayma) seçilen moda bağlıdır.",
-              "ignore_off_members_sync": "Manuel olarak kapatılan üyeler kendi haline bırakılır. Durumları ne yansıtılır ne de geri alınır. Not: doğrudan grup komutları bu ayardan bağımsız olarak her zaman tüm üyelere ulaşır."
+              "ignore_off_members_sync": "Senkronizasyon Modu kapalı cihazları kendi haline bırakır: kapalı durumları ne yansıtılır ne de geri alınır."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Pencere kontrolünü açar veya kapatır: izlenen bir pencere açıldığında ısıtmayı duraklatır veya sıcaklığı düşürür.",
-              "window_adopt_manual_changes": "Pencereler açıkken doğrudan bir cihazda yapılan değişiklikleri sakla (gruba gönderilen komutlar hedef durumu her zaman günceller). Pencereler kapanırken kabul edilen cihaz değişiklikleri yalnızca \"Tüm Hedef Durum\" ile uygulanır. O zamana kadar Pencere Açık Eylemi geçerlidir.",
+              "window_adopt_manual_changes": "Pencere açıkken doğrudan bir cihazda yapılan değişikliklerin Senkronizasyon Modu tarafından devralınmasına izin verir.",
               "window_action": "Pencere açıldığında ne yapılacağı: tamamen kapat veya belirli bir sıcaklık ayarla (örn. donma koruması).",
               "window_temperature": "'Sıcaklık' eylemi seçildiğinde ayarlanacak hedef sıcaklık.",
               "window_restore_scope": "Pencere kapandığında neyin geri yükleneceği: tüm hedef durum veya yalnızca Pencere Açık Eylemi'nin değiştirdiği ayar.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Yokluk algılandığında otomatik uzakta-yedek eylemini etkinleştirin veya devre dışı bırakın.",
-              "presence_sensor": "Oda varlığını bildiren varlık. Birden fazla sensör seçebilirsiniz (örn. hareket sensörü ve telefon). Herhangi bir 'on' veya 'home' durumu mevcut olarak kabul edilir.",
-              "presence_zone": "(İsteğe bağlı) Varlığın sayıldığı bölgeleri seçin. Tanımlanmışsa, bir kişi yalnızca bu bölgelerden birindeyken 'mevcut'tur. Boşsa, kişi herhangi bir bölgede 'mevcut'tur ('not_home' hariç).",
-              "presence_action": "Yokluk algılandığında gerçekleştirilecek yedek eylem. Uzakta Sıcaklığı (Sınır): cihazlar ısıtırken uzakta sıcaklığı yalnızca mevcut hedefin altındaysa kullanılır, soğuturken ise yalnızca üstündeyse. Aksi halde her zamanki gibi ayarlanır.",
-              "presence_away_offset": "Uzaktayken mevcut hedeften ofset (örn. -2° veya +2°). Yokluk sırasındaki program değişiklikleri otomatik olarak uygulanır.",
+              "presence_sensor": "Varlık bildiren bir veya daha fazla varlık (örn. hareket sensörü veya telefon). Herhangi bir sensörün varlık bildirmesi yeterlidir.",
+              "presence_zone": "(İsteğe bağlı) Bir kişi veya cihaz izleyicisi yalnızca bu bölgelerden birindeyken mevcut sayılır.",
+              "presence_action": "Kimse yokken ne olacağı.",
+              "presence_away_offset": "Uzaktayken grubun hedef sıcaklığından sapma (örn. -2° veya +2°).",
               "presence_away_temperature": "Uzaktayken ayarlanacak sıcaklık, Uzakta Sıcaklığı (Sınır) eyleminde bu sınırdır.",
               "presence_away_preset": "Uzaktayken etkinleştirilecek ön ayar modu.",
               "presence_away_delay": "Sensör yokluğu bildirdikten sonra uzakta modunu etkinleştirmeden önce beklenecek süre.",
               "presence_return_delay": "Sensör varlığı bildirdikten sonra geri yüklemeden önce beklenecek süre.",
-              "ignore_off_members_presence": "Kapalı üyeleri rahat bırakır — ayrılırken, dönerken veya her ikisinde. Yokluk eylemi \"Kapat\" olduğunda geçerli değildir, çünkü üyeleri grubun kendisi kapatmıştır."
+              "ignore_off_members_presence": "Kapalı cihazları kendi haline bırakır — ayrılırken, dönerken veya her ikisinde."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Manuel tutma süresi"
             },
             "data_description": {
-              "schedule_entity": "Bir schedule.* veya calendar.* varlığı seçin. Program varlıkları için zaman aralığı verileri, aralığın özniteliklerinden okunur. Takvim varlıkları için zaman aralığı verileri, etkinliğin description alanından YAML olarak okunur. Desteklenen anahtarlar: iklim öznitelikleri ve meta anahtarlar.",
-              "schedule_fallback_payload": "Ana programın etkin blokları dışında onun yerine geçer, böylece kesintisiz 24/7 programlara gerek kalmaz. Baypas katmanı her zamanki gibi çalışmaya devam eder ve etkinken bunu geçersiz kılar. Yukarıdakiyle aynı YAML biçimi (ör. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "İsteğe bağlı daha yüksek öncelikli katman (örn. bir tatil takvimi). Etkin olduğunda, zaman aralığı verileri ana programı geçersiz kılar. Zaman aralığı verileri aynı şekilde okunur: schedule.* varlıkları için öznitelikler, calendar.* varlıkları için YAML açıklaması.",
+              "schedule_entity": "Grubu kontrol eden bir schedule.* veya calendar.* varlığı.",
+              "schedule_fallback_payload": "Ana programın etkin blokları dışında geçerlidir. YAML biçimi, örn. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(İsteğe bağlı) Etkin olduğu sürece ana programı geçersiz kılan ikinci bir program veya takvim (örn. tatil takvimi).",
               "retain_service_changes_schedule": "Hizmet aracılığıyla değiştirilen ana programı, baypası, yedek durumu ve manuel tutma süresini yeniden başlatmadan sonra korur. Aksi takdirde yapılandırılmış varsayılanlara sıfırlanır.",
-              "ignore_off_members_schedule": "Program, şu anda kapalı olan üyeleri AÇMAZ.",
+              "ignore_off_members_schedule": "Program kapalı cihazları kendi haline bırakır.",
               "schedule_hold_duration": "Manuel bir değişikliğin (örn. sıcaklık veya grubu elle açıp kapatma) ne kadar süre tutulacağı. Bu sürenin sonunda program o sırada geçerli olan zaman dilimiyle devam eder. 0 değeri tutmayı devre dışı bırakır."
             }
           },
           "presets_section": {
             "name": "Grup Ön Ayarları",
-            "description": "Grup için kendi adlandırılmış ön ayarlarınızı tanımlayın (ör. eco, guest, ventilate). Birini seçtiğinizde öznitelikleri tüm üyelere aynı anda uygulanır. Bir grup ön ayarı, aynı ada sahip bir üye ön ayarını geçersiz kılar. set_group_preset servisiyle ayarlanan çalışma zamanı ön ayarları burada girilen ön ayarlara eklenir ve aynı adlı olanın önüne geçer.",
+            "description": "Grup için kendi ön ayarlarınız (ör. eco, guest, ventilate). Bir ön ayar tüm üyeler için aynı anda geçerlidir. Bir grup ön ayarı, aynı ada sahip bir üye ön ayarını geçersiz kılar.",
             "data": {
               "group_presets": "Grup Ön Ayarları (YAML)",
               "retain_service_changes_presets": "Servis Aracılığıyla Yapılan Değişiklikleri Koru (Ön Ayarlar)"
             },
             "data_description": {
               "group_presets": "YAML biçiminde ön ayarlarınız: her ön ayar için serbestçe seçilen bir ad ve uygulanacak öznitelikler (temperature, hvac_mode, fan_mode, swing_mode). Bir ön ayar yalnızca listelediği öznitelikleri uygular. Biçim ve kopyalamaya hazır örnekler için belgelere bakın.",
-              "retain_service_changes_presets": "set_group_preset servisiyle ayarlanan çalışma zamanı ön ayarlarını yeniden başlatmadan sonra korur. Bu seçenek olmadan grup yalnızca burada girilen ön ayarlarla başlar."
+              "retain_service_changes_presets": "set_group_preset servisiyle ayarlanan ön ayarları yeniden başlatmadan sonra korur. Bu seçenek olmadan grup yalnızca burada girilen ön ayarlarla başlar."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Üye Şablonu",
-            "description": "Üyeleri, cihazlarının yerel olarak sunmadığı yeteneklerle gösterir. Aralık Şablonu: tek ayar noktalı üyeler ısıtma/soğutma aralığı cihazları gibi çalışır — aralık komutları her üyenin mevcut sıcaklığına göre ısıtmaya veya soğutmaya dönüşür. Kapatma Şablonu: kapalı modu olmayan ısıtıcılar, kendi minimum sıcaklıklarında ısıtmaya ayarlanarak kapatılır.",
+            "description": "Cihazları kendilerinin sunmadığı işlevlerle genişletir: alt ve üst sıcaklıkla Isıtma/Soğutma (Aralık Şablonu) veya kapalı modu (Kapatma Şablonu).",
             "data": {
               "range_template_enabled": "Aralık Şablonunu Etkinleştir",
               "range_template_deadband_action": "Ölü Bant Eylemi",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Kapatma Şablonunu Etkinleştir"
             },
             "data_description": {
-              "range_template_enabled": "Tüm tek ayar noktalı üyeleri (yerel ısıtma/soğutma desteği olmadan) otomatik olarak sanal aralık modu cihazları olarak oluşturur.",
-              "range_template_deadband_action": "Mevcut sıcaklık hedef aralığın içindeyken (ölü bant) gerçekleştirilecek eylem. 'Hiçbiri' modu değiştirmez, ancak ısıtmaya veya soğutmaya devam eden bir cihazı ilgili sınırda tutar.",
-              "range_template_heat_entities": "Isıtmasına izin verilen üyeler. Listede olmayan üyeler sınırsızdır (fiziksel kapasite karar verir). Bir rol yalnızca kısıtlayabilir, bir cihazın yeteneklerini asla genişletemez.",
-              "range_template_cool_entities": "Soğutmasına izin verilen üyeler. Listede olmayan üyeler sınırsızdır (fiziksel kapasite karar verir). Bir rol yalnızca kısıtlayabilir, bir cihazın yeteneklerini asla genişletemez.",
+              "range_template_enabled": "Yalnızca tek bir hedef sıcaklığı olan cihazlar için alt ve üst sıcaklıkla Isıtma/Soğutma sunar.",
+              "range_template_deadband_action": "Bir cihazın sıcaklığı alt ve üst hedef sıcaklıklar arasındayken (ölü bant) ne olacağı.",
+              "range_template_heat_entities": "(İsteğe bağlı) Cihazları ısıtma ile sınırlar. Her iki listede de bulunan veya hiçbirinde bulunmayan cihazlar yapabildiklerini yapar.",
+              "range_template_cool_entities": "(İsteğe bağlı) Cihazları soğutma ile sınırlar. Her iki listede de bulunan veya hiçbirinde bulunmayan cihazlar yapabildiklerini yapar.",
               "range_template_conditional": "Isıtma/Soğutma ve sıcaklık aralığını yalnızca ulaşılabilir en az bir üye ısıtabiliyor ve biri soğutabiliyorken sun.",
               "range_template_humidity_enabled": "Hedef sıcaklık aralığındayken nem hedef nemi aşarsa nem eylemine geçin.",
               "range_template_humidity_action": "Ölü bölgedeyken mevcut nem hedef nemi aştığında gerçekleştirilecek eylem.",
-              "range_template_humidity_hysteresis": "Hızlı döngüyü önlemek için hedef nem etrafındaki Schmitt tetikleyici histerezis bandı.",
+              "range_template_humidity_hysteresis": "Hızlı açılıp kapanmayı önlemek için hedef nem etrafında geçiş yapılmayan aralık.",
               "range_template_humidity_deactivation_delay": "Eşiğin altına düşüldükten sonra nem eylemini devre dışı bırakmadan önceki gecikme.",
-              "off_template_enabled": "Kapalı modu olmayan ısıtıcılar, grup kapatıldığında kendi minimum sıcaklıklarında ısıtmaya ayarlanır. Minimum sıcaklığında duran bir ısıtıcı bu durumda kapalı sayılır. Kapalı modu olan cihazlar için bunun yerine 'Kapalıyken Minimum Sıcaklık' seçeneğini kullanın."
+              "off_template_enabled": "Grup kapatıldığında kapalı modu olmayan ısıtıcıları kendi minimum sıcaklıklarında ısıtmaya ayarlar. Minimum sıcaklığındaki bir ısıtıcı bu durumda kapalı sayılır."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Yapılandırma Sensörünü Göster"
             },
             "data_description": {
-              "switch_action": "Ana anahtar kapalıyken cihazların aldığı: Kapat, Sıcaklık Ayarla (sabit bir ayar noktası, ör. donma koruması – yalnızca çalışan cihazların ayar noktasını değiştirir) veya Cihazları Serbest Bırak (grup cihazlara dokunmaz ve onları doğrudan siz kontrol edersiniz).",
+              "switch_action": "Ana anahtar kapalıyken ne olacağı.",
               "switch_temperature": "'Sıcaklık Ayarla' eylemi seçildiğinde ayarlanacak hedef sıcaklık.",
               "debounce_delay": "Komutları göndermeden önce beklenecek süre. Daha yüksek değerler, kontrolleri kaydırırken 'hızlı ateş' komutlarını önler, ancak daha yavaş hissettirir.",
               "retry_attempts": "Bir cihaz yanıt vermezse bir komutun kaç kez yeniden gönderileceği. Devre dışı bırakmak için 0 olarak ayarlayın.",
               "retry_delay": "Yeniden deneme girişimleri arasındaki duraklama. Cihazlara toparlanmaları için bir an vermek güvenilirliği artırabilir.",
               "force_retry": "Hedef durumu zaten bildiriyor olsalar bile komutları her zaman tüm üyelere yeniden gönder.",
               "member_command_delay": "Her bir üyeye gönderilen komutlar arasındaki bekleme süresi. Birden fazla cihazı aynı anda kontrol etmenin ağınızı veya köprünüzü aşırı yüklediği durumlarda faydalıdır (örn. IR vericiler, bazı Zigbee koordinatörleri). Devre dışı bırakmak için 0 yapın.",
-              "grace_period": "Grubun, üye ortalamasına geçmeden önce komut verilen değeri ne kadar süreyle göstereceği. Yavaş cihazlar (bulut köprüleri, Zigbee) eski durumlarını geri yansıttığında arayüz titremesini önler. Devre dışı bırakmak için 0 olarak ayarlayın.",
+              "grace_period": "Yavaş cihazlar henüz onaylamamışken grubun yeni ayarlanan değeri ne kadar süre göstereceği. Devre dışı bırakmak için 0 olarak ayarlayın.",
               "expose_smart_sensors": "Grubun sıcaklığı ve nemi için ekstra sensör varlıkları oluşturur (grafikler için kullanışlıdır).",
               "expose_member_entities": "Daha fazla bilgi penceresinin üye listesini göstermesi için tüm üyeleri listeleyen 'entity_id' özniteliğini ekler.",
               "expose_config": "Taşınabilir ayarları bir JSON özniteliği olarak açığa çıkaran bir tanılama sensörü (sensor.*_configuration) oluşturur. Otomasyonlar aracılığıyla gruplar arasında ayarları kopyalamak için kullanışlıdır."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Grup Ön Ayarlarında geçersiz YAML biçimi. Geçerli bir anahtar-değer eşlemesi olmalıdır.",
       "preset_name_collision_notice": "Bir veya daha fazla grup ön ayarı, üyelerin yerel ön ayarlarıyla aynı adı paylaşıyor. Grup tanımı bunları geçersiz kılacaktır.",
       "sensor_loop_protection": "Bir Climate Group Helper varlığı harici sensör veya kalibrasyon hedefi olarak kullanılamaz — bu bir geri besleme döngüsü oluşturur."
-    },
-    "abort": {
-      "no_changes": "Herhangi bir değişiklik algılanmadı."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Devre Dışı – Pencere kontrolü etkin değil",
         "enabled": "Etkin – Pencere kontrolü aktif"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Kapalı – Cihaz değişikliklerini at",
-        "all": "Tümü – Cihaz değişikliklerini pencereler kapanana kadar sakla",
-        "master_only": "Yalnızca Ana Varlık – Yalnızca ana cihazdaki değişiklikleri sakla"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Grup Ön Ayarını Ayarla",
-      "description": "Grubun çalışma zamanı ön ayarlarını ayarlar, değiştirir veya kaldırır. Bunlar grup ayarlarındaki yapılandırma ön ayarlarına eklenir ve aynı adlı olanın önüne geçer.",
+      "description": "Grup ön ayarlarını ayarlar, değiştirir veya kaldırır. Grup ayarlarındaki ön ayarlar olduğu gibi kalır; aynı ada sahip iki ön ayardan servisle ayarlanan geçerlidir.",
       "fields": {
         "payload": {
           "name": "Veri Yükü",
-          "description": "Ayarlanacak çalışma zamanı ön ayarları, YAML veya harita olarak. null veya boş olarak ayarlanan bir ön ayar kaldırılır. Boş bir payload tüm çalışma zamanı ön ayarlarını kaldırır. Biçim ve örnekler için belgelere bakın."
+          "description": "Ayarlanacak ön ayarlar, YAML veya harita olarak. null veya boş olarak ayarlanan bir ön ayar kaldırılır. Boş bir payload servisle ayarlanan tüm ön ayarları kaldırır. Biçim ve örnekler için belgelere bakın."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Grup Ön Ayarları",
-          "description": "Tüm çalışma zamanı ön ayarlarını kaldırır. Yapılandırma ön ayarları olduğu gibi kalır."
+          "description": "Servisle ayarlanan tüm ön ayarları kaldırır. Grup ayarlarındaki ön ayarlar olduğu gibi kalır."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC modu değişti",
-      "temperature_target_changed": "Hedef sıcaklık değişti",
-      "current_temperature_changed": "Mevcut sıcaklık değişti",
-      "group_turned_on": "Grup açıldı",
-      "group_turned_off": "Grup kapatıldı"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC modu şu",
-      "is_temperature_above": "Sıcaklık şundan yüksek",
-      "is_temperature_below": "Sıcaklık şundan düşük",
-      "is_group_available": "Grup kullanılabilir"
-    },
-    "action_type": {
-      "set_hvac_mode": "HVAC Modu Ayarla",
-      "set_temperature": "Sıcaklık Ayarla",
-      "turn_on": "Aç",
-      "turn_off": "Kapat"
     }
   }
 }

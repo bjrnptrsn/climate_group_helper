@@ -16,6 +16,7 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_OFF
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -42,6 +43,12 @@ async def async_setup_entry(
         _LOGGER.warning("[%s] Climate group entity not found for config entry, skipping switch setup", config_entry.title)
         return
     if not group.advanced_mode:
+        # Left over from Advanced Mode, it would stay behind as unavailable. Home
+        # Assistant restores its ID, name and area when it is added again.
+        registry = er.async_get(hass)
+        if entity_id := registry.async_get_entity_id("switch", DOMAIN, f"{group.unique_id}_control_switch"):
+            registry.async_remove(entity_id)
+            _LOGGER.debug("[%s] Removed main switch %s (Simple Mode)", config_entry.title, entity_id)
         return
 
     async_add_entities([ControlSwitch(group)])

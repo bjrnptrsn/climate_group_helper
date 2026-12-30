@@ -99,7 +99,6 @@ from .const import (
     DEFAULT_RANGE_TEMPLATE_HUMIDITY_HYSTERESIS,
     DEFAULT_SUPPORTED_FEATURES,
     DOMAIN,
-    AdoptManualChanges,
     AverageOption,
     FeatureStrategy,
     HvacModeStrategy,
@@ -261,7 +260,7 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         self.humidity_update_target_entity_ids = _get_adv(CONF_HUMIDITY_UPDATE_TARGETS, [])
         self._expose_member_entities: bool = _get_adv(CONF_EXPOSE_MEMBER_ENTITIES, False)
         self.min_temp_off = _get_adv(CONF_MIN_TEMP_OFF, False)
-        self._window_adopt_manual_changes = _get_adv(CONF_WINDOW_ADOPT_MANUAL_CHANGES, AdoptManualChanges.OFF)
+        self._window_adopt_manual_changes: bool = _get_adv(CONF_WINDOW_ADOPT_MANUAL_CHANGES, False)
         self._temp_offset_map: dict[str, float] = _get_adv(CONF_MEMBER_TEMP_OFFSETS, {})
         self._member_offset_correction: bool = _get_adv(CONF_MEMBER_OFFSET_CORRECTION, True)
         self._ignore_off_members_temperature: bool = _get_adv(CONF_IGNORE_OFF_MEMBERS_TEMPERATURE, False)
@@ -345,14 +344,12 @@ class ClimateGroupHelper(GroupEntity, ClimateEntity, RestoreEntity):
         self.isolation_pre_action_presets: dict[str, str | None] = {}
         # Selected by slot number, not by list position: a rule deleted in a
         # visible slot shortens the list, and a positional slice would then pull
-        # a hidden rule into the active range. Rules without the field fall back
-        # to their list position — what it meant before the migration filled it
-        # in, so an un-migrated entry behaves exactly as it did before.
+        # a hidden rule into the active range.
         self.member_isolation_handlers: list[MemberIsolationHandler] = (
             [
-                MemberIsolationHandler(self, rule, index)
-                for index, rule in enumerate(isolation_rules, start=1)
-                if rule.get(CONF_ISOLATION_SLOT, index) <= isolation_rule_count
+                MemberIsolationHandler(self, rule)
+                for rule in isolation_rules
+                if rule[CONF_ISOLATION_SLOT] <= isolation_rule_count
             ]
             if self.advanced_mode else []
         )

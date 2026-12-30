@@ -19,9 +19,7 @@
       "empty_name": "Wprowadź nazwę grupy."
     },
     "abort": {
-      "already_configured": "Ta grupa jest już skonfigurowana.",
-      "single_instance_allowed": "Dozwolona jest tylko jedna instancja.",
-      "no_changes": "Nie wprowadzono żadnych zmian."
+      "already_configured": "Ta grupa jest już skonfigurowana."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "Jak grupa podsumowuje docelowe temperatury swoich członków.",
-              "temp_use_master": "Wyświetla wartość zadaną urządzenia głównego jako docelową temperaturę grupy zamiast średniej członków. Powraca do średniej, jeśli urządzenie główne jest niedostępne. Wpływa tylko na sposób wyświetlania stanu grupy — nie steruje ani nie synchronizuje członków (użyj Trybu synchronizacji: Master/Lock w tym celu).",
-              "temp_target_round": "Dotyczy tylko wartości wysyłanych do urządzeń, a nie wartości obecnych/wyświetlanych.",
+              "temp_use_master": "Grupa pokazuje docelową temperaturę urządzenia głównego zamiast średniej. Dotyczy to tylko wyświetlania, nie steruje urządzeniami.",
+              "temp_target_round": "Dotyczy tylko wartości docelowej wyświetlanej przez grupę, a nie wartości wysyłanych do urządzeń.",
               "temp_current_avg": "Jak grupa podsumowuje odczyty czujników od swoich członków.",
-              "min_temp_off": "Wysyła minimalną temperaturę urządzenia (np. 5°C) podczas wyłączania grupy. Zapewnia to całkowite zamknięcie zaworów w celu ochrony przed zamarzaniem.",
+              "min_temp_off": "Ustawia także urządzenie na jego własną minimalną temperaturę, gdy grupa je wyłącza, aby zawory całkowicie się zamknęły.",
               "temp_sensors": "Użyj czujników zewnętrznych zamiast odczytów członków. Stają się one jedynym źródłem prawdy dla temperatury grupy.",
               "temp_update_targets": "Zapisz wartość czujnika zewnętrznego do encji liczbowych (np. offsety kalibracji TRV). Przydatne, aby termostaty znały rzeczywistą temperaturę w pomieszczeniu.",
-              "temp_calibration_mode": "Absolutny: Wyślij wartość bezpośrednio. Offset: Wyślij różnicę (Zewnętrzna - TRV Wewnętrzna). Skalowany: Wyślij jako liczbę całkowitą x100 (np. 21.5 -> 2150).",
+              "temp_calibration_mode": "Jak wartość czujnika zewnętrznego jest zapisywana do encji kalibracji.",
               "temp_inverted_offset_targets": "Encje kalibracji urządzeń działających odwrotnie: wyższy offset powoduje, że urządzenie raportuje niższą temperaturę. Używane tylko w trybie Offset.",
               "calibration_heartbeat": "Okresowo wymuszaj synchronizację kalibracji do encji, nawet jeśli temperatura się nie zmieniła. Ustaw na 0, aby wyłączyć.",
               "calibration_ignore_off": "Nie wysyłaj aktualizacji kalibracji do elementów, które są obecnie wyłączone.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "Jak grupa podsumowuje docelową wilgotność swoich członków.",
-              "humidity_use_master": "Wyświetla wartość zadaną urządzenia głównego jako docelową wilgotność grupy zamiast średniej członków. Powraca do średniej, jeśli urządzenie główne jest niedostępne. Wpływa tylko na sposób wyświetlania stanu grupy — nie steruje ani nie synchronizuje członków (użyj Trybu synchronizacji: Master/Lock w tym celu).",
-              "humidity_target_round": "Dotyczy tylko wartości wysyłanych do urządzeń, a nie wartości obecnych/wyświetlanych.",
+              "humidity_use_master": "Grupa pokazuje docelową wilgotność urządzenia głównego zamiast średniej. Dotyczy to tylko wyświetlania, nie steruje urządzeniami.",
+              "humidity_target_round": "Dotyczy tylko wartości docelowej wyświetlanej przez grupę, a nie wartości wysyłanych do urządzeń.",
               "humidity_current_avg": "Jak grupa podsumowuje odczyty czujników od swoich członków.",
               "humidity_sensors": "Użyj czujników zewnętrznych zamiast odczytów członków. Stają się one jedynym źródłem prawdy dla wilgotności grupy.",
               "humidity_update_targets": "Zapisz wartość czujnika zewnętrznego do encji liczbowych. Przydatne do kalibracji osuszaczy."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Respektuj stan WYŁ członków (Synchronizacja)"
             },
             "data_description": {
-              "sync_mode": "Co zrobić, gdy członek zostanie zmieniony poza grupą. Wyłączone: ignoruj. Lustro: powielaj zmiany. Blokada: cofaj zmiany. Lustro/Blokada: powielaj wybrane atrybuty, cofaj niewybrane. Master/Blokada: powielaj jednostkę główną, cofaj pozostałe. Tylko przejmij: przejmij zmiany bez przekazywania ich dalej.",
+              "sync_mode": "Co się dzieje, gdy urządzenie członkowskie zostanie zmienione bezpośrednio.",
               "sync_attributes": "Określa, na które atrybuty działa tryb synchronizacji. Sposób obsługi wybranych i niewybranych atrybutów (powielanie, cofanie lub ignorowanie) zależy od wybranego trybu.",
-              "ignore_off_members_sync": "Ręcznie wyłączeni członkowie są pozostawiani w spokoju. Ich stan nie jest ani odzwierciedlany, ani cofany. Uwaga: bezpośrednie polecenia grupowe zawsze docierają do wszystkich."
+              "ignore_off_members_sync": "Tryb synchronizacji pozostawia wyłączone urządzenia w spokoju: ich wyłączenie nie jest ani powielane, ani cofane."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Włącza lub wyłącza sterowanie oknami: wstrzymuje ogrzewanie lub obniża temperaturę po otwarciu monitorowanego okna.",
-              "window_adopt_manual_changes": "Zachowaj zmiany wprowadzone bezpośrednio na urządzeniu przy otwartych oknach (polecenia wysłane do grupy zawsze aktualizują stan docelowy). Po zamknięciu okien przejęte zmiany urządzeń są stosowane tylko z „Cały stan docelowy”. Do tego czasu obowiązuje akcja po otwarciu okna.",
+              "window_adopt_manual_changes": "Pozwala trybowi synchronizacji przejmować zmiany wprowadzone bezpośrednio na urządzeniu przy otwartym oknie.",
               "window_action": "Co zrobić po otwarciu okna: Wyłącz całkowicie lub ustaw określoną temperaturę (np. ochronę przed mrozem).",
               "window_temperature": "Temperatura docelowa, gdy wybrana jest akcja 'Ustaw temperaturę'.",
               "window_restore_scope": "Co jest przywracane po zamknięciu okna: cały stan docelowy lub tylko ustawienie zmienione przez Akcję po otwarciu okna.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Włącz lub wyłącz automatyczne przechodzenie w tryb nieobecności po wykryciu braku osób.",
-              "presence_sensor": "Encja raportująca obecność w pomieszczeniu. Można wybrać wiele czujników (np. czujnik ruchu i telefon). Stan 'on' lub 'home' dowolnego czujnika jest traktowany jako obecność.",
-              "presence_zone": "(Opcjonalnie) Wybierz strefy, w których liczy się obecność. Jeśli zdefiniowano, osoba jest uznawana za 'obecną' tylko wtedy, gdy znajduje się w jednej z tych stref. Jeśli puste, osoba jest 'obecna' w dowolnej strefie (z wyjątkiem 'not_home').",
-              "presence_action": "Działanie awaryjne wykonywane po wykryciu nieobecności. Temperatura nieobecności (limit): gdy urządzenia grzeją, temperatura nieobecności jest używana tylko wtedy, gdy jest niższa od bieżącego celu, a gdy chłodzą, tylko gdy jest wyższa. W pozostałych przypadkach jest ustawiana jak zwykle.",
-              "presence_away_offset": "Przesunięcie względem bieżącego celu podczas nieobecności (np. -2° lub +2°). Zmiany harmonogramu podczas nieobecności są stosowane automatycznie.",
+              "presence_sensor": "Jedna lub więcej encji zgłaszających obecność (np. czujnik ruchu lub telefon). Wystarczy, że dowolny czujnik zgłosi obecność.",
+              "presence_zone": "(Opcjonalnie) Osoba lub lokalizator urządzenia liczy się jako obecny tylko wtedy, gdy znajduje się w jednej z tych stref.",
+              "presence_action": "Co się dzieje, gdy nikogo nie ma.",
+              "presence_away_offset": "Przesunięcie względem docelowej temperatury grupy podczas nieobecności (np. -2° lub +2°).",
               "presence_away_temperature": "Temperatura docelowa przy nieobecności, przy akcji Temperatura nieobecności (limit) jest to limit.",
               "presence_away_preset": "Preset przy nieobecności (np. 'eco', 'away').",
               "presence_away_delay": "Czas oczekiwania po wykryciu nieobecności przed aktywacją trybu nieobecności.",
               "presence_return_delay": "Czas oczekiwania po wykryciu obecności przed przywróceniem poprzedniego stanu.",
-              "ignore_off_members_presence": "Pozostawia wyłączonych członków w spokoju — przy wyjściu, przy powrocie lub w obu przypadkach. Nie dotyczy sytuacji, gdy akcja nieobecności to „Wyłącz”, ponieważ wtedy grupa sama wyłączyła członków."
+              "ignore_off_members_presence": "Pozostawia wyłączone urządzenia w spokoju — przy wyjściu, przy powrocie lub w obu przypadkach."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Czas ręcznego wstrzymania"
             },
             "data_description": {
-              "schedule_entity": "Wybierz encję schedule.* lub calendar.*. Dla encji harmonogramu dane slotu są odczytywane z atrybutów slotu. Dla encji kalendarza dane slotu są odczytywane jako YAML z pola opisu zdarzenia. Obsługiwane klucze: atrybuty klimatyczne i meta-klucze.",
-              "schedule_fallback_payload": "Zastępuje harmonogram główny poza jego aktywnymi blokami, więc nie potrzebujesz ciągłych harmonogramów 24/7. Warstwa obejścia działa bez zmian i zastępuje go, gdy jest aktywna. Ten sam format YAML co powyżej (np. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Opcjonalna warstwa priorytetowa (np. kalendarz wakacyjny). Gdy aktywna, jej dane slotu zastępują główny harmonogram. Dane slotu są odczytywane tak samo: atrybuty dla encji schedule.*, opis YAML dla encji calendar.*.",
+              "schedule_entity": "Encja schedule.* lub calendar.* sterująca grupą.",
+              "schedule_fallback_payload": "Obowiązuje poza aktywnymi blokami harmonogramu głównego. Format YAML, np. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Opcjonalnie) Drugi harmonogram lub kalendarz (np. kalendarz wakacyjny), który zastępuje harmonogram główny, gdy jest aktywny.",
               "retain_service_changes_schedule": "Zachowuje harmonogram główny, obejście, stan zapasowy i czas ręcznego wstrzymania zmienione przez usługę po restarcie. W przeciwnym razie wracają do skonfigurowanych wartości domyślnych.",
-              "ignore_off_members_schedule": "Harmonogram NIE włączy członków, którzy są obecnie WYŁĄCZENI.",
+              "ignore_off_members_schedule": "Harmonogram pozostawia wyłączone urządzenia w spokoju.",
               "schedule_hold_duration": "Jak długo ręczna zmiana (np. temperatura lub ręczne włączenie/wyłączenie grupy) jest utrzymywana, zanim harmonogram ponownie przejmie kontrolę z aktualnym wówczas przedziałem. 0 wyłącza wstrzymanie."
             }
           },
           "presets_section": {
             "name": "Wstępne ustawienia grupy",
-            "description": "Zdefiniuj własne nazwane presety dla grupy (np. eco, guest, ventilate). Wybranie presetu stosuje jego atrybuty jednocześnie do wszystkich członków. Preset grupy ma pierwszeństwo przed presetem członka o tej samej nazwie. Profile czasu działania ustawione usługą set_group_preset są dodawane do profili wprowadzonych tutaj i mają pierwszeństwo przed profilem o tej samej nazwie.",
+            "description": "Własne presety dla grupy (np. eco, guest, ventilate). Preset obowiązuje jednocześnie dla wszystkich członków. Preset grupy ma pierwszeństwo przed presetem członka o tej samej nazwie.",
             "data": {
               "group_presets": "Wstępne ustawienia grupy (YAML)",
               "retain_service_changes_presets": "Zachowaj zmiany wprowadzone przez usługę (Profile)"
             },
             "data_description": {
               "group_presets": "Twoje presety w YAML: dowolnie wybrana nazwa każdego presetu wraz z atrybutami, które ma zastosować (temperature, hvac_mode, fan_mode, swing_mode). Preset stosuje tylko te atrybuty, które wymienia. Format i gotowe przykłady znajdziesz w dokumentacji.",
-              "retain_service_changes_presets": "Zachowuje po restarcie profile czasu działania ustawione usługą set_group_preset. Bez tej opcji grupa startuje tylko z profilami wprowadzonymi tutaj."
+              "retain_service_changes_presets": "Zachowuje po restarcie profile ustawione usługą set_group_preset. Bez tej opcji grupa startuje tylko z profilami wprowadzonymi tutaj."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Szablon elementu",
-            "description": "Przedstawia elementy z funkcjami, których ich urządzenie natywnie nie oferuje. Szablon zakresu: elementy z jedną wartością zadaną działają jak urządzenia z zakresem grzania/chłodzenia — polecenia zakresu stają się grzaniem lub chłodzeniem zależnie od aktualnej temperatury elementu. Szablon wyłączenia: grzejniki bez trybu wyłączenia są wyłączane przez ustawienie grzania z ich własną temperaturą minimalną.",
+            "description": "Rozszerza urządzenia o funkcje, których same nie oferują: Ogrzewanie/Chłodzenie z dolną i górną temperaturą (szablon zakresu) lub tryb wyłączenia (szablon wyłączenia).",
             "data": {
               "range_template_enabled": "Włącz szablon zakresu",
               "range_template_deadband_action": "Akcja w martwej strefie",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Włącz szablon wyłączenia"
             },
             "data_description": {
-              "range_template_enabled": "Automatycznie renderuje wszystkich członków z jednym punktem nastawy (bez natywnego ogrzewania/chłodzenia) jako wirtualne urządzenia w trybie zakresu.",
-              "range_template_deadband_action": "Akcja wykonywana, gdy aktualna temperatura znajduje się wewnątrz zakresu docelowego (martwa strefa). 'Brak' nie zmienia trybu, ale utrzymuje urządzenie, które nadal grzeje lub chłodzi, na odpowiedniej granicy.",
-              "range_template_heat_entities": "Członkowie, którzy mogą grzać. Niewymienieni członkowie nie mają ograniczeń (decyduje fizyczna zdolność). Rola może tylko ograniczać, nigdy nie rozszerzać możliwości urządzenia.",
-              "range_template_cool_entities": "Członkowie, którzy mogą chłodzić. Niewymienieni członkowie nie mają ograniczeń (decyduje fizyczna zdolność). Rola może tylko ograniczać, nigdy nie rozszerzać możliwości urządzenia.",
+              "range_template_enabled": "Oferuje Ogrzewanie/Chłodzenie z dolną i górną temperaturą dla urządzeń obsługujących tylko jedną temperaturę docelową.",
+              "range_template_deadband_action": "Co się dzieje, gdy temperatura urządzenia mieści się między dolną a górną temperaturą docelową (martwa strefa).",
+              "range_template_heat_entities": "(Opcjonalnie) Ogranicza urządzenia do ogrzewania. Urządzenia na obu listach lub na żadnej robią wszystko, co potrafią.",
+              "range_template_cool_entities": "(Opcjonalnie) Ogranicza urządzenia do chłodzenia. Urządzenia na obu listach lub na żadnej robią wszystko, co potrafią.",
               "range_template_conditional": "Udostępniaj Ogrzewanie/Chłodzenie i zakres temperatur tylko dopóki co najmniej jeden osiągalny członek może grzać, a jeden chłodzić.",
               "range_template_humidity_enabled": "W docelowym zakresie temperatur przełącz na działanie wilgotności, jeśli wilgotność przekroczy wartość docelową.",
               "range_template_humidity_action": "Działanie wykonywane, gdy bieżąca wilgotność przekracza docelową w strefie nieczułości.",
-              "range_template_humidity_hysteresis": "Pasmo histerezy przerzutnika Schmitta wokół wilgotności docelowej, aby zapobiec częstemu przełączaniu.",
+              "range_template_humidity_hysteresis": "Pasmo wokół docelowej wilgotności, w którym nic nie jest przełączane, aby zapobiec częstemu przełączaniu.",
               "range_template_humidity_deactivation_delay": "Opóźnienie przed dezaktywacją działania wilgotności po spadku poniżej progu.",
-              "off_template_enabled": "Grzejniki bez trybu wyłączenia są po wyłączeniu grupy ustawiane na grzanie z ich własną temperaturą minimalną. Grzejnik ustawiony na swoją temperaturę minimalną jest wtedy traktowany jako wyłączony. Dla urządzeń z trybem wyłączenia użyj zamiast tego 'Minimalna temperatura po wyłączeniu'."
+              "off_template_enabled": "Po wyłączeniu grupy ustawia grzejniki bez trybu wyłączenia na grzanie z ich własną temperaturą minimalną. Grzejnik na swojej temperaturze minimalnej jest wtedy traktowany jako wyłączony."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Udostępnij sensor konfiguracji"
             },
             "data_description": {
-              "switch_action": "Co otrzymują urządzenia, gdy przełącznik główny jest wyłączony: Wyłącz, Ustaw temperaturę (stała wartość zadana, np. ochrona przed mrozem – zmienia tylko wartość zadaną pracujących urządzeń) lub Zwolnij urządzenia (grupa zostawia urządzenia w spokoju, a ty sterujesz nimi bezpośrednio).",
+              "switch_action": "Co się dzieje, gdy przełącznik główny jest wyłączony.",
               "switch_temperature": "Temperatura docelowa, gdy wybrana jest akcja 'Ustaw temperaturę'.",
               "debounce_delay": "Czas oczekiwania przed wysłaniem poleceń. Wyższe wartości zapobiegają poleceniom typu 'szybki ogień' podczas przesuwania suwaków.",
               "retry_attempts": "Ile razy ponownie wysłać polecenie, jeśli urządzenie nie odpowiada. Ustaw na 0, aby wyłączyć.",
               "retry_delay": "Pauza między próbami. Danie urządzeniom chwili na odzyskanie sprawności może poprawić niezawodność.",
               "force_retry": "Zawsze ponawia wysyłanie poleceń do wszystkich członków, nawet jeśli już raportują stan docelowy.",
               "member_command_delay": "Przerwa między poleceniami wysyłanymi do poszczególnych członków. Przydatne, gdy jednoczesne sterowanie wieloma urządzeniami przeciąża sieć lub bramkę (np. nadajniki IR, niektóre koordynatory Zigbee). Ustaw 0, aby wyłączyć.",
-              "grace_period": "Jak długo grupa wyświetla wysłaną wartość przed przełączeniem na średnią członków. Zapobiega migotaniu UI, gdy wolne urządzenia (mosty Cloud, Zigbee) odsyłają swój stary stan. Ustaw na 0, aby wyłączyć.",
+              "grace_period": "Jak długo grupa wyświetla nowo ustawioną wartość, dopóki wolne urządzenia jej nie potwierdzą. Ustaw na 0, aby wyłączyć.",
               "expose_smart_sensors": "Tworzy dodatkowe encje czujników dla temperatury i wilgotności grupy (przydatne do wykresów).",
               "expose_member_entities": "Dodaje atrybut 'entity_id' z listą wszystkich członków, dzięki czemu okno szczegółów wyświetla listę członków.",
               "expose_config": "Tworzy sensor diagnostyczny (sensor.*_configuration), który udostępnia przenośne ustawienia jako atrybut JSON. Przydatne do kopiowania ustawień między grupami za pomocą automatyzacji."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Nieprawidłowy format YAML w ustawieniach wstępnych grupy. Musi być prawidłowym mapowaniem klucz-wartość.",
       "preset_name_collision_notice": "Co najmniej jedno ustawienie wstępne grupy ma taką samą nazwę jak natywne ustawienia członków. Definicja grupy je zastąpi.",
       "sensor_loop_protection": "Encja Climate Group Helper nie może być używana jako zewnętrzny czujnik ani cel kalibracji — spowodowałoby to pętlę sprzężenia zwrotnego."
-    },
-    "abort": {
-      "no_changes": "Nie wykryto zmian."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Wyłączone – Sterowanie oknami jest nieaktywne",
         "enabled": "Włączone – Sterowanie oknami jest aktywne"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Wyłączone – Odrzucaj zmiany urządzeń",
-        "all": "Wszystkie – Zachowaj zmiany urządzeń do zamknięcia okien",
-        "master_only": "Tylko główne – Zachowaj tylko zmiany na głównym urządzeniu"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Ustaw profil grupy",
-      "description": "Ustawia, zmienia lub usuwa profile czasu działania grupy. Są dodawane do profili konfiguracji z ustawień grupy i mają pierwszeństwo przed profilem o tej samej nazwie.",
+      "description": "Ustawia, zmienia lub usuwa profile grupy. Profile z ustawień grupy pozostają bez zmian; przy tej samej nazwie obowiązuje profil ustawiony usługą.",
       "fields": {
         "payload": {
           "name": "Ładunek",
-          "description": "Profile czasu działania do ustawienia, jako YAML lub mapowanie. Profil ustawiony na null lub pusty zostaje usunięty. Pusty payload usuwa wszystkie profile czasu działania. Zobacz dokumentację, aby zapoznać się z formatem i przykładami."
+          "description": "Profile do ustawienia, jako YAML lub mapowanie. Profil ustawiony na null lub pusty zostaje usunięty. Pusty payload usuwa wszystkie profile ustawione usługą. Zobacz dokumentację, aby zapoznać się z formatem i przykładami."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Profile grupy",
-          "description": "Usuwa wszystkie profile czasu działania. Profile konfiguracji pozostają bez zmian."
+          "description": "Usuwa wszystkie profile ustawione usługą. Profile z ustawień grupy pozostają bez zmian."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "Zmieniono tryb HVAC",
-      "temperature_target_changed": "Zmieniono docelową temperaturę",
-      "current_temperature_changed": "Zmieniono aktualną temperaturę",
-      "group_turned_on": "Grupa włączona",
-      "group_turned_off": "Grupa wyłączona"
-    },
-    "condition_type": {
-      "is_hvac_mode": "Tryb HVAC to",
-      "is_temperature_above": "Temperatura jest powyżej",
-      "is_temperature_below": "Temperatura jest poniżej",
-      "is_group_available": "Grupa jest dostępna"
-    },
-    "action_type": {
-      "set_hvac_mode": "Ustaw tryb HVAC",
-      "set_temperature": "Ustaw temperaturę",
-      "turn_on": "Włącz",
-      "turn_off": "Wyłącz"
     }
   }
 }

@@ -138,7 +138,6 @@ from .const import (
     DOMAIN,
     MAX_SCHEDULE_HOLD_DURATION,
     SYNC_TARGET_ATTRS,
-    AdoptManualChanges,
     AverageOption,
     CalibrationMode,
     FeatureStrategy,
@@ -166,7 +165,7 @@ from .state import available_state
 class ClimateGroupHelperConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Climate Group."""
 
-    VERSION = 16
+    VERSION = 17
 
     @staticmethod
     @callback
@@ -407,13 +406,6 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
             # Downgrade master-dependent settings
             if current_config.get(CONF_SYNC_MODE) == SyncMode.MASTER_LOCK:
                 current_config[CONF_SYNC_MODE] = SyncMode.LOCK.value
-            if (
-                current_config.get(CONF_WINDOW_ADOPT_MANUAL_CHANGES)
-                == AdoptManualChanges.MASTER_ONLY
-            ):
-                current_config[CONF_WINDOW_ADOPT_MANUAL_CHANGES] = (
-                    AdoptManualChanges.OFF.value
-                )
 
         # Temperature/Humidity Calibration logic
         if not current_config.get(CONF_TEMP_SENSORS) and advanced_mode:
@@ -458,10 +450,8 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
             # submit — the submitted field looks identical in both cases,
             # since the render already filtered it against valid_members.
             saved_rules_by_slot: dict[int, dict[str, Any]] = {}
-            for index, saved_rule in enumerate(
-                self._config_entry.options.get(CONF_ISOLATION_RULES, []), start=1
-            ):
-                saved_rules_by_slot.setdefault(saved_rule.get(CONF_ISOLATION_SLOT, index), saved_rule)
+            for saved_rule in self._config_entry.options.get(CONF_ISOLATION_RULES, []):
+                saved_rules_by_slot.setdefault(saved_rule[CONF_ISOLATION_SLOT], saved_rule)
             rules: list[dict[str, Any]] = []
             for index in range(1, rule_count + 1):
                 slot_trigger = current_config.get(f"isolation_rule_{index}_trigger", IsolationTrigger.DISABLED)
@@ -531,26 +521,20 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
             # Selected by slot number, not by list position: a rule deleted in a
             # visible slot shortens the list, and a tail slice would then pull a
             # hidden rule into the visible range — instantiating a rule the user
-            # never revealed. Rules without the field fall back to their list
-            # position, which is what it meant before the migration filled it in.
+            # never revealed.
             hidden_rules = [
-                rule for index, rule in enumerate(current_config.get(CONF_ISOLATION_RULES, []), start=1)
-                if rule.get(CONF_ISOLATION_SLOT, index) > rule_count
+                rule for rule in current_config.get(CONF_ISOLATION_RULES, [])
+                if rule[CONF_ISOLATION_SLOT] > rule_count
             ]
             current_config[CONF_ISOLATION_RULES] = rules + hidden_rules
 
-        # Remove all slot keys and legacy flat isolation keys from stored config
+        # Remove all slot keys from stored config
         for index in range(1, 5):
             for suffix in (
                 "trigger", "sensor", "hvac_modes", "entities", "activate_delay", "restore_delay",
                 "action_type", "action_hvac_mode", "action_preset_mode"
             ):
                 current_config.pop(f"isolation_rule_{index}_{suffix}", None)
-        for legacy_key in (
-            CONF_ISOLATION_TRIGGER, CONF_ISOLATION_SENSOR, CONF_ISOLATION_TRIGGER_HVAC_MODES,
-            CONF_ISOLATION_ENTITIES, CONF_ISOLATION_ACTIVATE_DELAY, CONF_ISOLATION_RESTORE_DELAY,
-        ):
-            current_config.pop(legacy_key, None)
 
         # Collect per-member temperature offsets from form fields
         offset_map: dict[str, float] = {}
@@ -956,19 +940,6 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
 
     def _section_factory_window_control(self, config: dict[str, Any]) -> dict[str, Any]:
         """Factory for window control section."""
-        adopt_options = [AdoptManualChanges.OFF.value, AdoptManualChanges.ALL.value]
-        if config.get(CONF_MASTER_ENTITY):
-            adopt_options = [opt.value for opt in AdoptManualChanges]
-
-        # Default/Migration logic for window manual changes
-        adopt_val = config.get(CONF_WINDOW_ADOPT_MANUAL_CHANGES)
-        if isinstance(adopt_val, bool):
-            adopt_val = AdoptManualChanges.ALL if adopt_val else AdoptManualChanges.OFF
-        try:
-            adopt_val = AdoptManualChanges(str(adopt_val))
-        except ValueError:
-            adopt_val = AdoptManualChanges.OFF
-
         return {
             vol.Required("window_section"): section(  # type: ignore[dict-item]
                 vol.Schema(
@@ -986,14 +957,9 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
                             )
                         ),
                         vol.Required(
-                            CONF_WINDOW_ADOPT_MANUAL_CHANGES, default=adopt_val
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=adopt_options,
-                                mode=selector.SelectSelectorMode.DROPDOWN,
-                                translation_key="window_adopt_manual_changes",
-                            )
-                        ),
+                            CONF_WINDOW_ADOPT_MANUAL_CHANGES,
+                            default=config.get(CONF_WINDOW_ADOPT_MANUAL_CHANGES, False),
+                        ): selector.BooleanSelector(),
                         vol.Required(
                             CONF_WINDOW_ACTION,
                             default=config.get(
@@ -1588,13 +1554,9 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
         # from the list position — a deleted rule leaves a gap in the numbering
         # and the rules behind it must stay where the user put them. A slot with
         # no rule renders empty.
-        #
-        # Rules without the field fall back to their list position: the migration
-        # assigns one, but this module is also reached before it runs, and dropping
-        # such a rule would blank the form the user is looking at.
         by_slot: dict[int, dict[str, Any]] = {}
-        for index, rule in enumerate(saved_rules, start=1):
-            by_slot.setdefault(rule.get(CONF_ISOLATION_SLOT, index), rule)
+        for rule in saved_rules:
+            by_slot.setdefault(rule[CONF_ISOLATION_SLOT], rule)
         slots: list[dict[str, Any]] = [by_slot.get(index, {}) for index in range(1, rule_count + 1)]
 
         collapsed = not config.get(CONF_EXPAND_SECTIONS)
@@ -1981,8 +1943,6 @@ class ClimateGroupHelperOptionsFlow(config_entries.OptionsFlow):
                         "temperature_section": "master_options_notice",
                         "humidity_section": "master_options_notice",
                         "sync_section": "master_options_notice",
-                        "window_section": "master_options_notice",
-                        "presence_section": "master_options_notice",
                     },
                 )
 

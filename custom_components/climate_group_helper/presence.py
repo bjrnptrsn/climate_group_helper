@@ -90,10 +90,6 @@ class PresenceHandler:
         """Return the list of presence sensors."""
         return self._sensors
 
-    def get_collective_presence(self) -> bool:
-        """Return True if collective presence is detected."""
-        return self._get_collective_presence()
-
     async def async_setup(self) -> None:
         """Subscribe to the sensors and apply the presence state already in effect."""
         if self._mode == PresenceMode.DISABLED or not self._sensors:

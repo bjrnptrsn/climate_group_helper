@@ -19,9 +19,7 @@
       "empty_name": "Enter a name for the group."
     },
     "abort": {
-      "already_configured": "This group is already configured.",
-      "single_instance_allowed": "Only one instance is allowed.",
-      "no_changes": "No changes were made."
+      "already_configured": "This group is already configured."
     }
   },
   "options": {
@@ -69,13 +67,13 @@
             },
             "data_description": {
               "temp_target_avg": "How the group summarizes the target setpoints of its members.",
-              "temp_use_master": "Display the master entity's setpoint as the group's target temperature instead of the member average. Falls back to averaging if the master is unavailable. Affects only how the group state is displayed — it does not control or synchronize members (use Sync Mode: Master/Lock for that).",
-              "temp_target_round": "Only applies to values sent to devices, not to current/displayed values.",
+              "temp_use_master": "The group shows the master's target temperature instead of the average. This only affects the display, it does not control the devices.",
+              "temp_target_round": "Only applies to the target value the group shows, not to values sent to devices.",
               "temp_current_avg": "How the group summarizes sensor readings from its members.",
-              "min_temp_off": "Sends the device's minimum temperature (e.g. 5°C) when turning the group off. This ensures valves are fully closed for frost protection.",
+              "min_temp_off": "Also sets a device to its own minimum temperature when the group turns it off, so valves close fully.",
               "temp_sensors": "Use external sensors instead of member readings. These become the sole source of truth for the group's temperature.",
               "temp_update_targets": "Write the external sensor value to number entities (e.g. TRV calibration offsets). Useful for keeping thermostats aware of actual room temperature.",
-              "temp_calibration_mode": "Absolute: Send value directly. Offset: Send delta (External - TRV Internal). Scaled: Send as Integer x100 (e.g. 21.5 -> 2150).",
+              "temp_calibration_mode": "How the external sensor value is written to the calibration entities.",
               "temp_inverted_offset_targets": "Calibration entities of devices that work the opposite way: a higher offset makes them report a lower temperature. Only used in Offset mode.",
               "calibration_heartbeat": "Periodically force-sync calibration to entities even if temperature hasn't changed. Set to 0 to disable.",
               "calibration_ignore_off": "Do not send calibration updates to members that are currently off.",
@@ -95,8 +93,8 @@
             },
             "data_description": {
               "humidity_target_avg": "How the group summarizes the target humidity setpoints of its members.",
-              "humidity_use_master": "Display the master entity's setpoint as the group's target humidity instead of the member average. Falls back to averaging if the master is unavailable. Affects only how the group state is displayed — it does not control or synchronize members (use Sync Mode: Master/Lock for that).",
-              "humidity_target_round": "Only applies to values sent to devices, not to current/displayed values.",
+              "humidity_use_master": "The group shows the master's target humidity instead of the average. This only affects the display, it does not control the devices.",
+              "humidity_target_round": "Only applies to the target value the group shows, not to values sent to devices.",
               "humidity_current_avg": "How the group summarizes sensor readings from its members.",
               "humidity_sensors": "Use external sensors instead of member readings. These become the sole source of truth for the group's humidity.",
               "humidity_update_targets": "Write the external sensor value to number entities. Useful for dehumidifier calibration."
@@ -111,9 +109,9 @@
               "ignore_off_members_sync": "Respect Member Off State (Sync)"
             },
             "data_description": {
-              "sync_mode": "What to do when a member is changed outside the group. Disabled: ignore it. Mirror: mirror changes. Lock: revert changes. Mirror/Lock: mirror selected attributes, revert unselected. Master/Lock: mirror master, revert others. Adopt Only: adopt changes without passing them on.",
+              "sync_mode": "What happens when a member device is changed directly.",
               "sync_attributes": "Defines which attributes the Sync Mode acts on. The handling of selected and unselected attributes (Mirror, Revert, or Ignore) depends on the chosen mode.",
-              "ignore_off_members_sync": "Members that are manually turned Off are left alone. Their state is neither mirrored nor reverted. Note: direct group commands always reach all members regardless of this setting."
+              "ignore_off_members_sync": "The Sync Mode leaves devices that are switched off alone: their off state is neither mirrored nor reverted."
             }
           },
           "window_section": {
@@ -133,7 +131,7 @@
             },
             "data_description": {
               "window_mode": "Enable or disable window control: pause heating or lower the temperature when a monitored window opens.",
-              "window_adopt_manual_changes": "Keep changes made directly on a device while windows are open (commands sent to the group always update the target). Closing the windows applies adopted device changes only with Full Target. Until then, the Window Open Action applies.",
+              "window_adopt_manual_changes": "Lets the Sync Mode adopt changes made directly on a device while a window is open.",
               "window_action": "What to do when window opens: Turn Off completely or set a specific Temperature (e.g. frost protection).",
               "window_temperature": "Target temperature to set when 'Temperature' action is selected.",
               "window_restore_scope": "What closing the window restores: the whole target, or only the setting the Window Open Action changed.",
@@ -161,15 +159,15 @@
             },
             "data_description": {
               "presence_mode": "Enable or disable automatic away-fallback when absence is detected.",
-              "presence_sensor": "The entity reporting room presence. You can select multiple sensors (e.g. motion sensor and phone). Any 'on' or 'home' state is treated as present.",
-              "presence_zone": "(Optional) Select zones where presence is counted. If defined, a person is only 'present' when in one of these zones. If empty, the person is 'present' when in any zone (except 'not_home').",
-              "presence_action": "The fallback action to perform when absence is detected. Away Temperature (Limit): while the devices heat, the away temperature is used only if it is below the current target, and while they cool, only if it is above. Otherwise it is set as usual.",
-              "presence_away_offset": "Offset from current target when away (e.g. -2° or +2°). Schedule changes during absence are applied automatically.",
+              "presence_sensor": "One or more entities reporting presence (e.g. motion sensor or phone). It is enough if any sensor reports presence.",
+              "presence_zone": "(Optional) A person or device tracker only counts as present when in one of these zones.",
+              "presence_action": "What happens when nobody is there.",
+              "presence_away_offset": "Offset from the group's target temperature while away (e.g. -2° or +2°).",
               "presence_away_temperature": "Temperature to set when away, or the limit with the Away Temperature (Limit) action.",
               "presence_away_preset": "Preset mode to activate when away.",
               "presence_away_delay": "Wait time after sensor reports absence before activating away mode.",
               "presence_return_delay": "Wait time after sensor reports presence before restoring.",
-              "ignore_off_members_presence": "Leave members that are switched off alone — when going away, when returning, or both. Does not apply when the Away Action is \"Turn Off\", since the group switched the members off itself."
+              "ignore_off_members_presence": "Leaves devices that are switched off alone — when going away, when returning, or both."
             }
           },
           "schedule_section": {
@@ -184,24 +182,24 @@
               "schedule_hold_duration": "Manual Hold Duration"
             },
             "data_description": {
-              "schedule_entity": "Select a schedule.* or calendar.* entity. For schedule entities, slot data is read from the slot's attributes. For calendar entities, slot data is read from the event's description field as YAML. Supported keys: climate attributes and meta-keys.",
-              "schedule_fallback_payload": "Stands in for the main schedule outside its active slots, so you don't need gapless 24/7 schedules. The bypass layer keeps working as usual and overrides it while active. Same YAML format as above (e.g. temperature: 17, hvac_mode: heat).",
-              "schedule_bypass_entity": "Optional higher-priority layer (e.g. a vacation calendar). When active, its slot data overrides the main schedule. Slot data is read the same way: attributes for schedule.* entities, YAML description for calendar.* entities.",
+              "schedule_entity": "A schedule.* or calendar.* entity that controls the group.",
+              "schedule_fallback_payload": "Applies outside the main schedule's active slots. YAML format, e.g. temperature: 17, hvac_mode: heat.",
+              "schedule_bypass_entity": "(Optional) A second schedule or calendar (e.g. a vacation calendar) that overrides the main schedule while active.",
               "retain_service_changes_schedule": "Keep main schedule, bypass, fallback state and manual hold duration changes made via service after a restart. Otherwise they reset to the configured defaults.",
-              "ignore_off_members_schedule": "The Schedule will NOT turn on members that are currently Off.",
+              "ignore_off_members_schedule": "The schedule leaves devices that are switched off alone.",
               "schedule_hold_duration": "How long a manual change (e.g. temperature, or switching the group on/off) holds before the schedule resumes with the then-current slot. 0 disables the hold."
             }
           },
           "presets_section": {
             "name": "Group Presets",
-            "description": "Define custom named presets for the group (e.g. eco, guest, ventilate). Selecting one applies its attributes to all members at once. A group preset overrides a member's own preset of the same name. Runtime presets set via the set_group_preset service add to the presets entered here and take precedence over one of the same name.",
+            "description": "Your own presets for the group (e.g. eco, guest, ventilate). A preset applies to all members at once. A group preset overrides a member's own preset of the same name.",
             "data": {
               "group_presets": "Group Presets (YAML)",
               "retain_service_changes_presets": "Retain Changes Made via Service (Presets)"
             },
             "data_description": {
               "group_presets": "Your presets in YAML: a freely chosen name per preset, each with the attributes it should apply (temperature, hvac_mode, fan_mode, swing_mode). A preset applies only the attributes it lists. See the documentation for the format and ready-to-copy examples.",
-              "retain_service_changes_presets": "Keep the runtime presets set via the set_group_preset service across a restart. Without this, the group starts with the presets entered here alone."
+              "retain_service_changes_presets": "Keep presets set via the set_group_preset service across a restart. Without this, the group starts with the presets entered here alone."
             }
           },
           "temp_offsets_section": {
@@ -322,7 +320,7 @@
           },
           "member_template_section": {
             "name": "Member Template",
-            "description": "Render members with capabilities their device does not offer natively. Range Template: single-setpoint members act as heat/cool range devices — range commands become heat or cool depending on each member's current temperature. Off Template: heaters without an off mode are turned off by setting them to heat at their own minimum temperature.",
+            "description": "Extends devices with functions they do not offer themselves: Heat/Cool with a lower and an upper temperature (Range Template) or an off mode (Off Template).",
             "data": {
               "range_template_enabled": "Enable Range Template",
               "range_template_deadband_action": "Deadband Action",
@@ -336,16 +334,16 @@
               "off_template_enabled": "Enable Off Template"
             },
             "data_description": {
-              "range_template_enabled": "Automatically render all single-setpoint members (without native heat/cool) as virtual range-mode devices.",
-              "range_template_deadband_action": "Action to perform when the current temperature is inside the target range (deadband). 'None' changes no mode, but holds a device that keeps heating or cooling on the matching limit.",
-              "range_template_heat_entities": "Members that are allowed to heat. Unlisted members are unrestricted (physical capability decides). A role can only restrict, never extend a device's capabilities.",
-              "range_template_cool_entities": "Members that are allowed to cool. Unlisted members are unrestricted (physical capability decides). A role can only restrict, never extend a device's capabilities.",
+              "range_template_enabled": "Offers Heat/Cool with a lower and an upper temperature for devices that only take a single target temperature.",
+              "range_template_deadband_action": "What happens while a device's temperature is between the lower and upper target temperatures (deadband).",
+              "range_template_heat_entities": "(Optional) Restricts devices to heating. Devices in both lists, or in neither, do whatever they can.",
+              "range_template_cool_entities": "(Optional) Restricts devices to cooling. Devices in both lists, or in neither, do whatever they can.",
               "range_template_conditional": "Offer Heat/Cool and the temperature range only while at least one reachable member can heat and one can cool.",
               "range_template_humidity_enabled": "When inside the target temperature range, switch to the humidity action if current humidity exceeds the target humidity.",
               "range_template_humidity_action": "Action to perform when current humidity exceeds the target humidity while inside the deadband.",
-              "range_template_humidity_hysteresis": "Schmitt-trigger hysteresis band around target humidity to prevent rapid cycling.",
+              "range_template_humidity_hysteresis": "Band around the target humidity in which nothing is switched, to prevent rapid cycling.",
               "range_template_humidity_deactivation_delay": "Delay before deactivating the humidity action after humidity falls below the threshold.",
-              "off_template_enabled": "Heaters without an off mode are set to heat at their own minimum temperature when the group turns off. A heater standing at its minimum temperature then counts as off. For devices with an off mode, use 'Minimum Temperature when Off' instead."
+              "off_template_enabled": "Sets heaters without an off mode to heat at their own minimum temperature when the group turns off. A heater at its minimum temperature then counts as off."
             }
           },
           "advanced_section": {
@@ -365,14 +363,14 @@
               "expose_config": "Expose Configuration Sensor"
             },
             "data_description": {
-              "switch_action": "What the devices get while the main switch is off: Turn Off, Set Temperature (a fixed setpoint, e.g. frost protection — it only changes the setpoint of running devices), or Release Devices (the group leaves the devices alone and you control them directly).",
+              "switch_action": "What happens while the main switch is off.",
               "switch_temperature": "Target temperature to set when the 'Set Temperature' action is selected.",
               "debounce_delay": "Time to wait before sending commands. Higher values prevent 'rapid-fire' commands when sliding controls, but feel slower.",
               "retry_attempts": "How many times to resend a command if a device doesn't respond. Set to 0 to disable.",
               "retry_delay": "Pause between retry attempts. Giving devices a moment to recover can improve reliability.",
               "force_retry": "Always retry sending commands to all members, even if they already report the target state.",
               "member_command_delay": "Pause between commands to each individual member. Helps when commanding several devices at once overloads your network or bridge (e.g. IR blasters, some Zigbee coordinators). Set to 0 to disable.",
-              "grace_period": "How long the group shows the commanded value before switching to the member average. Prevents UI flicker when slow devices (Cloud bridges, Zigbee) echo their old state back. Set to 0 to disable.",
+              "grace_period": "How long the group shows a newly set value while slow devices have not confirmed it yet. Set to 0 to disable.",
               "expose_smart_sensors": "Creates extra sensor entities for the group's temperature and humidity (useful for graphs).",
               "expose_member_entities": "Adds the 'entity_id' attribute listing all members so the more-info dialog displays the member list.",
               "expose_config": "Creates a diagnostic sensor (sensor.*_configuration) that exposes portable settings as a JSON attribute. Useful for copying settings between groups via automations."
@@ -402,9 +400,6 @@
       "group_presets_invalid": "Invalid YAML format in Group Presets. Must be a valid key-value mapping.",
       "preset_name_collision_notice": "One or more group presets share names with native member presets. The group definition will override them.",
       "sensor_loop_protection": "Cannot use a Climate Group Helper entity as an external sensor or calibration target — this would create a feedback loop."
-    },
-    "abort": {
-      "no_changes": "No changes detected."
     }
   },
   "selector": {
@@ -501,13 +496,6 @@
       "options": {
         "disabled": "Disabled – Window control is inactive",
         "enabled": "Enabled – Window control is active"
-      }
-    },
-    "window_adopt_manual_changes": {
-      "options": {
-        "off": "Off – Discard device changes",
-        "all": "All – Keep device changes for when windows close",
-        "master_only": "Master Only – Keep only changes on the master device"
       }
     },
     "window_action": {
@@ -694,11 +682,11 @@
     },
     "set_group_preset": {
       "name": "Set Group Preset",
-      "description": "Sets, changes, or removes the group's runtime presets. They add to the config presets from the group settings and take precedence over one of the same name.",
+      "description": "Sets, changes, or removes group presets. The presets from the group settings stay as they are; if two have the same name, the one set via service applies.",
       "fields": {
         "payload": {
           "name": "Payload",
-          "description": "The runtime presets to set, as YAML or mapping. A preset set to null or empty is removed. An empty payload removes all runtime presets. See the documentation for the format and examples."
+          "description": "The presets to set, as YAML or mapping. A preset set to null or empty is removed. An empty payload removes all presets set via service. See the documentation for the format and examples."
         }
       }
     },
@@ -772,30 +760,9 @@
         },
         "presets": {
           "name": "Group Presets",
-          "description": "Removes all runtime presets. The config presets stay as they are."
+          "description": "Removes all presets set via service. The presets from the group settings stay as they are."
         }
       }
-    }
-  },
-  "device_automation": {
-    "trigger_type": {
-      "hvac_mode_changed": "HVAC mode changed",
-      "temperature_target_changed": "Target temperature changed",
-      "current_temperature_changed": "Current temperature changed",
-      "group_turned_on": "Group turned on",
-      "group_turned_off": "Group turned off"
-    },
-    "condition_type": {
-      "is_hvac_mode": "HVAC mode is",
-      "is_temperature_above": "Temperature is above",
-      "is_temperature_below": "Temperature is below",
-      "is_group_available": "Group is available"
-    },
-    "action_type": {
-      "set_hvac_mode": "Set HVAC mode",
-      "set_temperature": "Set temperature",
-      "turn_on": "Turn on",
-      "turn_off": "Turn off"
     }
   }
 }

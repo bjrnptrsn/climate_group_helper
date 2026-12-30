@@ -46,6 +46,7 @@ from .const import (
     CONF_ISOLATION_ENTITIES,
     CONF_ISOLATION_RULES,
     CONF_ISOLATION_SENSOR,
+    CONF_ISOLATION_SLOT,
     CONF_ISOLATION_TRIGGER,
     CONF_MASTER_ENTITY,
     CONF_MEMBER_COMMAND_DELAY,
@@ -81,7 +82,6 @@ from .const import (
     SERVICE_SET_SCHEDULE_ENTITY,
     SERVICE_SET_SCHEDULE_FALLBACK_PAYLOAD,
     SERVICE_SET_SCHEDULE_HOLD_DURATION,
-    AdoptManualChanges,
     AverageOption,
     CalibrationMode,
     IsolationActionType,
@@ -224,13 +224,41 @@ async def async_boost(
         raise ServiceValidationError("Boost rejected: no member can take the boost.")
 
 
+def _validate_isolation_rule(rule: Any) -> str | None:
+    """Check an isolation rule from a JSON configuration; return the error, or None if usable."""
+    if not isinstance(rule, dict):
+        return f"expected a JSON object, got {rule!r}"
+    # The rule's place in the options form; entity setup and the form read
+    # it without a fallback.
+    if rule.get(CONF_ISOLATION_SLOT) not in range(1, 5):
+        return (
+            f"'{CONF_ISOLATION_SLOT}' must be a number from 1 to 4, "
+            f"got {rule.get(CONF_ISOLATION_SLOT)!r}"
+        )
+    for key, enum_cls in (
+        (CONF_ISOLATION_TRIGGER, IsolationTrigger),
+        (CONF_ISOLATION_ACTION_TYPE, IsolationActionType),
+    ):
+        if key in rule and rule[key] not in list(enum_cls):
+            return (
+                f"'{key}': {rule[key]!r} is not one of "
+                f"{', '.join(sorted(member.value for member in enum_cls))}"
+            )
+    return None
+
+
 async def async_apply_config(
     group: ClimateGroupHelper,
     settings: str,
     include_member_list: bool = False,
     include_entity_selectors: bool = False,
 ) -> None:
-    """Overwrite group settings from a JSON configuration template."""
+    """Overwrite group settings from a JSON configuration template.
+
+    A value the group cannot use is skipped, and the setting keeps its current
+    value. Everything else is applied; the error raised at the end names what
+    was skipped, so the caller never takes a partial result for a complete one.
+    """
     # Imported here: `climate.py` imports this module, and VALID_CONFIG_KEYS
     # lives in the package __init__ that imports climate.py in turn.
     from . import VALID_CONFIG_KEYS
@@ -252,6 +280,7 @@ async def async_apply_config(
         for key, value in new_settings.items()
         if key in VALID_CONFIG_KEYS
     }
+    skipped: list[str] = []
 
     # Validation below is scoped on purpose, and the scope is the point: this is
     # a service parameter — JSON typed by a user or produced by a template — not
@@ -264,7 +293,7 @@ async def async_apply_config(
     # Type guard: these keys are coerced to int/float during entry setup or in
     # retry/debounce arithmetic. A bad value (e.g. a string) would only surface
     # as a crash later — on reload or when the value is next used — instead of
-    # being rejected here where the user can see it.
+    # being reported here where the user can see it.
     numeric_keys: dict[str, Any] = {
         CONF_RETRY_ATTEMPTS: int,
         CONF_RETRY_DELAY: float,
@@ -275,20 +304,20 @@ async def async_apply_config(
     for key, caster in numeric_keys.items():
         if key not in filtered:
             continue
+        value = filtered.pop(key)
         try:
-            filtered[key] = caster(filtered[key])
+            number = caster(value)
         except (TypeError, ValueError):
-            raise ServiceValidationError(
-                f"Invalid value for '{key}': {filtered[key]!r} is not a valid number."
-            ) from None
-        # All four are counts or durations, and the options flow has no negative
+            skipped.append(f"'{key}': {value!r} is not a valid number")
+            continue
+        # All of them are counts or durations, and the options flow has no negative
         # range for any of them. A minus sign is silent otherwise: retry_attempts
         # of -1 makes the retry loop run zero times, so not a single command
         # reaches the members and nothing reports why.
-        if filtered[key] < 0:
-            raise ServiceValidationError(
-                f"Invalid value for '{key}': {filtered[key]!r} must not be negative."
-            )
+        if number < 0:
+            skipped.append(f"'{key}': {value!r} must not be negative")
+            continue
+        filtered[key] = number
 
     # Same reasoning for the enum-backed keys, in two groups. These abort the
     # entity setup on the next reload — far from the call that caused it — and
@@ -311,7 +340,6 @@ async def async_apply_config(
         {
             CONF_WINDOW_MODE: WindowControlMode,
             CONF_WINDOW_ACTION: WindowControlAction,
-            CONF_WINDOW_ADOPT_MANUAL_CHANGES: AdoptManualChanges,
             CONF_WINDOW_RESTORE_SCOPE: WindowRestoreScope,
             CONF_PRESENCE_MODE: PresenceMode,
             CONF_PRESENCE_ACTION: PresenceAction,
@@ -320,13 +348,20 @@ async def async_apply_config(
     for key, enum_cls in enum_keys.items():
         if key not in filtered:
             continue
+        value = filtered.pop(key)
         try:
-            filtered[key] = enum_cls(filtered[key]).value
+            filtered[key] = enum_cls(value).value
         except ValueError:
-            raise ServiceValidationError(
-                f"Invalid value for '{key}': {filtered[key]!r} is not one of "
-                f"{', '.join(sorted(member.value for member in enum_cls))}."
-            ) from None
+            skipped.append(
+                f"'{key}': {value!r} is not one of "
+                f"{', '.join(sorted(member.value for member in enum_cls))}"
+            )
+
+    # A text here is truthy whatever it says, so "off" would switch it on.
+    adopt = filtered.get(CONF_WINDOW_ADOPT_MANUAL_CHANGES, False)
+    if not isinstance(adopt, bool):
+        del filtered[CONF_WINDOW_ADOPT_MANUAL_CHANGES]
+        skipped.append(f"'{CONF_WINDOW_ADOPT_MANUAL_CHANGES}': {adopt!r} must be true or false")
 
     # Protection: always remove identity keys
     for key in IDENTITY_KEYS:
@@ -345,7 +380,7 @@ async def async_apply_config(
     # type survives the whitelist and reaches the options — the offsets one then
     # crashes the options flow on open, so the user cannot undo it through the UI.
     # Checked after the strips above (a key the caller's portability flags discard
-    # anyway is not worth an error) and before the rule walk below, which would
+    # anyway is not worth reporting) and before the rule walk below, which would
     # otherwise iterate a string character by character.
     #
     # The list-shaped keys join them because each is read without a usable
@@ -368,31 +403,26 @@ async def async_apply_config(
         (CONF_HUMIDITY_UPDATE_TARGETS, list),
     ):
         if key in filtered and not isinstance(filtered[key], expected):
-            raise ServiceValidationError(
-                f"Invalid value for '{key}': expected a JSON "
-                f"{'object' if expected is dict else 'array'}, got {filtered[key]!r}."
+            skipped.append(
+                f"'{key}': expected a JSON {'object' if expected is dict else 'array'}, "
+                f"got {filtered.pop(key)!r}"
             )
 
     # Isolation rules nest their own enum-backed fields, out of reach of the
-    # top-level guard above.
-    for rule in filtered.get(CONF_ISOLATION_RULES) or []:
-        if not isinstance(rule, dict):
-            raise ServiceValidationError(
-                f"Invalid isolation rule: expected a JSON object, got {rule!r}."
-            )
-        for key, enum_cls in (
-            (CONF_ISOLATION_TRIGGER, IsolationTrigger),
-            (CONF_ISOLATION_ACTION_TYPE, IsolationActionType),
-        ):
-            if key not in rule:
-                continue
-            try:
-                rule[key] = enum_cls(rule[key]).value
-            except ValueError:
-                raise ServiceValidationError(
-                    f"Invalid value for '{key}': {rule[key]!r} is not one of "
-                    f"{', '.join(sorted(member.value for member in enum_cls))}."
-                ) from None
+    # top-level guard above. An unusable rule is skipped on its own; with none
+    # left the key goes, or the empty list would delete the group's own rules.
+    if rules := filtered.get(CONF_ISOLATION_RULES):
+        usable_rules = []
+        for index, rule in enumerate(rules, start=1):
+            if error := _validate_isolation_rule(rule):
+                # The place in the list, not the rule's number in the options form.
+                skipped.append(f"isolation rule (list entry {index}): {error}")
+            else:
+                usable_rules.append(rule)
+        if usable_rules:
+            filtered[CONF_ISOLATION_RULES] = usable_rules
+        else:
+            del filtered[CONF_ISOLATION_RULES]
 
     # Isolation rules nest their entity IDs inside a single whitelist key,
     # where neither filter above reaches them.
@@ -416,28 +446,34 @@ async def async_apply_config(
                 )
             ]
 
+    # A call for several groups raises only the first group's error.
+    if skipped:
+        _LOGGER.warning(
+            "[%s] apply_config skipped unusable values: %s", group.entity_id, "; ".join(skipped)
+        )
+
     if not filtered:
+        if skipped:
+            raise ServiceValidationError(f"No settings applied: {'; '.join(skipped)}.")
         _LOGGER.info("[%s] No valid settings to apply after filtering", group.entity_id)
         return
 
     # Merge with existing options
     merged_options = {**group.entry.options, **filtered}
 
-    # Master-dependent downgrade, mirroring the options flow's own cleanup: both
-    # settings below are rendered as a dropdown whose master-only choice is
-    # dropped when there is no master. Left standing, the form's default sits
-    # outside its options and HA refuses to save it — the group can then only be
-    # repaired through another service call. Decided on the merged result, since
-    # the master may equally have been cleared here or be absent already.
+    # Master-dependent downgrade, mirroring the options flow's own cleanup: the
+    # sync mode is rendered as a dropdown whose master-only choice is dropped
+    # when there is no master. Left standing, the form's default sits outside its
+    # options and HA refuses to save it — the group can then only be repaired
+    # through another service call. Decided on the merged result, since the
+    # master may equally have been cleared here or be absent already.
     if not merged_options.get(CONF_MASTER_ENTITY):
         merged_options.pop(CONF_MASTER_ENTITY, None)
         if merged_options.get(CONF_SYNC_MODE) == SyncMode.MASTER_LOCK:
             merged_options[CONF_SYNC_MODE] = SyncMode.LOCK.value
-        if (
-            merged_options.get(CONF_WINDOW_ADOPT_MANUAL_CHANGES)
-            == AdoptManualChanges.MASTER_ONLY
-        ):
-            merged_options[CONF_WINDOW_ADOPT_MANUAL_CHANGES] = AdoptManualChanges.OFF.value
 
     _LOGGER.info("[%s] Applying new configuration via service call (reloading...)", group.entity_id)
     group.hass.config_entries.async_update_entry(group.entry, options=merged_options)
+
+    if skipped:
+        raise ServiceValidationError(f"Settings applied, except: {'; '.join(skipped)}.")
